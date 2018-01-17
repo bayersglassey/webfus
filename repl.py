@@ -37,11 +37,10 @@ class Obj:
         self.odata = odata
         self.methods = methods
     def __str__(self):
+        parts = ["$"] + ["{} =.{}".format(val, key) for key, val in self.odata.items()]
         if self.methods:
-            parts = [str(Obj(self.methods)), "$$"]
-        else:
-            parts = ["$"]
-        return " ".join(parts + ["{} =.{}".format(val, key) for key, val in self.odata.items()])
+            parts += [str(Obj(self.methods)), "=.%methods"]
+        return " ".join(parts)
     def __repr__(self):
         return "Obj({})".format(repr(self.odata))
     def mkunique(self):
@@ -70,7 +69,8 @@ class Fun:
             parts += [str(Arr(self.stack)), "=.%stack"]
         return " ".join(parts)
     def __repr__(self):
-        return "Fun({})".format(repr(self.words, self.stack, self.vars))
+        return "Fun({}, {}, {})".format(repr(self.words),
+            repr(self.stack), repr(self.vars))
     def pushword(self, word):
         self.words.append(word)
 
@@ -84,56 +84,53 @@ class Frame:
         self.n_fundefs = 0
         self.words = words
         self.word_i = 0
-    def __str__(self):
-        return " ".join(
-            ["["]
-            + ["{}".format(val) for val in self.stack]
-            + ["{} ={}".format(val, key) for key, val in self.vars.items()]
-            + self.words
-            + ["]"]
-        )
+    def __repr__(self):
+        return "Frame({}, {}, {})".format(repr(self.words),
+            repr(self.stack), repr(self.vars))
     def push(self, val):
         self.stack.append(val)
     def pop(self):
         return self.stack.pop()
+    def tos(self):
+        return self.stack[-1]
     def pushwords(self, words):
         self.words += words
     def getvar(self, word):
         val = self.vars[word]
-        self.stack.append(val)
+        self.push(val)
     def setvar(self, word):
-        val = self.stack.pop()
+        val = self.pop()
         self.vars[word] = val
     def dup(self):
-        val = self.stack[-1]
-        self.stack.append(val)
+        val = self.tos()
+        self.push(val)
     def drop(self):
-        self.stack.pop()
+        self.pop()
     def swap(self):
-        x = self.stack.pop()
-        y = self.stack.pop()
-        self.stack.append(x)
-        self.stack.append(y)
+        x = self.pop()
+        y = self.pop()
+        self.push(x)
+        self.push(y)
     def mkarr(self):
-        self.stack.append(Arr())
+        self.push(Arr())
     def push_r(self):
-        x = self.stack.pop()
-        a = self.stack[-1]
+        x = self.pop()
+        a = self.tos()
         a.push_r(x)
     def push_l(self):
-        x = self.stack.pop()
-        a = self.stack[-1]
+        x = self.pop()
+        a = self.tos()
         a.push_r(x)
     def pop_r(self):
-        a = self.stack[-1]
+        a = self.tos()
         x = a.pop_r()
-        self.stack.append(x)
+        self.push(x)
     def pop_l(self):
-        a = self.stack[-1]
+        a = self.tos()
         x = a.pop_l()
-        self.stack.append(x)
+        self.push(x)
     def mkobj(self, **kwargs):
-        self.stack.append(Obj(**kwargs))
+        self.push(Obj(**kwargs))
     def getobj(self, key):
         o = self.pop()
         val = o.get(key)
@@ -146,7 +143,7 @@ class Frame:
         self.push(val)
     def setobj(self, key):
         val = self.pop()
-        o = self.stack[-1]
+        o = self.tos()
         o.set(key, val)
     def pushfundef(self):
         if self.n_fundefs == 0:
@@ -191,9 +188,6 @@ class Frame:
                 self.mkarr()
             elif word == "$":
                 self.mkobj()
-            elif word == "$$":
-                x = self.pop()
-                self.mkobj(methods=x.odata)
             elif word == "[":
                 self.pushfundef()
             elif word == "%true":
@@ -289,6 +283,13 @@ class Frame:
             elif word == "%assert":
                 x = self.pop()
                 assert x
+            elif word == ".%methods":
+                o = self.pop()
+                self.push(Obj(o.methods))
+            elif word == "=.%methods":
+                m = self.pop()
+                o = self.tos()
+                o.methods = m.odata
             elif word[0].isdigit():
                 i = int(word)
                 self.push(i)
@@ -338,10 +339,11 @@ def test():
         o .y 2 == %assert
 
         # Obj methods:
-        $ [ =x %dup .count x + =.count ] =.add $$ 0 =.count =counter
+        $ 0 =.count $ [ =x %dup .count x + =.count ] =.add =.%methods =counter
         counter .count 0 == %assert
         counter 1 :add .count 1 == %assert
         counter 1 :add .count 2 == %assert
+        counter %p
 
     """)
     frame = Frame(words)
