@@ -50,8 +50,8 @@ class Obj:
     def get(self, key):
         return self.odata[key]
 
-class Fun:
-    def __init__(self, words=None, stack=None, vars=None):
+class Frame:
+    def __init__(self, words=None, word_i=0, stack=None, vars=None):
         if words is None:
             words = []
         if stack is None:
@@ -59,40 +59,29 @@ class Fun:
         if vars is None:
             vars = {}
         self.words = words
+        self.word_i = word_i
         self.stack = stack
         self.vars = vars
+        self.fundef = None
+        self.n_fundefs = 0
     def __str__(self):
-        parts = ["["] + self.words + ["]"]
+        parts = ["["] + self.words[self.word_i:] + ["]"]
         if self.vars:
             parts += [str(Obj(self.vars)), "=.%vars"]
         if self.stack:
             parts += [str(Arr(self.stack)), "=.%stack"]
         return " ".join(parts)
     def __repr__(self):
-        return "Fun({}, {}, {})".format(repr(self.words),
-            repr(self.stack), repr(self.vars))
-    def pushword(self, word):
-        self.words.append(word)
-
-class Frame:
-    def __init__(self, words=None):
-        if words is None:
-            words = []
-        self.stack = []
-        self.vars = {}
-        self.fundef = None
-        self.n_fundefs = 0
-        self.words = words
-        self.word_i = 0
-    def __repr__(self):
         return "Frame({}, {}, {})".format(repr(self.words),
-            repr(self.stack), repr(self.vars))
+            repr(self.word_i), repr(self.stack), repr(self.vars))
     def push(self, val):
         self.stack.append(val)
     def pop(self):
         return self.stack.pop()
     def tos(self):
         return self.stack[-1]
+    def pushword(self, word):
+        self.words.append(word)
     def pushwords(self, words):
         self.words += words
     def getvar(self, word):
@@ -139,7 +128,8 @@ class Frame:
         x = self.pop()
         o = self.pop()
         meth = o.methods[key]
-        val = self.call(meth, [o, x])
+        meth2 = self.call(meth, o)
+        val = self.call(meth2, x)
         self.push(val)
     def setobj(self, key):
         val = self.pop()
@@ -147,7 +137,7 @@ class Frame:
         o.set(key, val)
     def pushfundef(self):
         if self.n_fundefs == 0:
-            self.fundef = Fun()
+            self.fundef = Frame()
         else:
             self.fundef.pushword("[")
         self.n_fundefs += 1
@@ -158,17 +148,22 @@ class Frame:
             self.fundef = None
         else:
             self.fundef.pushword("]")
-    def call(self, f, xs=None):
-        frame = Frame(f.words)
-        if xs is not None:
-            for x in xs:
-                frame.push(x)
-        frame.run()
-        return frame.pop()
+    def call(self, f, x):
+        frame = Frame(f.words, f.word_i, f.stack, f.vars)
+        frame.push(x)
+        action = frame.run()
+        if action == "return":
+            return frame.pop()
+        if action == "wait":
+            return frame
+        if action == "fundef":
+            raise Exception("Missing closing ']'?..")
+        raise Exception("Unexpected return value: {}".format(action))
 
     def done(self):
         return (
             self.word_i == len(self.words)
+            and not self.stack
             and not self.fundef
         )
 
@@ -265,8 +260,10 @@ class Frame:
             elif word == "@":
                 x = self.pop()
                 f = self.pop()
-                val = self.call(f, [x])
+                val = self.call(f, x)
                 self.push(val)
+            elif word == "%wait":
+                return "wait"
             elif word == "%p":
                 x = self.pop()
                 print(x)
@@ -307,6 +304,9 @@ class Frame:
                 self.getvar(word)
             else:
                 raise ValueError("Can't parse: {}".format(word))
+        if self.fundef:
+            return "fundef"
+        return "return"
 
 def test():
     words = parse("""
@@ -320,6 +320,8 @@ def test():
         # Fun:
         [ 1 + ] =f
         f 2 @ 3 == %assert
+        [ %wait + ] =plus
+        plus 1 @ 2 @ 3 == %assert
 
         # Fun (nested):
         [ [ ] %swap @ ] =f
@@ -330,8 +332,8 @@ def test():
         # Arr:
         ' 1 , 2 , 3 , =a
         a %len 3 == %assert
-        a << 1 == %assert
-        a >> 3 == %assert
+        a << 1 == %assert %len 2 == %assert
+        a >> 3 == %assert %len 1 == %assert
 
         # Obj:
         $ 1 =.x 2 =.y =o
@@ -339,7 +341,7 @@ def test():
         o .y 2 == %assert
 
         # Obj methods:
-        $ 0 =.count $ [ =x %dup .count x + =.count ] =.add =.%methods =counter
+        $ 0 =.count $ [ %dup .count %wait + =.count ] =.add =.%methods =counter
         counter .count 0 == %assert
         counter 1 :add .count 1 == %assert
         counter 1 :add .count 2 == %assert
@@ -347,8 +349,9 @@ def test():
 
     """)
     frame = Frame(words)
-    frame.run()
-    assert frame.done()
+    action = frame.run()
+    assert action == "return"
+    assert frame.done(), repr(frame)
     print("Functious test OK.")
 
 def repl():
