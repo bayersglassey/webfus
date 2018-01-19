@@ -10,13 +10,23 @@ def parse(text):
         words.extend(line_words)
     return words
 
+def fus_repr(x):
+    T = type(x)
+    if T is str:
+        return "\"{}\"".format(x)
+    if T is bool:
+        return "%true" if x else "%false"
+    if T in {Arr, Obj, Frame, int}:
+        return str(x)
+    raise TypeError("Not a fus value: {}".format(repr(x)))
+
 class Arr:
     def __init__(self, adata=None):
         if adata is None:
             adata = []
         self.adata = adata
     def __str__(self):
-        return " ".join(["'"] + ["{} ,".format(val) for val in self.adata])
+        return " ".join(["'"] + ["{} ,".format(fus_repr(val)) for val in self.adata])
     def __repr__(self):
         return "Arr({})".format(repr(self.adata))
     def mkunique(self):
@@ -37,7 +47,7 @@ class Obj:
         self.odata = odata
         self.methods = methods
     def __str__(self):
-        parts = ["$"] + ["{} =.{}".format(val, key) for key, val in self.odata.items()]
+        parts = ["$"] + ["{} =.{}".format(fus_repr(val), key) for key, val in self.odata.items()]
         if self.methods:
             parts += [str(Obj(self.methods)), "=.%methods"]
         return " ".join(parts)
@@ -66,6 +76,8 @@ class Frame:
         self.n_fundefs = 0
     def __str__(self):
         parts = ["["] + self.words[self.word_i:] + ["]"]
+        if self.word_i > 0:
+            parts += [str(self.word_i), "=.%pc"]
         if self.vars:
             parts += [str(Obj(self.vars)), "=.%vars"]
         if self.stack:
@@ -287,6 +299,15 @@ class Frame:
                 m = self.pop()
                 o = self.tos()
                 o.methods = m.odata
+            elif word == ".%stack":
+                f = self.pop()
+                self.push(Arr(f.stack))
+            elif word == ".%vars":
+                f = self.pop()
+                self.push(Obj(f.vars))
+            elif word == ".%pc":
+                f = self.pop()
+                self.push(f.word_i)
             elif word[0].isdigit():
                 i = int(word)
                 self.push(i)
