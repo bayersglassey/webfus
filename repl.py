@@ -1,6 +1,8 @@
 
 import traceback, argparse
 
+DEBUG = False
+
 TYPES = {
     'arr': [],
     'obj': [],
@@ -145,6 +147,7 @@ class Frame:
         self.code = []
         self.code_i = 0
         self.callstack = []
+        self.framestack = []
 
     def load(self, code):
         self.code.extend(code)
@@ -164,9 +167,14 @@ class Frame:
 
     def get_action(self):
         while self.code_i >= len(self.code):
-            if not self.callstack:
+            if self.callstack:
+                self.pop_code()
+            elif self.framestack:
+                x = self.stack.pop()
+                self.pop_frame()
+                self.stack.append(x)
+            else:
                 return None
-            self.pop_code()
         action = self.code[self.code_i]
         self.code_i += 1
         return action
@@ -181,10 +189,33 @@ class Frame:
             ['arr'] + self.callstack,
         ]
 
+    def load_fun(self, fun):
+        t, stack, vars, code, code_i, callstack = fun
+        assert t == 'fun'
+        self.stack = stack[1:]
+        vars_iter = iter(vars[1:])
+        self.vars = {key: next(vars_iter) for key in vars_iter}
+        self.code = code[:]
+        self.code_i = code_i
+        self.callstack = callstack[1:]
+
+    def push_frame(self):
+        self.framestack.append((self.stack, self.vars, self.code,
+            self.code_i, self.callstack))
+
+    def pop_frame(self):
+        (self.stack, self.vars, self.code,
+            self.code_i, self.callstack) = self.framestack.pop()
+
     def step(self):
         action = self.get_action()
         if action is None:
             return None
+
+        if DEBUG:
+            print()
+            print("###", action, self.as_fun())
+            print()
 
         if type(action) is list:
             self.stack.append(action)
@@ -447,10 +478,23 @@ class Frame:
         elif action == 'mkfun':
             code = self.get_action()
             assert type(code) == list
-            fun = ['fun', ['arr'], ['obj'], [], 0, ['arr']]
+            fun = ['fun', ['arr'], ['obj'], [] + code, 0, ['arr']]
             self.stack.append(fun)
+        elif action == '@':
+            x = self.stack.pop()
+            f = self.stack.pop()
+            self.push_frame()
+            self.load_fun(f)
+            self.stack.append(x)
+        elif action == 'wait':
+            f = self.as_fun()
+            self.pop_frame()
+            self.stack.append(f)
         elif action == 'as_fun':
             self.stack.append(self.as_fun())
+        elif action == 'load_fun':
+            fun = self.stack.pop()
+            self.load_fun(fun)
         else:
             raise Exception("Unrecognized action: {}".format(action))
 
