@@ -1,6 +1,34 @@
 
 import traceback, argparse
 
+TYPES = {
+    'arr': [],
+    'obj': [],
+    'bool': ['true', 'false'],
+    'int': [],
+    'str': [],
+    'fun': [],
+    'nulltype': ['null'],
+    'err': ['div_by_zero', 'does_not_have', 'out_of_bounds'],
+    'type': [],
+}
+
+def var_type(x):
+    if type(x) == list:
+        return x[0]
+    elif type(x) == int:
+        return 'int'
+    elif x[0] == '"':
+        return 'str'
+    elif x in TYPES:
+        return 'type'
+    else:
+        for t, vals in TYPES.items():
+            for val in vals:
+                if x == val:
+                    return t
+    raise Exception("Type not found for: {}".format(x))
+
 
 def lex(text):
     words = []
@@ -143,6 +171,16 @@ class Frame:
         self.code_i += 1
         return action
 
+    def as_fun(self):
+        return [
+            'fun',
+            ['arr'] + self.stack,
+            ['obj'] + [x for item in self.vars.items() for x in item],
+            [] + self.code,
+            self.code_i,
+            ['arr'] + self.callstack,
+        ]
+
     def step(self):
         action = self.get_action()
         if action is None:
@@ -156,12 +194,17 @@ class Frame:
             self.stack.append(action)
         elif action in {
             'true', 'false', 'null',
+            'arr', 'obj', 'bool', 'int', 'str', 'fun',
+            'nulltype', 'err', 'type',
             'div_by_zero', 'does_not_have', 'out_of_bounds',
         }:
             self.stack.append(action)
-        elif action == 'arr':
+        elif action == 'typeof':
+            x = self.stack.pop()
+            self.stack.append(var_type(x))
+        elif action == 'mkarr':
             self.stack.append(['arr'])
-        elif action == 'obj':
+        elif action == 'mkobj':
             self.stack.append(['obj'])
         elif action == 'dup':
             self.stack.append(self.stack[-1])
@@ -401,6 +444,13 @@ class Frame:
                 "{} {}".format(code_i, repr_val(code))
                 for code, code_i
                 in self.callstack + [(self.code, self.code_i)]))
+        elif action == 'mkfun':
+            code = self.get_action()
+            assert type(code) == list
+            fun = ['fun', ['arr'], ['obj'], [], 0, ['arr']]
+            self.stack.append(fun)
+        elif action == 'as_fun':
+            self.stack.append(self.as_fun())
         else:
             raise Exception("Unrecognized action: {}".format(action))
 
