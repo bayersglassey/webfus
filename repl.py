@@ -10,25 +10,72 @@ def parse(text):
         words.extend(line_words)
     return words
 
-def fus_repr(x):
-    T = type(x)
-    if T is str:
-        return "\"{}\"".format(x)
-    if T is bool:
-        return "%true" if x else "%false"
-    if T in {Arr, Obj, Frame, int}:
-        return str(x)
-    raise TypeError("Not a fus value: {}".format(repr(x)))
+class FusType:
+    pass
 
-class Arr:
+class Int(FusType):
+    def __init__(self, idata=0):
+        self.idata = idata
+    def __str__(self):
+        return "{}".format(self.idata)
+    def __pos__(x):
+        return Int(+x.idata)
+    def __neg__(x):
+        return Int(-x.idata)
+    def __add__(x, y):
+        return Int(x.idata + y.idata)
+    def __sub__(x, y):
+        return Int(x.idata - y.idata)
+    def __mul__(x, y):
+        return Int(x.idata * y.idata)
+    def __div__(x, y):
+        return Int(x.idata / y.idata)
+    def __mod__(x, y):
+        return Int(x.idata % y.idata)
+    def __eq__(x, y):
+        return Bool(x.idata == y.idata)
+    def __ne__(x, y):
+        return Bool(x.idata != y.idata)
+    def __gt__(x, y):
+        return Bool(x.idata > y.idata)
+    def __lt__(x, y):
+        return Bool(x.idata < y.idata)
+    def __ge__(x, y):
+        return Bool(x.idata >= y.idata)
+    def __le__(x, y):
+        return Bool(x.idata <= y.idata)
+
+class Bool(FusType):
+    def __init__(self, bdata=False):
+        self.bdata = bdata
+    def __str__(self):
+        return "%true" if self.bdata else "%false"
+    def __invert__(x):
+        return Bool(not x.bdata)
+    def __and__(x, y):
+        return Bool(x.bdata and y.bdata)
+    def __or__(x, y):
+        return Bool(x.bdata or y.bdata)
+
+class Str(FusType):
+    def __init__(self, sdata=""):
+        self.sdata = sdata
+    def __str__(self):
+        return "\"{}\"".format(self.sdata)
+    def len(self):
+        return Int(len(self.sdata))
+
+class Arr(FusType):
     def __init__(self, adata=None):
         if adata is None:
             adata = []
         self.adata = adata
     def __str__(self):
-        return " ".join(["'"] + ["{} ,".format(fus_repr(val)) for val in self.adata])
+        return " ".join(["'"] + ["{} ,".format(val) for val in self.adata])
     def __repr__(self):
         return "Arr({})".format(repr(self.adata))
+    def len(self):
+        return Int(len(self.adata))
     def mkunique(self):
         self.adata = self.adata.copy()
     def push_r(self, val):
@@ -40,14 +87,14 @@ class Arr:
     def pop_l(self):
         return self.adata.pop(0)
 
-class Obj:
+class Obj(FusType):
     def __init__(self, odata=None, methods=None):
         if odata is None:
             odata = {}
         self.odata = odata
         self.methods = methods
     def __str__(self):
-        parts = ["$"] + ["{} =.{}".format(fus_repr(val), key) for key, val in self.odata.items()]
+        parts = ["$"] + ["{} =.{}".format(val, key) for key, val in self.odata.items()]
         if self.methods:
             parts += [str(Obj(self.methods)), "=.%methods"]
         return " ".join(parts)
@@ -60,7 +107,7 @@ class Obj:
     def get(self, key):
         return self.odata[key]
 
-class Frame:
+class Frame(FusType):
     def __init__(self, words=None, word_i=0, stack=None, vars=None):
         if words is None:
             words = []
@@ -198,9 +245,9 @@ class Frame:
             elif word == "[":
                 self.pushfundef()
             elif word == "%true":
-                self.push(True)
+                self.push(Bool(True))
             elif word == "%false":
-                self.push(False)
+                self.push(Bool(False))
             elif word == "%dup":
                 self.dup()
             elif word == "%drop":
@@ -217,24 +264,27 @@ class Frame:
                 self.push_r()
             elif word == "%len":
                 a = self.pop()
-                self.push(len(a.adata))
-            elif word == "+":
+                self.push(a.len())
+            elif word == "-":
+                x = self.pop()
+                self.push(-x)
+            elif word == "++":
                 x = self.pop()
                 y = self.pop()
                 self.push(x + y)
-            elif word == "-":
+            elif word == "--":
                 x = self.pop()
                 y = self.pop()
                 self.push(x - y)
-            elif word == "/":
+            elif word == "//":
                 x = self.pop()
                 y = self.pop()
                 self.push(x / y)
-            elif word == "*":
+            elif word == "**":
                 x = self.pop()
                 y = self.pop()
                 self.push(x * y)
-            elif word == "%":
+            elif word == "%%":
                 x = self.pop()
                 y = self.pop()
                 self.push(x % y)
@@ -260,15 +310,15 @@ class Frame:
                 self.push(x >= y)
             elif word == "!":
                 x = self.pop()
-                self.push(not x)
+                self.push(~x)
             elif word == "&&":
                 x = self.pop()
                 y = self.pop()
-                self.push(x and y)
+                self.push(x & y)
             elif word == "||":
                 x = self.pop()
                 y = self.pop()
-                self.push(x or y)
+                self.push(x | y)
             elif word == "@":
                 x = self.pop()
                 f = self.pop()
@@ -307,12 +357,12 @@ class Frame:
                 self.push(Obj(f.vars))
             elif word == ".%pc":
                 f = self.pop()
-                self.push(f.word_i)
+                self.push(Int(f.word_i))
             elif word[0].isdigit():
                 i = int(word)
-                self.push(i)
+                self.push(Int(i))
             elif word[0] == '"':
-                self.push(word[1:-1])
+                self.push(Str(word[1:-1]))
             elif word[:2] == "=.":
                 self.setobj(word[2:])
             elif word[0] == ".":
@@ -332,41 +382,47 @@ class Frame:
 def test():
     words = parse("""
 
-        # Basics:
-        1 2 + 3 == %assert
-        2 3 * 6 == %assert
+        "Basics" %p
+        1 2 ++ 3 == %assert
+        2 3 ** 6 == %assert
         %true %assert
         %false ! %assert
+        "ok" %p
 
-        # Fun:
-        [ 1 + ] =f
+        "Fun" %p
+        [ 1 ++ ] =f
         f 2 @ 3 == %assert
-        [ %wait + ] =plus
+        [ %wait ++ ] =plus
         plus 1 @ 2 @ 3 == %assert
+        "ok" %p
 
-        # Fun (nested):
+        "Fun-(nested)" %p
         [ [ ] %swap @ ] =f
         f 10 @ 10 == %assert
         [ %drop [ ] ] =f
         f 10 @ 20 @ 20 == %assert
+        "ok" %p
 
-        # Arr:
+        "Arr" %p
         ' 1 , 2 , 3 , =a
         a %len 3 == %assert
         a << 1 == %assert %len 2 == %assert
         a >> 3 == %assert %len 1 == %assert
+        "ok" %p
 
-        # Obj:
+        "Obj" %p
         $ 1 =.x 2 =.y =o
         o .x 1 == %assert
         o .y 2 == %assert
+        "ok" %p
 
-        # Obj methods:
-        $ 0 =.count $ [ %dup .count %wait + =.count ] =.add =.%methods =counter
+        "Obj-methods" %p
+        $ 0 =.count $ [ %dup .count %wait ++ =.count ] =.add =.%methods =counter
         counter .count 0 == %assert
         counter 1 :add .count 1 == %assert
         counter 1 :add .count 2 == %assert
         counter %p
+        "ok" %p
 
     """)
     frame = Frame(words)
