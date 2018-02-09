@@ -7,8 +7,19 @@ def lex(text):
     lines = text.splitlines()
     for line in lines:
         line = line.split("#", 1)[0]
-        line_words = line.split()
-        words.extend(line_words)
+        while '"' in line:
+            val = '"'
+            left, right = line.split('"', 1)
+            words.extend(left.split())
+            while '\\' in right:
+                left, right = right.split('\\', 1)
+                val = val + left + '\\' + right[:1]
+                right = right[1:]
+            left, right = right.split('"', 1)
+            line = right[1:]
+            val = val + left + '"'
+            words.append(val)
+        words.extend(line.split())
     return words
 
 def bool_val(x):
@@ -141,6 +152,8 @@ class Frame:
             self.stack.append(action)
         elif type(action) is int:
             self.stack.append(action)
+        elif action[0] == '"':
+            self.stack.append(action)
         elif action in {
             'true', 'false', 'null',
             'div_by_zero', 'does_not_have', 'out_of_bounds',
@@ -177,8 +190,14 @@ class Frame:
             self.stack.append(y)
         elif action == 'len':
             x = self.stack.pop()
-            assert x[0] == 'arr'
-            self.stack.append(str(len(x) - 1))
+            if type(x) is list:
+                assert x[0] == 'arr'
+                self.stack.append(str(len(x) - 1))
+            else:
+                assert x[0] == '"'
+                self.stack.append(len(x))
+                raise Exception("But that counts the quotes on either end,"
+                    " and any escaped characters...")
         elif action == 'push' or action == ',':
             x = self.stack.pop()
             y = self.stack.pop()
