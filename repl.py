@@ -50,6 +50,16 @@ def obj_set(obj, set_key, set_val):
     else:
         return obj + [set_key, set_val]
 
+def arr_get(arr, i):
+    assert i >= 0
+    assert i < len(arr) - 1
+    return arr[i+1]
+
+def arr_set(arr, i, set_val):
+    assert i >= 0
+    assert i < len(arr) - 1
+    return arr[:i+1] + [set_val] + arr[i+2:]
+
 
 class Parser:
 
@@ -211,6 +221,20 @@ class Frame:
             assert y[0] == 'obj'
             z = obj_has(y, x)
             self.stack.append(bool_val(z))
+        elif action == '[]':
+            x = self.stack.pop()
+            y = self.stack.pop()
+            assert type(x) is int
+            assert y[0] == 'arr'
+            z = arr_get(y, x)
+            self.stack.append(z)
+        elif action == '=[]':
+            x = self.stack.pop()
+            y = self.stack.pop()
+            z = self.stack.pop()
+            assert type(x) is int
+            assert z[0] == 'arr'
+            self.stack.append(arr_set(z, x, y))
         elif action == '++':
             x = self.stack.pop()
             assert type(x) is int
