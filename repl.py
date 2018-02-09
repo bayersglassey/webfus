@@ -20,6 +20,16 @@ def repr_val(x):
     else:
         return str(x)
 
+def obj_has(obj, has_key):
+    obj_iter = iter(range(1, len(obj)))
+    for i in obj_iter:
+        key = obj[i]
+        j = next(obj_iter)
+        if has_key == key:
+            return True
+    else:
+        return False
+
 def obj_get(obj, get_key):
     obj_iter = iter(range(1, len(obj)))
     for i in obj_iter:
@@ -28,7 +38,7 @@ def obj_get(obj, get_key):
         if get_key == key:
             return obj[j]
     else:
-        raise Exception("Couldn't find key {} in object {}".format(key, obj))
+        raise Exception("Couldn't find key {} in object: {}".format(get_key, repr_val(obj)))
 
 def obj_set(obj, set_key, set_val):
     obj_iter = iter(range(1, len(obj)))
@@ -69,7 +79,7 @@ class Parser:
                 previous = current
                 current = stack.pop()
                 current.append(previous)
-            elif word.isdigit() or word[:1] == '-' and word[1:].isdigit:
+            elif word.isdigit() or word[:1] == '-' and word[1:].isdigit():
                 current.append(int(word))
             else:
                 current.append(word)
@@ -90,22 +100,41 @@ class Frame:
     def load(self, code):
         self.code.extend(code)
 
+    def push_code(self, code, code_i=0):
+        self.callstack.append((self.code, self.code_i))
+        self.code = code
+        self.code_i = code_i
+
+    def pop_code(self):
+        self.code, self.code_i = self.callstack.pop()
+
     def run(self):
-        while(self.code_i < len(self.code)):
-            self.step()
+        ok = True
+        while ok:
+            ok = self.step()
 
     def get_action(self):
+        while self.code_i >= len(self.code):
+            if not self.callstack:
+                return None
+            self.pop_code()
         action = self.code[self.code_i]
         self.code_i += 1
         return action
 
     def step(self):
         action = self.get_action()
+        if action is None:
+            return None
+
         if type(action) is list:
             self.stack.append(action)
         elif type(action) is int:
             self.stack.append(action)
-        elif action == 'true' or action == 'false' or action == 'null':
+        elif action in {
+            'true', 'false', 'null',
+            'div_by_zero', 'does_not_have', 'out_of_bounds',
+        }:
             self.stack.append(action)
         elif action == 'arr':
             self.stack.append(['arr'])
@@ -154,14 +183,17 @@ class Frame:
         elif action == '$':
             x = self.get_action()
             y = self.vars[x]
-            self.stack.append(x)
+            assert type(x) is str
+            self.stack.append(y)
         elif action == '=$':
             x = self.get_action()
             y = self.stack.pop()
+            assert type(x) is str
             self.vars[x] = y
         elif action == '.':
             x = self.get_action()
             y = self.stack.pop()
+            assert type(x) is str
             assert y[0] == 'obj'
             z = obj_get(y, x)
             self.stack.append(z)
@@ -169,8 +201,16 @@ class Frame:
             x = self.get_action()
             y = self.stack.pop()
             z = self.stack.pop()
+            assert type(x) is str
             assert z[0] == 'obj'
             self.stack.append(obj_set(z, x, y))
+        elif action == 'has':
+            x = self.get_action()
+            y = self.stack.pop()
+            assert type(x) is str
+            assert y[0] == 'obj'
+            z = obj_has(y, x)
+            self.stack.append(bool_val(z))
         elif action == '++':
             x = self.stack.pop()
             assert type(x) is int
@@ -184,63 +224,69 @@ class Frame:
             y = self.stack.pop()
             assert type(x) is int
             assert type(y) is int
-            self.stack.append(x + y)
+            self.stack.append(y + x)
         elif action == '-':
             x = self.stack.pop()
             y = self.stack.pop()
             assert type(x) is int
             assert type(y) is int
-            self.stack.append(x - y)
+            self.stack.append(y - x)
         elif action == '*':
             x = self.stack.pop()
             y = self.stack.pop()
             assert type(x) is int
             assert type(y) is int
-            self.stack.append(x * y)
+            self.stack.append(y * x)
         elif action == '/':
             x = self.stack.pop()
             y = self.stack.pop()
             assert type(x) is int
             assert type(y) is int
-            self.stack.append(x / y)
+            if x == 0:
+                self.stack.append('div_by_zero')
+            else:
+                self.stack.append(y // x)
         elif action == '%':
             x = self.stack.pop()
             y = self.stack.pop()
             assert type(x) is int
             assert type(y) is int
-            self.stack.append(x % y)
+            if x == 0:
+                self.stack.append('div_by_zero')
+            else:
+                self.stack.append(y % x)
         elif action == '==':
             x = self.stack.pop()
             y = self.stack.pop()
-            self.stack.append(bool_val(x == y))
+            self.stack.append(bool_val(y == x))
         elif action == '!=':
             x = self.stack.pop()
             y = self.stack.pop()
-            self.stack.append(bool_val(x != y))
+            self.stack.append(bool_val(y != x))
         elif action == '<':
             x = self.stack.pop()
             y = self.stack.pop()
             assert type(x) is int
             assert type(y) is int
-            self.stack.append(bool_val(x < y))
+            self.stack.append(bool_val(y < x))
         elif action == '>':
             x = self.stack.pop()
             y = self.stack.pop()
             assert type(x) is int
             assert type(y) is int
-            self.stack.append(bool_val(x > y))
+            self.stack.append(bool_val(y > x))
         elif action == '<=':
             x = self.stack.pop()
             y = self.stack.pop()
             assert type(x) is int
             assert type(y) is int
-            self.stack.append(bool_val(x <= y))
+            self.stack.append(bool_val(y <= x))
         elif action == '>=':
             x = self.stack.pop()
             y = self.stack.pop()
             assert type(x) is int
             assert type(y) is int
-            self.stack.append(bool_val(x >= y))
+            self.stack.append(bool_val(y >= x))
         elif action == 'not':
             x = self.stack.pop()
             assert x in {'true', 'false'}
@@ -250,13 +296,53 @@ class Frame:
             y = self.stack.pop()
             assert x in {'true', 'false'}
             assert y in {'true', 'false'}
-            self.stack.append(bool_val(x == 'true' and y == 'true'))
+            self.stack.append(bool_val(y == 'true' and x == 'true'))
         elif action == 'or':
             x = self.stack.pop()
             y = self.stack.pop()
             assert x in {'true', 'false'}
             assert y in {'true', 'false'}
-            self.stack.append(bool_val(x == 'true' or y == 'true'))
+            self.stack.append(bool_val(y == 'true' or x == 'true'))
+        elif action == 'do':
+            code = self.get_action()
+            assert type(code) == list
+            self.push_code(code)
+        elif action == '?':
+            code = self.get_action()
+            x = self.stack.pop()
+            assert type(code) == list
+            assert x in {'true', 'false'}
+            if x == 'true':
+                self.push_code(code)
+        elif action == '??':
+            code1 = self.get_action()
+            code2 = self.get_action()
+            x = self.stack.pop()
+            assert type(code1) == list
+            assert type(code2) == list
+            assert x in {'true', 'false'}
+            if x == 'true':
+                self.push_code(code1)
+            else:
+                self.push_code(code2)
+        elif action == 'while':
+            x = self.stack.pop()
+            assert x in {'true', 'false'}
+            if x != 'true':
+                self.pop_code()
+        elif action == 'break':
+            n = self.get_action()
+            assert type(n) == int
+            for i in range(n):
+                self.pop_code()
+        elif action == 'continue':
+            n = self.get_action()
+            assert type(n) == int
+            for i in range(n):
+                self.pop_code()
+            self.code_i = 0
+        elif action == 'loop':
+            self.code_i = 0
         elif action == 'p':
             x = self.stack.pop()
             print(repr_val(x))
@@ -267,8 +353,15 @@ class Frame:
                 "{} =$ {}".format(
                     repr_val(self.vars[x]), x)
                     for x in sorted(self.vars)))
+        elif action == 'pcs':
+            print('\n'.join(
+                "{} {}".format(code_i, repr_val(code))
+                for code, code_i
+                in self.callstack + [(self.code, self.code_i)]))
         else:
             raise Exception("Unrecognized action: {}".format(action))
+
+        return True
 
 
 
