@@ -1,0 +1,53 @@
+
+"Basics" p
+1 2 + 3 == assert
+2 3 * 6 == assert
+true assert
+false not assert
+"ok" p
+
+"Fun" p
+mkfun ( 1 + ) =' f
+' f 2 @ 3 == assert
+mkfun ( wait + ) =' plus
+' plus 1 @ 2 @ 3 == assert
+"ok" p
+
+"Fun-(nested)" p
+mkfun ( mkfun ( ) swap @ ) =' f
+' f 10 @ 10 == assert
+mkfun ( drop mkfun ( ) ) =' f
+' f 10 @ 20 @ 20 == assert
+"ok" p
+
+"Arr" p
+mkarr 1 , 2 , 3 , =' a
+' a 0 [] 1 == assert
+' a 1 [] 2 == assert
+' a
+    20 1 =[]
+    pop drop
+    pop 20 == assert
+drop
+' a len 3 == assert
+' a lpop 1 == assert len 2 == assert
+' a pop 3 == assert len 2 == assert
+"ok" p
+
+"Obj" p
+mkobj 1 =. x 2 =. y =' o
+' o . x 1 == assert
+' o . y 2 == assert
+"ok" p
+
+"Obj-methods" p
+mkobj
+    0 =. count
+    mkfun ( dup . count wait + =. count ) =:: add
+=' counter
+' counter . count 0 == assert
+' counter
+    : add 1 @ dup . count 1 == assert
+    : add 1 @ dup . count 2 == assert
+p
+"ok" p
