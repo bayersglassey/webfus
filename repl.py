@@ -43,11 +43,11 @@ def lex(text):
             words.extend(left.split())
             while '\\' in right:
                 left, right = right.split('\\', 1)
-                val = val + left + '\\' + right[:1]
+                val = val + left + right[:1]
                 right = right[1:]
             left, right = right.split('"', 1)
             line = right[1:]
-            val = val + left + '"'
+            val = val + left
             words.append(val)
         words.extend(line.split())
     return words
@@ -55,14 +55,19 @@ def lex(text):
 def bool_val(x):
     return 'true' if x else 'false'
 
-def repr_val(x):
+def repr_val(x, flat=False):
     if type(x) is list:
-        return ' '.join(['('] + [repr_val(y) for y in x] + [')'])
+        if flat:
+            return '(...)'
+        else:
+            return ' '.join(['('] + [repr_val(y) for y in x] + [')'])
+    elif type(x) is str and x[0] == '"':
+        return "\"{}\"".format(x[1:])
     else:
         return str(x)
 
-def obj_has(obj, has_key):
-    obj_iter = iter(range(1, len(obj)))
+def obj_has(obj, has_key, start=2):
+    obj_iter = iter(range(start, len(obj)))
     for i in obj_iter:
         key = obj[i]
         j = next(obj_iter)
@@ -71,8 +76,8 @@ def obj_has(obj, has_key):
     else:
         return False
 
-def obj_get(obj, get_key):
-    obj_iter = iter(range(1, len(obj)))
+def obj_get(obj, get_key, start=2):
+    obj_iter = iter(range(start, len(obj)))
     for i in obj_iter:
         key = obj[i]
         j = next(obj_iter)
@@ -81,8 +86,8 @@ def obj_get(obj, get_key):
     else:
         raise Exception("Couldn't find key {} in object: {}".format(get_key, repr_val(obj)))
 
-def obj_set(obj, set_key, set_val):
-    obj_iter = iter(range(1, len(obj)))
+def obj_set(obj, set_key, set_val, start=2):
+    obj_iter = iter(range(start, len(obj)))
     for i in obj_iter:
         key = obj[i]
         j = next(obj_iter)
@@ -236,7 +241,7 @@ class Frame:
         elif action == 'mkarr':
             self.stack.append(['arr'])
         elif action == 'mkobj':
-            self.stack.append(['obj'])
+            self.stack.append(['obj', []])
         elif action == 'dup':
             self.stack.append(self.stack[-1])
         elif action == 'drop':
@@ -266,12 +271,10 @@ class Frame:
             x = self.stack.pop()
             if type(x) is list:
                 assert x[0] == 'arr'
-                self.stack.append(str(len(x) - 1))
+                self.stack.append(len(x) - 1)
             else:
                 assert x[0] == '"'
-                self.stack.append(len(x))
-                raise Exception("But that counts the quotes on either end,"
-                    " and any escaped characters...")
+                self.stack.append(len(x) - 1)
         elif action == 'push' or action == ',':
             x = self.stack.pop()
             y = self.stack.pop()
@@ -283,12 +286,23 @@ class Frame:
             assert len(x) > 1
             self.stack.append(x[:-1])
             self.stack.append(x[-1])
-        elif action == '$':
+        elif action == 'lpush':
+            x = self.stack.pop()
+            y = self.stack.pop()
+            assert y[0] == 'arr'
+            self.stack.append([x] + y)
+        elif action == 'lpop':
+            x = self.stack.pop()
+            assert x[0] == 'arr'
+            assert len(x) > 1
+            self.stack.append(['arr'] + x[2:])
+            self.stack.append(x[1])
+        elif action == "'":
             x = self.get_action()
             y = self.vars[x]
             assert type(x) is str
             self.stack.append(y)
-        elif action == '=$':
+        elif action == "='":
             x = self.get_action()
             y = self.stack.pop()
             assert type(x) is str
@@ -307,6 +321,32 @@ class Frame:
             assert type(x) is str
             assert z[0] == 'obj'
             self.stack.append(obj_set(z, x, y))
+        elif action == '::':
+            x = self.get_action()
+            y = self.stack.pop()
+            assert type(x) is str
+            assert y[0] == 'obj'
+            z = obj_get(y[1], x, start=0)
+            self.stack.append(z)
+        elif action == '=::':
+            x = self.get_action()
+            y = self.stack.pop()
+            z = self.stack.pop()
+            assert type(x) is str
+            assert z[0] == 'obj'
+            self.stack.append(
+                ['obj']
+                + [obj_set(z[1], x, y, start=0)]
+                + z[2:])
+        elif action == ':':
+            x = self.get_action()
+            y = self.stack.pop()
+            assert type(x) is str
+            assert y[0] == 'obj'
+            z = obj_get(y[1], x, start=0)
+            self.push_frame()
+            self.load_fun(z)
+            self.stack.append(y)
         elif action == 'has':
             x = self.get_action()
             y = self.stack.pop()
@@ -314,6 +354,10 @@ class Frame:
             assert y[0] == 'obj'
             z = obj_has(y, x)
             self.stack.append(bool_val(z))
+        elif action == 'methods':
+            x = self.stack.pop()
+            assert x[0] == 'obj'
+            self.stack.append(['obj'] + x[1])
         elif action == '[]':
             x = self.stack.pop()
             y = self.stack.pop()
@@ -467,7 +511,7 @@ class Frame:
             print(' '.join(repr_val(x) for x in self.stack))
         elif action == 'pv':
             print(' '.join(
-                "{} =$ {}".format(
+                "{} =' {}".format(
                     repr_val(self.vars[x]), x)
                     for x in sorted(self.vars)))
         elif action == 'pcs':
@@ -490,11 +534,18 @@ class Frame:
             f = self.as_fun()
             self.pop_frame()
             self.stack.append(f)
-        elif action == 'as_fun':
-            self.stack.append(self.as_fun())
-        elif action == 'load_fun':
-            fun = self.stack.pop()
-            self.load_fun(fun)
+        elif action == 'assert':
+            x = self.stack.pop()
+            assert x in {'true', 'false'}
+            if x != 'true':
+                raise Exception("Failed assertion at:   {}   <<-HERE   {}".format(
+                    ' '.join(
+                        repr_val(x, flat=True)
+                        for x in self.code[:self.code_i]),
+                    ' '.join(
+                        repr_val(x, flat=True)
+                        for x in self.code[self.code_i:]),
+                ))
         else:
             raise Exception("Unrecognized action: {}".format(action))
 
@@ -517,7 +568,71 @@ def repl():
                 traceback.print_exc()
 
 def test():
-    print("No tests yet")
+
+    # Parse tests
+    parser = Parser()
+    parser.parse("""
+        "Basics" p
+        1 2 + 3 == assert
+        2 3 * 6 == assert
+        true assert
+        false not assert
+        "ok" p
+
+        "Fun" p
+        mkfun ( 1 + ) =' f
+        ' f 2 @ 3 == assert
+        mkfun ( wait + ) =' plus
+        ' plus 1 @ 2 @ 3 == assert
+        "ok" p
+
+        "Fun-(nested)" p
+        mkfun ( mkfun ( ) swap @ ) =' f
+        ' f 10 @ 10 == assert
+        mkfun ( drop mkfun ( ) ) =' f
+        ' f 10 @ 20 @ 20 == assert
+        "ok" p
+
+        "Arr" p
+        mkarr 1 , 2 , 3 , =' a
+        ' a 0 [] 1 == assert
+        ' a 1 [] 2 == assert
+        ' a
+            20 1 =[]
+            pop drop
+            pop 20 == assert
+        drop
+        ' a len 3 == assert
+        ' a lpop 1 == assert len 2 == assert
+        ' a pop 3 == assert len 2 == assert
+        "ok" p
+
+        "Obj" p
+        mkobj 1 =. x 2 =. y =' o
+        ' o . x 1 == assert
+        ' o . y 2 == assert
+        "ok" p
+
+        "Obj-methods" p
+        mkobj
+            0 =. count
+            mkfun ( dup . count wait + =. count ) =:: add
+        =' counter
+        ' counter . count 0 == assert
+        ' counter
+            : add 1 @ dup . count 1 == assert
+            : add 1 @ dup . count 2 == assert
+        p
+        "ok" p
+    """)
+    code = parser.get()
+
+    # Run tests
+    frame = Frame()
+    frame.load(code)
+    frame.run()
+
+    print("Tests ok!")
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description='Functious REPL')
