@@ -1,0 +1,44 @@
+
+mkobj
+    mkarr =. items
+    mkfun (
+        dup =' self . items =' items
+        wait =' key
+        0 do (
+            dup ' items len < while
+            dup =' i
+            ' items ' i [] ' key == ? (
+                ' items ' i 1 + [] return
+            )
+            2 + loop
+        )
+    ) =:: get
+    mkfun (
+        dup =' self . items =' items
+        wait =' key
+        wait =' val
+        0 do (
+            dup ' items len < while
+            dup =' i
+            ' items ' i [] ' key == ? (
+                ' self
+                    dup . items ' val ' i 1 + =[] =. items
+                return
+            )
+            2 + loop
+        )
+        ' self
+            dup . items ' key push ' val push =. items
+        return
+    ) =:: set
+=' dict
+
+"Testing dict:" p
+' dict
+    : set "x" @ 1 @
+    : set "y" @ 2 @
+    : set "x" @ 3 @
+    dup : get "x" @ p
+    dup : get "y" @ p
+"Items:" p
+. items p
