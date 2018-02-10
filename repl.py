@@ -168,7 +168,20 @@ class Frame:
     def run(self):
         ok = True
         while ok:
-            ok = self.step()
+            try:
+                ok = self.step()
+            except Exception as e:
+                traceback.print_exc()
+                print("Caught at:   {}   <<-HERE   {}".format(
+                    ' '.join(
+                        repr_val(x, flat=True)
+                        for x in self.code[:self.code_i]),
+                    ' '.join(
+                        repr_val(x, flat=True)
+                        for x in self.code[self.code_i:]),
+                ))
+                return False
+        return True
 
     def get_action(self):
         while self.code_i >= len(self.code):
@@ -534,18 +547,15 @@ class Frame:
             f = self.as_fun()
             self.pop_frame()
             self.stack.append(f)
+        elif action == 'return':
+            x = self.stack.pop()
+            self.pop_frame()
+            self.stack.append(x)
         elif action == 'assert':
             x = self.stack.pop()
             assert x in {'true', 'false'}
             if x != 'true':
-                raise Exception("Failed assertion at:   {}   <<-HERE   {}".format(
-                    ' '.join(
-                        repr_val(x, flat=True)
-                        for x in self.code[:self.code_i]),
-                    ' '.join(
-                        repr_val(x, flat=True)
-                        for x in self.code[self.code_i:]),
-                ))
+                raise Exception("Failed assertion!")
         else:
             raise Exception("Unrecognized action: {}".format(action))
 
@@ -562,36 +572,35 @@ def repl():
         if(parser.done()):
             code = parser.get()
             frame.load(code)
-            try:
-                frame.run()
-            except Exception as e:
-                traceback.print_exc()
+            frame.run()
 
-def test():
-
-    # Load test file
-    with open("tests.fus", 'r') as f:
+def parse_file(filename):
+    with open(filename, 'r') as f:
         text = f.read()
-
-    # Parse tests
     parser = Parser()
     parser.parse(text)
-    code = parser.get()
+    return parser.get()
 
-    # Run tests
+def run_file(filename):
+    code = parse_file(filename)
     frame = Frame()
     frame.load(code)
-    frame.run()
+    return frame.run()
 
+def test():
+    run_file("tests.fus")
     print("Tests ok!")
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description='Functious REPL')
     parser.add_argument('-T', '--test', action="store_true", default=False)
+    parser.add_argument('-f', '--file', action="store", default=None)
     args = parser.parse_args()
 
     if args.test:
         test()
+    elif args.file:
+        run_file(args.file)
     else:
         repl()
 
