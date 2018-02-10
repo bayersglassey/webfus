@@ -12,6 +12,10 @@ mkobj
             )
             2 + loop
         )
+        mkarr
+            "Couldn't find key:" ,
+            ' key ,
+        raise
     ) =:: get
     mkfun (
         dup =' self . items =' items

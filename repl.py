@@ -551,6 +551,9 @@ class Frame:
             x = self.stack.pop()
             self.pop_frame()
             self.stack.append(x)
+        elif action == 'raise':
+            x = self.stack.pop()
+            raise Exception("Raised: {}".format(repr_val(x)))
         elif action == 'assert':
             x = self.stack.pop()
             assert x in {'true', 'false'}
