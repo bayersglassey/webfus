@@ -59,7 +59,7 @@ def bool_val(x):
 def repr_val(x, flat=False):
     if type(x) is list:
         if flat:
-            return '(...)'
+            return '(...)' if x else '( )'
         else:
             return ' '.join(['('] + [repr_val(y) for y in x] + [')'])
     elif type(x) is str and x[0] == '"':
@@ -67,7 +67,45 @@ def repr_val(x, flat=False):
     else:
         return str(x)
 
-def obj_has(obj, has_key, start=2):
+ARR_HEADER = 1
+def mkarr(data=None):
+    x = ['arr']
+    if data is not None:
+        x.extend(data)
+    return x
+
+OBJ_HEADER = 2
+OBJ_METHODS = 1
+def mkobj(data=None, methods=None):
+    if methods is None:
+        methods = []
+    x = ['obj', methods]
+    if data is not None:
+        x.extend(data)
+    return x
+
+def obj_keys(obj, start=OBJ_HEADER):
+    keys = []
+    obj_iter = iter(range(start, len(obj)))
+    for i in obj_iter:
+        key = obj[i]
+        keys.append(key)
+        j = next(obj_iter)
+    return mkarr(keys)
+
+def obj_vals(obj, start=OBJ_HEADER):
+    vals = []
+    obj_iter = iter(range(start, len(obj)))
+    for i in obj_iter:
+        j = next(obj_iter)
+        val = obj[j]
+        vals.append(val)
+    return mkarr(vals)
+
+def obj_methods(o):
+    return mkobj(o[OBJ_METHODS])
+
+def obj_has(obj, has_key, start=OBJ_HEADER):
     obj_iter = iter(range(start, len(obj)))
     for i in obj_iter:
         key = obj[i]
@@ -77,7 +115,7 @@ def obj_has(obj, has_key, start=2):
     else:
         return False
 
-def obj_get(obj, get_key, start=2):
+def obj_get(obj, get_key, start=OBJ_HEADER):
     obj_iter = iter(range(start, len(obj)))
     for i in obj_iter:
         key = obj[i]
@@ -87,7 +125,7 @@ def obj_get(obj, get_key, start=2):
     else:
         raise Exception("Couldn't find key {} in object: {}".format(get_key, repr_val(obj)))
 
-def obj_set(obj, set_key, set_val, start=2):
+def obj_set(obj, set_key, set_val, start=OBJ_HEADER):
     obj_iter = iter(range(start, len(obj)))
     for i in obj_iter:
         key = obj[i]
@@ -97,15 +135,20 @@ def obj_set(obj, set_key, set_val, start=2):
     else:
         return obj + [set_key, set_val]
 
+def arr_len(arr):
+    return len(arr) - ARR_HEADER
+
 def arr_get(arr, i):
     assert i >= 0
-    assert i < len(arr) - 1
-    return arr[i+1]
+    j = i + ARR_HEADER
+    assert j < len(arr)
+    return arr[j]
 
 def arr_set(arr, i, set_val):
     assert i >= 0
-    assert i < len(arr) - 1
-    return arr[:i+1] + [set_val] + arr[i+2:]
+    j = i + ARR_HEADER
+    assert j < len(arr)
+    return arr[:j] + [set_val] + arr[j+1:]
 
 
 class Parser:
@@ -212,41 +255,51 @@ class Frame:
         return action
 
     def as_funlike(self):
+        vars = []
+        for key in self.vars:
+            val = self.vars[key]
+            vars.append(key)
+            vars.append(val)
         return [
             self.t,
-            ['arr'] + self.stack,
-            ['obj'] + [x for item in self.vars.items() for x in item],
+            mkarr(self.stack),
+            mkobj(vars),
             [] + self.code,
             self.code_i,
-            ['arr'] + self.callstack,
+            mkarr(self.callstack),
         ]
 
-    def mkiter(self, code):
+    def mkfunlike(self, t, code, upvars):
+        vars = []
+        for key in upvars:
+            val = self.vars[key]
+            vars.append(key)
+            vars.append(val)
         return [
-            'iter',
-            ['arr'] + self.stack,
-            ['obj'] + [x for item in self.vars.items() for x in item],
+            t,
+            mkarr(),
+            mkobj(vars),
             [] + code,
             0,
-            ['arr'],
+            mkarr(),
         ]
 
     def load_funlike(self, fun):
         t, stack, vars, code, code_i, callstack = fun
         self.t = t
-        self.stack = stack[1:]
-        vars_iter = iter(vars[1:])
+        self.stack = stack[ARR_HEADER:]
+        vars_iter = iter(vars[OBJ_HEADER:])
         self.vars = {key: next(vars_iter) for key in vars_iter}
         self.code = code[:]
         self.code_i = code_i
         self.callstack = callstack[1:]
 
     def push_frame(self):
-        self.framestack.append((self.stack, self.vars, self.code,
+        self.framestack.append((self.t, self.stack, self.vars, self.code,
             self.code_i, self.callstack))
 
     def pop_frame(self):
-        (self.stack, self.vars, self.code,
+        (self.t, self.stack, self.vars, self.code,
             self.code_i, self.callstack) = self.framestack.pop()
 
     def step(self):
@@ -276,9 +329,9 @@ class Frame:
             x = self.stack.pop()
             self.stack.append(var_type(x))
         elif action == 'mkarr':
-            self.stack.append(['arr'])
+            self.stack.append(mkarr())
         elif action == 'mkobj':
-            self.stack.append(['obj', []])
+            self.stack.append(mkobj())
         elif action == 'dup':
             self.stack.append(self.stack[-1])
         elif action == 'drop':
@@ -308,7 +361,7 @@ class Frame:
             x = self.stack.pop()
             if type(x) is list:
                 assert x[0] == 'arr'
-                self.stack.append(len(x) - 1)
+                self.stack.append(arr_len(x))
             else:
                 assert x[0] == '"'
                 self.stack.append(len(x) - 1)
@@ -320,20 +373,20 @@ class Frame:
         elif action == 'pop':
             x = self.stack.pop()
             assert x[0] == 'arr'
-            assert len(x) > 1
+            assert len(x) > ARR_HEADER
             self.stack.append(x[:-1])
             self.stack.append(x[-1])
         elif action == 'lpush':
             x = self.stack.pop()
             y = self.stack.pop()
             assert y[0] == 'arr'
-            self.stack.append([x] + y)
+            self.stack.append(mkarr([x] + y[ARR_HEADER:]))
         elif action == 'lpop':
             x = self.stack.pop()
             assert x[0] == 'arr'
-            assert len(x) > 1
-            self.stack.append(['arr'] + x[2:])
-            self.stack.append(x[1])
+            assert len(x) > ARR_HEADER
+            self.stack.append(mkarr(x[ARR_HEADER+1:]))
+            self.stack.append(x[ARR_HEADER])
         elif action == "'":
             x = self.get_action()
             y = self.vars[x]
@@ -363,7 +416,7 @@ class Frame:
             y = self.stack.pop()
             assert type(x) is str
             assert y[0] == 'obj'
-            z = obj_get(y[1], x, start=0)
+            z = obj_get(y[OBJ_METHODS], x, start=0)
             self.stack.append(z)
         elif action == '=::':
             x = self.get_action()
@@ -372,15 +425,15 @@ class Frame:
             assert type(x) is str
             assert z[0] == 'obj'
             self.stack.append(
-                ['obj']
-                + [obj_set(z[1], x, y, start=0)]
-                + z[2:])
+                mkobj(
+                    z[OBJ_HEADER:],
+                    obj_set(z[OBJ_METHODS], x, y, start=0)))
         elif action == ':':
             x = self.get_action()
             y = self.stack.pop()
             assert type(x) is str
             assert y[0] == 'obj'
-            z = obj_get(y[1], x, start=0)
+            z = obj_get(y[OBJ_METHODS], x, start=0)
             self.push_frame()
             self.load_funlike(z)
             self.stack.append(y)
@@ -391,10 +444,22 @@ class Frame:
             assert y[0] == 'obj'
             z = obj_has(y, x)
             self.stack.append(bool_val(z))
+        elif action == 'keys':
+            x = self.stack.pop()
+            assert x[0] == 'obj'
+            self.stack.append(obj_keys(x))
+        elif action == 'vals':
+            x = self.stack.pop()
+            assert x[0] == 'obj'
+            self.stack.append(obj_vals(x))
+        elif action == 'attrs':
+            x = self.stack.pop()
+            assert x[0] == 'obj'
+            self.stack.append(mkarr(x[OBJ_HEADER:]))
         elif action == 'methods':
             x = self.stack.pop()
             assert x[0] == 'obj'
-            self.stack.append(['obj'] + x[1])
+            self.stack.append(obj_methods(x))
         elif action == '[]':
             x = self.stack.pop()
             y = self.stack.pop()
@@ -554,9 +619,11 @@ class Frame:
         elif action == 'pall':
             print("PALL: {}".format(self.as_funlike()))
         elif action == 'mkfun':
+            upvars = self.get_action()
             code = self.get_action()
+            assert type(upvars) == list
             assert type(code) == list
-            fun = ['fun', ['arr'], ['obj'], [] + code, 0, ['arr']]
+            fun = self.mkfunlike('fun', code, upvars)
             self.stack.append(fun)
         elif action == '@':
             x = self.stack.pop()
@@ -572,9 +639,11 @@ class Frame:
         elif action == 'return':
             self.do_ret()
         elif action == 'mkiter':
+            upvars = self.get_action()
             code = self.get_action()
+            assert type(upvars) == list
             assert type(code) == list
-            it = self.mkiter(code)
+            it = self.mkfunlike('iter', code, upvars)
             self.stack.append(it)
         elif action == 'yield':
             x = self.stack.pop()
@@ -629,7 +698,6 @@ def run_file(filename):
 
 def test():
     run_file("tests.fus")
-    print("Tests ok!")
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description='Functious REPL')

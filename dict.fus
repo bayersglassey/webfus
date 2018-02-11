@@ -1,36 +1,48 @@
 
+mkfun ( ) (
+    =' n
+    mkiter ( n ) (
+        0 do (
+            dup ' n < while
+            dup yield
+            1 + loop
+        )
+        null
+    )
+) =' range
+
 mkobj
     mkarr =. items
-    mkfun (
+    mkfun ( range ) (
         dup =' self . items =' items
         wait =' key
-        0 do (
-            dup ' items len < while
-            dup =' i
+        ' range ' items len 2 / @ do (
+            next while 2 * =' i
             ' items ' i [] ' key == ? (
                 ' items ' i 1 + [] return
             )
-            2 + loop
+            loop
         )
+        drop drop
         mkarr
             "Couldn't find key:" ,
             ' key ,
         raise
     ) =:: get
-    mkfun (
+    mkfun ( range ) (
         dup =' self . items =' items
         wait =' key
         wait =' val
-        0 do (
-            dup ' items len < while
-            dup =' i
+        ' range ' items len 2 / @ do (
+            next while 2 * =' i
             ' items ' i [] ' key == ? (
                 ' self
                     dup . items ' val ' i 1 + =[] =. items
                 return
             )
-            2 + loop
+            loop
         )
+        drop drop
         ' self
             dup . items ' key push ' val push =. items
         return
@@ -44,5 +56,7 @@ mkobj
     : set "x" @ 3 @
     dup : get "x" @ p
     dup : get "y" @ p
-"Items:" p
-. items p
+
+    "Items:" p
+    dup . items p
+drop
