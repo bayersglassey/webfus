@@ -234,14 +234,10 @@ class Frame:
     def do_ret(self):
         if self.t == 'fun':
             x = self.stack.pop()
-            self.pop_frame()
-            self.stack.append(x)
+            self.pop_frame([x])
         elif self.t == 'iter':
             x = self.stack.pop()
-            self.pop_frame()
-            self.stack.append('done')
-            self.stack.append(x)
-            self.stack.append(bool_val(False))
+            self.pop_frame(['done', x, bool_val(False)])
         else:
             raise Exception("Unrecognized value of self.t: {}".format(self.t))
 
@@ -301,9 +297,10 @@ class Frame:
         self.framestack.append((self.t, self.stack, self.vars, self.code,
             self.code_i, self.callstack))
 
-    def pop_frame(self):
+    def pop_frame(self, rets):
         (self.t, self.stack, self.vars, self.code,
             self.code_i, self.callstack) = self.framestack.pop()
+        self.stack += rets
 
     def step(self):
         action = self.get_action()
@@ -637,8 +634,7 @@ class Frame:
             self.stack.append(x)
         elif action == 'wait':
             f = self.as_funlike()
-            self.pop_frame()
-            self.stack.append(f)
+            self.pop_frame([f])
         elif action == 'return':
             self.do_ret()
         elif action == 'mkiter':
@@ -651,10 +647,7 @@ class Frame:
         elif action == 'yield':
             x = self.stack.pop()
             it = self.as_funlike()
-            self.pop_frame()
-            self.stack.append(it)
-            self.stack.append(x)
-            self.stack.append(bool_val(True))
+            self.pop_frame([it, x, bool_val(True)])
         elif action == 'next':
             it = self.stack.pop()
             assert it[0] == 'iter'
