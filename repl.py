@@ -10,6 +10,7 @@ TYPES = {
     'int': [],
     'str': [],
     'fun': [],
+    'iter': ['done'],
     'nulltype': ['null'],
     'err': ['div_by_zero', 'does_not_have', 'out_of_bounds'],
     'type': [],
@@ -146,7 +147,8 @@ class Parser:
 
 class Frame:
 
-    def __init__(self):
+    def __init__(self, t='fun'):
+        self.t = t
         self.stack = []
         self.vars = {}
         self.code = []
@@ -183,23 +185,35 @@ class Frame:
                 return False
         return True
 
+    def do_ret(self):
+        if self.t == 'fun':
+            x = self.stack.pop()
+            self.pop_frame()
+            self.stack.append(x)
+        elif self.t == 'iter':
+            x = self.stack.pop()
+            self.pop_frame()
+            self.stack.append('done')
+            self.stack.append(x)
+            self.stack.append(bool_val(False))
+        else:
+            raise Exception("Unrecognized value of self.t: {}".format(self.t))
+
     def get_action(self):
         while self.code_i >= len(self.code):
             if self.callstack:
                 self.pop_code()
             elif self.framestack:
-                x = self.stack.pop()
-                self.pop_frame()
-                self.stack.append(x)
+                self.do_ret()
             else:
                 return None
         action = self.code[self.code_i]
         self.code_i += 1
         return action
 
-    def as_fun(self):
+    def as_funlike(self):
         return [
-            'fun',
+            self.t,
             ['arr'] + self.stack,
             ['obj'] + [x for item in self.vars.items() for x in item],
             [] + self.code,
@@ -207,9 +221,19 @@ class Frame:
             ['arr'] + self.callstack,
         ]
 
-    def load_fun(self, fun):
+    def mkiter(self, code):
+        return [
+            'iter',
+            ['arr'] + self.stack,
+            ['obj'] + [x for item in self.vars.items() for x in item],
+            [] + code,
+            0,
+            ['arr'],
+        ]
+
+    def load_funlike(self, fun):
         t, stack, vars, code, code_i, callstack = fun
-        assert t == 'fun'
+        self.t = t
         self.stack = stack[1:]
         vars_iter = iter(vars[1:])
         self.vars = {key: next(vars_iter) for key in vars_iter}
@@ -232,7 +256,7 @@ class Frame:
 
         if DEBUG:
             print()
-            print("###", action, self.as_fun())
+            print("###", action, self.as_funlike())
             print()
 
         if type(action) is list:
@@ -242,7 +266,7 @@ class Frame:
         elif action[0] == '"':
             self.stack.append(action)
         elif action in {
-            'true', 'false', 'null',
+            'true', 'false', 'null', 'done',
             'arr', 'obj', 'bool', 'int', 'str', 'fun',
             'nulltype', 'err', 'type',
             'div_by_zero', 'does_not_have', 'out_of_bounds',
@@ -358,7 +382,7 @@ class Frame:
             assert y[0] == 'obj'
             z = obj_get(y[1], x, start=0)
             self.push_frame()
-            self.load_fun(z)
+            self.load_funlike(z)
             self.stack.append(y)
         elif action == 'has':
             x = self.get_action()
@@ -527,11 +551,8 @@ class Frame:
                 "{} =' {}".format(
                     repr_val(self.vars[x]), x)
                     for x in sorted(self.vars)))
-        elif action == 'pcs':
-            print('\n'.join(
-                "{} {}".format(code_i, repr_val(code))
-                for code, code_i
-                in self.callstack + [(self.code, self.code_i)]))
+        elif action == 'pall':
+            print("PALL: {}".format(self.as_funlike()))
         elif action == 'mkfun':
             code = self.get_action()
             assert type(code) == list
@@ -540,17 +561,33 @@ class Frame:
         elif action == '@':
             x = self.stack.pop()
             f = self.stack.pop()
+            assert f[0] == 'fun'
             self.push_frame()
-            self.load_fun(f)
+            self.load_funlike(f)
             self.stack.append(x)
         elif action == 'wait':
-            f = self.as_fun()
+            f = self.as_funlike()
             self.pop_frame()
             self.stack.append(f)
         elif action == 'return':
+            self.do_ret()
+        elif action == 'mkiter':
+            code = self.get_action()
+            assert type(code) == list
+            it = self.mkiter(code)
+            self.stack.append(it)
+        elif action == 'yield':
             x = self.stack.pop()
+            it = self.as_funlike()
             self.pop_frame()
+            self.stack.append(it)
             self.stack.append(x)
+            self.stack.append(bool_val(True))
+        elif action == 'next':
+            it = self.stack.pop()
+            assert it[0] == 'iter'
+            self.push_frame()
+            self.load_funlike(it)
         elif action == 'raise':
             x = self.stack.pop()
             raise Exception("Raised: {}".format(repr_val(x)))
