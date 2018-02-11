@@ -208,7 +208,10 @@ class Frame:
         self.code_i = code_i
 
     def pop_code(self):
-        self.code, self.code_i = self.callstack.pop()
+        if self.callstack:
+            self.code, self.code_i = self.callstack.pop()
+        else:
+            self.code_i = len(self.code)
 
     def run(self):
         ok = True
