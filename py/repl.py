@@ -697,7 +697,7 @@ def run_file(filename):
     return frame.run()
 
 def test():
-    run_file("tests.fus")
+    run_file("../fus/tests.fus")
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description='Functious REPL')
