@@ -411,14 +411,14 @@ class Frame:
             assert type(x) is str
             assert z[0] == 'obj'
             self.stack.append(obj_set(z, x, y))
-        elif action == '::':
+        elif action == '..@':
             x = self.get_action()
             y = self.stack.pop()
             assert type(x) is str
             assert y[0] == 'obj'
             z = obj_get(y[OBJ_METHODS], x, start=0)
             self.stack.append(z)
-        elif action == '=::':
+        elif action == '=..@':
             x = self.get_action()
             y = self.stack.pop()
             z = self.stack.pop()
@@ -428,7 +428,7 @@ class Frame:
                 mkobj(
                     z[OBJ_HEADER:],
                     obj_set(z[OBJ_METHODS], x, y, start=0)))
-        elif action == ':':
+        elif action == '.@':
             x = self.get_action()
             y = self.stack.pop()
             assert type(x) is str

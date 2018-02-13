@@ -28,7 +28,7 @@ mkobj
             "Couldn't find key:" ,
             ' key ,
         raise
-    ) =:: get
+    ) =..@ get
     mkfun ( range ) (
         dup =' self . items =' items
         wait =' key
@@ -46,16 +46,16 @@ mkobj
         ' self
             dup . items ' key push ' val push =. items
         return
-    ) =:: set
+    ) =..@ set
 =' dict
 
 "Testing dict:" p
 ' dict
-    : set "x" @ 1 @
-    : set "y" @ 2 @
-    : set "x" @ 3 @
-    dup : get "x" @ p
-    dup : get "y" @ p
+    .@ set "x" @ 1 @
+    .@ set "y" @ 2 @
+    .@ set "x" @ 3 @
+    dup .@ get "x" @ p
+    dup .@ get "y" @ p
 
     "Items:" p
     dup . items p

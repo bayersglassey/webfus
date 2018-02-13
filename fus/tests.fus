@@ -43,22 +43,22 @@ mkobj 1 =. x 2 =. y =' o
 "Obj-methods" p
 mkobj
     0 =. count
-    mkfun ( ) ( dup . count wait + =. count ) =:: add
+    mkfun ( ) ( dup . count wait + =. count ) =..@ add
 =' counter
 ' counter . count 0 == assert
 ' counter
-    : add 1 @ dup . count 1 == assert
-    : add 1 @ dup . count 2 == assert
+    .@ add 1 @ dup . count 1 == assert
+    .@ add 1 @ dup . count 2 == assert
 p
 "ok" p
 
 "Factorial" p
-mkobj mkfun ( ) ( =' self wait dup 0 <= ?? ( 1 ) ( dup 1 - ' self : fac swap @ * ) ) =:: fac =' math
-' math : fac 0 @  1 == assert
-' math : fac 1 @  1 == assert
-' math : fac 2 @  2 == assert
-' math : fac 3 @  6 == assert
-' math : fac 4 @ 24 == assert
+mkobj mkfun ( ) ( =' self wait dup 0 <= ?? ( 1 ) ( dup 1 - ' self .@ fac swap @ * ) ) =..@ fac =' math
+' math .@ fac 0 @  1 == assert
+' math .@ fac 1 @  1 == assert
+' math .@ fac 2 @  2 == assert
+' math .@ fac 3 @  6 == assert
+' math .@ fac 4 @ 24 == assert
 "ok" p
 
 "Iter" p

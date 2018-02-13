@@ -83,7 +83,7 @@ mkobj
             ' new_dims =. dims
             ' new_data =. data
         return
-    ) =:: redim
+    ) =..@ redim
 
     # get_i
     mkfun ( ) (
@@ -108,41 +108,41 @@ mkobj
         )
 
         ' i return
-    ) =:: get_i
+    ) =..@ get_i
 
     # get
     mkfun ( ) (
         =' self
-        ' self : get_i wait @ =' i
+        ' self .@ get_i wait @ =' i
 
         ' self . data ' i [] return
-    ) =:: get
+    ) =..@ get
 
     # set
     mkfun ( ) (
         =' self
-        ' self : get_i wait @ =' i
+        ' self .@ get_i wait @ =' i
         wait =' new_val
 
         ' self
             dup . data ' new_val ' i =[] =. data
         return
-    ) =:: set
+    ) =..@ set
 
 =' array
 
 
 "Array tests:" p
-' array : redim mkarr 2 , 3 , @
-    dup : get mkarr 0 , 0 , @ null == assert
+' array .@ redim mkarr 2 , 3 , @
+    dup .@ get mkarr 0 , 0 , @ null == assert
 
-    dup : set mkarr 0 , 0 , @ "HA" @
-    dup : set mkarr 1 , 0 , @ "HO" @
-    dup : set mkarr 0 , 1 , @ "HI" @
+    dup .@ set mkarr 0 , 0 , @ "HA" @
+    dup .@ set mkarr 1 , 0 , @ "HO" @
+    dup .@ set mkarr 0 , 1 , @ "HI" @
 
-    dup : get mkarr 0 , 0 , @ "HA" == assert
-    dup : get mkarr 1 , 0 , @ "HO" == assert
-    dup : get mkarr 0 , 1 , @ "HI" == assert
+    dup .@ get mkarr 0 , 0 , @ "HA" == assert
+    dup .@ get mkarr 1 , 0 , @ "HO" == assert
+    dup .@ get mkarr 0 , 1 , @ "HI" == assert
 attrs p
 "ok" p
 
