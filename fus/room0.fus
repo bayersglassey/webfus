@@ -1,0 +1,27 @@
+mkobj
+    "Test Room" =.name
+    import "data/tileset0.fus" =.tileset
+    import "data/palette0.fus" =.palette
+    8 =.w
+    4 =.h
+    mkarr
+        null ='n
+        'n, 'n,  0,  0,  0,  0,  0, 'n,
+        'n,  0,  0,  2,  0,  0,  0,  0,
+         1,  1,  2,  2,  2,  0,  0,  0,
+         1,  1,  1,  2,  2,  1,  1,  1,
+    =.data
+
+mkobj:
+    name: "Test Room"
+    tileset: import "data/tileset0.fus"
+    palette: import "data/palette0.fus"
+    w: 8
+    h: 4
+    data: mkarr:
+        null ='n
+        'n 'n  0  0  0  0  0 'n
+        'n  0  0  2  0  0  0  0
+         1  1  2  2  2  0  0  0
+         1  1  1  2  2  1  1  1
+
