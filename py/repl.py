@@ -1,7 +1,7 @@
 
 import traceback, argparse
 
-from lexer import Lexer
+from parser import Parser
 
 DEBUG = False
 
@@ -131,50 +131,6 @@ def arr_set(arr, i, set_val):
     j = i + ARR_HEADER
     assert j < len(arr)
     return arr[:j] + [set_val] + arr[j+1:]
-
-
-class Parser:
-
-    def __init__(self, DEBUG=False):
-        self.current = []
-        self.stack = []
-        self.DEBUG = DEBUG
-
-    def done(self):
-        return len(self.stack) == 0
-
-    def get(self):
-        assert self.done()
-        previous = self.current
-        self.current = []
-        return previous
-
-    def parse(self, text):
-        current = self.current
-        stack = self.stack
-
-        lexer = Lexer()
-        words = lexer.lex(text)
-        for word in words:
-
-            if self.DEBUG:
-                tabs = "  " * len(self.stack)
-                print("{}{}".format(tabs, word))
-
-            if word == '(':
-                stack.append(current)
-                current = []
-            elif word == ')':
-                previous = current
-                current = stack.pop()
-                current.append(previous)
-            elif word.isdigit() or word[:1] == '-' and word[1:].isdigit():
-                current.append(int(word))
-            else:
-                current.append(word)
-
-        self.current = current
-        self.stack = stack
 
 
 class Frame:
@@ -678,18 +634,11 @@ class Frame:
 
 
 
-def repl(debug_lexer=False):
+def repl():
     parser = Parser()
     frame = Frame()
     while True:
         text = input("> " if parser.done() else ": ")
-        lexer = Lexer()
-        words = lexer.lex(text)
-
-        if debug_lexer:
-            print("LEXED: {}".format(words))
-            continue
-
         parser.parse(text)
         if(parser.done()):
             code = parser.get()
@@ -716,7 +665,6 @@ def test():
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description='Functious REPL')
     parser.add_argument('-T', '--test', action="store_true", default=False)
-    parser.add_argument('-L', '--debug-lexer', action="store_true", default=False)
     parser.add_argument('-f', '--file', action="store", default=None)
     args = parser.parse_args()
 
@@ -724,8 +672,6 @@ if __name__ == '__main__':
         test()
     elif args.file:
         run_file(args.file)
-    elif args.debug_lexer:
-        repl(debug_lexer=True)
     else:
         repl()
 
