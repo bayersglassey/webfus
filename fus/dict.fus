@@ -1,62 +1,56 @@
 
-mkfun ( ) (
-    =' n
-    mkiter ( n ) (
-        0 do (
-            dup ' n < while
+mkfun () :
+    ='n
+    mkiter (n) :
+        0 do :
+            dup 'n < while
             dup yield
             1 + loop
-        )
         null
-    )
-) =' range
+='range
 
 mkobj
-    mkarr =. items
-    mkfun ( range ) (
-        dup =' self . items =' items
-        wait =' key
-        ' range ' items len 2 / @ do (
-            next while 2 * =' i
-            ' items ' i [] ' key == ? (
-                ' items ' i 1 + [] return
-            )
+    mkarr =.items
+    mkfun (range) :
+        dup ='self .items ='items
+        wait ='key
+        'range 'items len 2 / @ do :
+            next while 2 * ='i
+            'items 'i [] 'key == ? :
+                'items 'i 1 + [] return
             loop
-        )
         drop drop
         mkarr
-            "Couldn't find key:" ,
-            ' key ,
+            "Couldn't find key:",
+            'key,
         raise
-    ) =..@ get
-    mkfun ( range ) (
-        dup =' self . items =' items
-        wait =' key
-        wait =' val
-        ' range ' items len 2 / @ do (
-            next while 2 * =' i
-            ' items ' i [] ' key == ? (
-                ' self
-                    dup . items ' val ' i 1 + =[] =. items
+    =..@get
+    mkfun (range) :
+        dup ='self .items ='items
+        wait ='key
+        wait ='val
+        'range 'items len 2 / @ do :
+            next while 2 * ='i
+            'items 'i [] 'key == ? :
+                'self
+                    dup .items 'val 'i 1 + =[] =.items
                 return
-            )
             loop
-        )
         drop drop
-        ' self
-            dup . items ' key push ' val push =. items
+        'self
+            dup .items 'key push 'val push =.items
         return
-    ) =..@ set
-=' dict
+    =..@set
+='dict
 
 "Testing dict:" p
-' dict
-    .@ set "x" @ 1 @
-    .@ set "y" @ 2 @
-    .@ set "x" @ 3 @
-    dup .@ get "x" @ p
-    dup .@ get "y" @ p
+'dict
+    .@set "x" @ 1 @
+    .@set "y" @ 2 @
+    .@set "x" @ 3 @
+    dup .@get "x" @ p
+    dup .@get "y" @ p
 
     "Items:" p
-    dup . items p
+    dup .items p
 drop

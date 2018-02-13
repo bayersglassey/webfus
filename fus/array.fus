@@ -1,61 +1,59 @@
 
 
 # product
-mkfun ( ) (
-    =' arr
+mkfun () :
+    ='arr
     # arr -- array of ints
     # returns: product of those ints
 
-    1 =' prod
-    0 do (
-        dup ' arr len < while
-        dup =' i
-        ' prod ' arr ' i [] * =' prod
+    1 ='prod
+    0 do :
+        dup 'arr len < while
+        dup ='i
+        'prod 'arr 'i [] * ='prod
         1 + loop
-    ) drop
+    drop
 
     # return product
-    ' prod return
-) =' product
+    'prod return
+='product
 
 "Product tests:" p
-' product mkarr 1 , 2 , 3 , @ 6 == assert
+'product mkarr 1, 2, 3, @ 6 == assert
 "ok" p
 
 
 
 
 # resize
-mkfun ( ) (
-    =' arr wait =' new_size
+mkfun () :
+    ='arr wait ='new_size
     # resize arr to new_size
 
-    ' arr len
+    'arr len
         # grow as needed
-        do (
-            dup ' new_size < while
-            ' arr null push =' arr
+        do :
+            dup 'new_size < while
+            'arr null push ='arr
             1 + loop
-        )
         # shrink as needed
-        do (
-            dup ' new_size > while
-            ' arr pop drop =' arr
+        do :
+            dup 'new_size > while
+            'arr pop drop ='arr
             1 - loop
-        )
     drop
 
     # return modified arr
-    ' arr return
+    'arr return
 
-) =' resize
+='resize
 
 "Resize tests:" p
-' resize mkarr 1 , 2 , @ 4 @
-    mkarr 1 , 2 , null , null ,
+'resize mkarr 1, 2, @ 4 @
+    mkarr 1, 2, null, null,
 == assert
-' resize mkarr 1 , 2 , 3 , 4 , @ 2 @
-    mkarr 1 , 2 ,
+'resize mkarr 1, 2, 3, 4, @ 2 @
+    mkarr 1, 2,
 == assert
 "ok" p
 
@@ -63,86 +61,85 @@ mkfun ( ) (
 
 # array
 mkobj
-    mkarr =. dims
-    mkarr =. data
+    mkarr =.dims
+    mkarr =.data
 
     # redim
-    mkfun ( resize product ) (
-        =' self
-        wait =' new_dims
+    mkfun (resize product) :
+        ='self
+        wait ='new_dims
 
         # calculate new_data
-        ' resize
-            ' self . data
+        'resize
+            'self .data
         @
-            ' product ' new_dims @
-        @ =' new_data
+            'product 'new_dims @
+        @ ='new_data
 
         # return modified self
-        ' self
-            ' new_dims =. dims
-            ' new_data =. data
+        'self
+            'new_dims =.dims
+            'new_data =.data
         return
-    ) =..@ redim
+    =..@redim
 
     # get_i
-    mkfun ( ) (
-        =' self
-        wait =' v
+    mkfun () :
+        ='self
+        wait ='v
         # transform v (an array of indices for individual dimensions) into i
         # (an index into 'self.data)
 
-        ' self . dims =' dims
-        0 =' i
+        'self .dims ='dims
+        0 ='i
 
-        0 do (
-            dup ' v len < while
-            dup =' v_i
+        0 do :
+            dup 'v len < while
+            dup ='v_i
 
-            ' i
-                ' dims ' v_i [] *
-                ' v ' v_i [] +
-            =' i
+            'i
+                'dims 'v_i [] *
+                'v 'v_i [] +
+            ='i
 
             1 + loop
-        )
 
-        ' i return
-    ) =..@ get_i
+        'i return
+    =..@get_i
 
     # get
-    mkfun ( ) (
-        =' self
-        ' self .@ get_i wait @ =' i
+    mkfun () :
+        ='self
+        'self .@get_i wait @ ='i
 
-        ' self . data ' i [] return
-    ) =..@ get
+        'self .data 'i [] return
+    =..@get
 
     # set
-    mkfun ( ) (
-        =' self
-        ' self .@ get_i wait @ =' i
-        wait =' new_val
+    mkfun () :
+        ='self
+        'self .@get_i wait @ ='i
+        wait ='new_val
 
-        ' self
-            dup . data ' new_val ' i =[] =. data
+        'self
+            dup .data 'new_val 'i =[] =.data
         return
-    ) =..@ set
+    =..@set
 
-=' array
+='array
 
 
 "Array tests:" p
-' array .@ redim mkarr 2 , 3 , @
-    dup .@ get mkarr 0 , 0 , @ null == assert
+'array .@redim mkarr 2, 3, @
+    dup .@get mkarr 0, 0, @ null == assert
 
-    dup .@ set mkarr 0 , 0 , @ "HA" @
-    dup .@ set mkarr 1 , 0 , @ "HO" @
-    dup .@ set mkarr 0 , 1 , @ "HI" @
+    dup .@set mkarr 0, 0, @ "HA" @
+    dup .@set mkarr 1, 0, @ "HO" @
+    dup .@set mkarr 0, 1, @ "HI" @
 
-    dup .@ get mkarr 0 , 0 , @ "HA" == assert
-    dup .@ get mkarr 1 , 0 , @ "HO" == assert
-    dup .@ get mkarr 0 , 1 , @ "HI" == assert
+    dup .@get mkarr 0, 0, @ "HA" == assert
+    dup .@get mkarr 1, 0, @ "HO" == assert
+    dup .@get mkarr 0, 1, @ "HI" == assert
 attrs p
 "ok" p
 

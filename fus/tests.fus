@@ -7,73 +7,71 @@ false not assert
 "ok" p
 
 "Fun" p
-mkfun ( ) ( 1 + ) =' f
-' f 2 @ 3 == assert
-mkfun ( ) ( wait + ) =' plus
-' plus 1 @ 2 @ 3 == assert
+mkfun () (1 +) ='f
+'f 2 @ 3 == assert
+mkfun () (wait +) ='plus
+'plus 1 @ 2 @ 3 == assert
 "ok" p
 
 "Fun-(nested)" p
-mkfun ( ) ( mkfun ( ) ( ) swap @ ) =' f
-' f 10 @ 10 == assert
-mkfun ( ) ( drop mkfun ( ) ( ) ) =' f
-' f 10 @ 20 @ 20 == assert
+mkfun () (mkfun () () swap @) ='f
+'f 10 @ 10 == assert
+mkfun () (drop mkfun () ()) ='f
+'f 10 @ 20 @ 20 == assert
 "ok" p
 
 "Arr" p
-mkarr 1 , 2 , 3 , =' a
-' a 0 [] 1 == assert
-' a 1 [] 2 == assert
-' a
+mkarr 1, 2, 3, ='a
+'a 0 [] 1 == assert
+'a 1 [] 2 == assert
+'a
     20 1 =[]
     pop drop
     pop 20 == assert
 drop
-' a len 3 == assert
-' a lpop 1 == assert len 2 == assert
-' a pop 3 == assert len 2 == assert
+'a len 3 == assert
+'a lpop 1 == assert len 2 == assert
+'a pop 3 == assert len 2 == assert
 "ok" p
 
 "Obj" p
-mkobj 1 =. x 2 =. y =' o
-' o . x 1 == assert
-' o . y 2 == assert
+mkobj 1 =.x 2 =.y ='o
+'o .x 1 == assert
+'o .y 2 == assert
 "ok" p
 
 "Obj-methods" p
 mkobj
-    0 =. count
-    mkfun ( ) ( dup . count wait + =. count ) =..@ add
-=' counter
-' counter . count 0 == assert
-' counter
-    .@ add 1 @ dup . count 1 == assert
-    .@ add 1 @ dup . count 2 == assert
+    0 =.count
+    mkfun () (dup .count wait + =.count) =..@add
+='counter
+'counter .count 0 == assert
+'counter
+    .@add 1 @ dup .count 1 == assert
+    .@add 1 @ dup .count 2 == assert
 p
 "ok" p
 
 "Factorial" p
-mkobj mkfun ( ) ( =' self wait dup 0 <= ?? ( 1 ) ( dup 1 - ' self .@ fac swap @ * ) ) =..@ fac =' math
-' math .@ fac 0 @  1 == assert
-' math .@ fac 1 @  1 == assert
-' math .@ fac 2 @  2 == assert
-' math .@ fac 3 @  6 == assert
-' math .@ fac 4 @ 24 == assert
+mkobj mkfun () (='self wait dup 0 <= ?? (1) (dup 1 - 'self .@fac swap @ *)) =..@fac ='math
+'math .@fac 0 @  1 == assert
+'math .@fac 1 @  1 == assert
+'math .@fac 2 @  2 == assert
+'math .@fac 3 @  6 == assert
+'math .@fac 4 @ 24 == assert
 "ok" p
 
 "Iter" p
-    mkfun ( ) (
-        =' n
-        mkiter ( n ) (
-            0 do (
-                dup ' n < while
+    mkfun () :
+        ='n
+        mkiter (n) :
+            0 do :
+                dup 'n < while
                 dup yield
                 1 + loop
-            )
             null
-        )
-    ) =' range
-    ' range 3 @
+    ='range
+    'range 3 @
         next assert 0 == assert
         next assert 1 == assert
         next assert 2 == assert
