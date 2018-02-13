@@ -1,0 +1,32 @@
+
+import "../fus/dict.fus" ='dict
+import "../fus/array.fus" ='array
+
+"Testing dict from imports.fus:" p
+'dict
+    .@set "a" @ 1 @
+    .@set "b" @ 2 @
+    .@set "a" @ 3 @
+    dup .@get "a" @ p
+    dup .@get "b" @ p
+
+    "Items:" p
+    dup .items p
+drop
+"ok" p
+
+"Testing array from imports.fus:" p
+'array .@redim mkarr 2, 3, @
+    dup .@get mkarr 0, 0, @ null == assert
+
+    dup .@set mkarr 0, 0, @ "HA" @
+    dup .@set mkarr 1, 0, @ "HO" @
+    dup .@set mkarr 0, 1, @ "HI" @
+
+    dup .@get mkarr 0, 0, @ "HA" == assert
+    dup .@get mkarr 1, 0, @ "HO" == assert
+    dup .@get mkarr 0, 1, @ "HI" == assert
+attrs p
+"ok" p
+
+null return

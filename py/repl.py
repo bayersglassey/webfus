@@ -340,16 +340,25 @@ class Parser:
 class Frame:
 
     def __init__(self, t='fun'):
+        self.framestack = []
+
+        self.clear_frame('root')
+        self.push_frame()
+        self.clear_frame(t)
+
+    def clear_frame(self, t='fun'):
         self.t = t
         self.stack = []
         self.vars = {}
-        self.code = []
-        self.code_i = 0
-        self.callstack = []
-        self.framestack = []
+        self.clear_code()
 
     def load(self, code):
         self.code.extend(code)
+
+    def clear_code(self):
+        self.code = []
+        self.code_i = 0
+        self.callstack = []
 
     def push_code(self, code, code_i=0):
         self.callstack.append((self.code, self.code_i))
@@ -381,9 +390,13 @@ class Frame:
         return True
 
     def do_ret(self):
-        if self.t == 'fun':
+        if self.t == 'root':
+            raise Exception("Tried to pop the root frame")
+        elif self.t == 'fun':
             x = self.stack.pop()
             self.pop_frame([x])
+        elif self.t == 'proc':
+            self.pop_frame([])
         elif self.t == 'iter':
             x = self.stack.pop()
             self.pop_frame(['done', x, bool_val(False)])
@@ -810,6 +823,14 @@ class Frame:
             assert x in {'true', 'false'}
             if x != 'true':
                 raise Exception("Failed assertion!")
+        elif action == 'import':
+            x = self.get_action()
+            assert x[0] == '"'
+            code = parse_file(x[1:])
+            frame = Frame('fun')
+            frame.load(code)
+            assert frame.run()
+            self.stack.append(frame.stack[-1])
         else:
             raise Exception("Unrecognized action: {}".format(action))
 
@@ -834,6 +855,7 @@ def repl(debug_lexer=False):
             code = parser.get()
             frame.load(code)
             frame.run()
+            frame.clear_code()
 
 def parse_file(filename):
     with open(filename, 'r') as f:

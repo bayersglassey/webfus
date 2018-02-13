@@ -54,3 +54,6 @@ mkobj
     "Items:" p
     dup .items p
 drop
+"ok" p
+
+'dict return
