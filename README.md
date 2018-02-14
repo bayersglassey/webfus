@@ -9,6 +9,20 @@ The code is also a data structure, and is very easy to parse.
 I'd like to implement it in Python, C, and Javascript, and have them all be able to pass code and objects back and forth, with the behaviour exactly the same for each implementation.
 
 
+## How do I run it
+
+The Python implementation can be run.
+
+```
+cd py
+python repl.py -T  # run tests
+python repl.py     # run the REPL
+
+# Run an example file:
+python repl.py -f ../fus/array.fus
+```
+
+
 ## What does it look like
 
 It's stack-based and purely functional: all values are immutable.
