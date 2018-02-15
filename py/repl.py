@@ -199,14 +199,15 @@ class Frame:
         else:
             raise Exception("Unrecognized value of self.t: {}".format(self.t))
 
-    def get_action(self):
-        while self.code_i >= len(self.code):
-            if self.callstack:
-                self.pop_code()
-            elif self.framestack:
-                self.do_ret()
-            else:
-                return None
+    def get_action(self, local=True):
+        if not local:
+            while self.code_i >= len(self.code):
+                if self.callstack:
+                    self.pop_code()
+                elif self.framestack:
+                    self.do_ret()
+                else:
+                    return None
         action = self.code[self.code_i]
         self.code_i += 1
         return action
@@ -261,7 +262,7 @@ class Frame:
         self.stack += rets
 
     def step(self):
-        action = self.get_action()
+        action = self.get_action(local=False)
         if action is None:
             return None
 
@@ -644,7 +645,26 @@ def repl():
             code = parser.get()
             frame.load(code)
             frame.run()
-            frame.clear_code()
+
+            # !!!
+            if False and frame.t == 'root':
+                x = frame.stack.pop()
+                assert type(x) is list
+                assert x[0] == 'arr'
+                if x[1] == 'print':
+                    print(repr_val(x[2]))
+                    frame.push_frame()
+                    frame.clear_frame()
+                elif x[1] == 'input':
+                    f = x[3]
+                    assert type(f) is list
+                    assert f[0] == 'fun'
+                    inpt = input(repr_val(x[2]))
+                    frame.push_frame()
+                    frame.load_funlike(f)
+                    frame.stack.append('"' + inpt)
+                else:
+                    raise Exception("UNKNOWN SYSCALL: {}".format(repr_val(x)))
 
 def parse_file(filename):
     with open(filename, 'r') as f:
