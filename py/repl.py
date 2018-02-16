@@ -188,7 +188,7 @@ class Frame:
     def do_ret(self):
         if self.t == 'root':
             raise Exception("Tried to pop the root frame")
-        elif self.t == 'fun':
+        elif self.t == 'fun' or self.t == 'repl':
             x = self.stack.pop()
             self.pop_frame([x])
         elif self.t == 'proc':
@@ -204,7 +204,7 @@ class Frame:
             while self.code_i >= len(self.code):
                 if self.callstack:
                     self.pop_code()
-                elif self.framestack:
+                elif self.framestack and self.t != 'repl':
                     self.do_ret()
                 else:
                     return None
@@ -661,7 +661,7 @@ class Frame:
 
 def repl():
     parser = Parser()
-    frame = Frame()
+    frame = Frame('repl')
     while True:
         text = input("> " if parser.done() else ": ")
         parser.parse(text)
@@ -670,25 +670,30 @@ def repl():
             frame.load(code)
             frame.run()
 
-            # !!!
-            if False and frame.t == 'root':
+            if frame.t == 'root':
                 x = frame.stack.pop()
                 assert type(x) is list
                 assert x[0] == 'arr'
-                if x[1] == 'print':
+                if x[1] == '"print':
                     print(repr_val(x[2]))
+
                     frame.push_frame()
-                    frame.clear_frame()
-                elif x[1] == 'input':
+                    frame.clear_frame('repl')
+
+                elif x[1] == '"input':
                     f = x[3]
                     assert type(f) is list
                     assert f[0] == 'fun'
                     inpt = input(repr_val(x[2]))
+
+                    frame.push_frame()
+                    frame.clear_frame('repl')
+
                     frame.push_frame()
                     frame.load_funlike(f)
                     frame.stack.append('"' + inpt)
                 else:
-                    raise Exception("UNKNOWN SYSCALL: {}".format(repr_val(x)))
+                    raise Exception("UNKNOWN SYSCALL: {}".format(x[1]))
 
 def parse_file(filename):
     with open(filename, 'r') as f:
