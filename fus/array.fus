@@ -18,9 +18,8 @@ mkfun () :
     'prod return
 ='product
 
-"Product tests:" p
+# test product
 'product mkarr 1, 2, 3, @ 6 == assert
-"ok" p
 
 
 
@@ -48,14 +47,13 @@ mkfun () :
 
 ='resize
 
-"Resize tests:" p
+# test resize
 'resize mkarr 1, 2, @ 4 @
     mkarr 1, 2, null, null,
 == assert
 'resize mkarr 1, 2, 3, 4, @ 2 @
     mkarr 1, 2,
 == assert
-"ok" p
 
 
 
@@ -129,7 +127,7 @@ mkobj
 ='array
 
 
-"Array tests:" p
+# test array
 'array .@redim mkarr 2, 3, @
     dup .@get mkarr 0, 0, @ null == assert
 
@@ -141,6 +139,6 @@ mkobj
     dup .@get mkarr 1, 0, @ "HO" == assert
     dup .@get mkarr 0, 1, @ "HI" == assert
 attrs p
-"ok" p
 
+# this file returns array
 'array return

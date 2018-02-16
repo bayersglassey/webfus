@@ -43,7 +43,7 @@ mkobj
     =..@set
 ='dict
 
-"Testing dict:" p
+# test dict
 'dict
     .@set "x" @ 1 @
     .@set "y" @ 2 @
@@ -54,6 +54,6 @@ mkobj
     "Items:" p
     dup .items p
 drop
-"ok" p
 
+# this file returns dict
 'dict return
