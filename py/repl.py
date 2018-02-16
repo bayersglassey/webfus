@@ -45,9 +45,16 @@ def repr_val(x, flat=False):
         else:
             return ' '.join(['('] + [repr_val(y) for y in x] + [')'])
     elif type(x) is str and x[0] == '"':
-        return "\"{}\"".format(x[1:])
+        return "\"{}\"".format(x[STR_HEADER:])
     else:
         return str(x)
+
+STR_HEADER = 1
+def mkstr(data=None):
+    x = '"'
+    if data is not None:
+        x += data
+    return x
 
 ARR_HEADER = 1
 def mkarr(data=None):
@@ -323,7 +330,17 @@ class Frame:
                 self.stack.append(arr_len(x))
             else:
                 assert x[0] == '"'
-                self.stack.append(len(x) - 1)
+                self.stack.append(len(x) - STR_HEADER)
+        elif action == 'indexof':
+            s2 = self.stack.pop()
+            s1 = self.stack.pop()
+            assert s1[0] == '"'
+            assert s2[0] == '"'
+            try:
+                i = s1[STR_HEADER:].index(s2[STR_HEADER:])
+            except ValueError:
+                i = 'null'
+            self.stack.append(i)
         elif action == 'concat':
             s2 = self.stack.pop()
             s1 = self.stack.pop()
@@ -335,7 +352,7 @@ class Frame:
             else:
                 assert s1[0] == '"'
                 assert s2[0] == '"'
-                self.stack.append('"' + s1[1:] + s2[1:])
+                self.stack.append(mkstr(s1[STR_HEADER:] + s2[STR_HEADER:]))
         elif action == 'split':
             i = self.stack.pop()
             s = self.stack.pop()
@@ -346,8 +363,8 @@ class Frame:
                 self.stack.append(mkarr(s[ARR_HEADER+i:]))
             else:
                 assert s[0] == '"'
-                self.stack.append('"' + s[1:1+i])
-                self.stack.append('"' + s[1+i:])
+                self.stack.append(mkstr(s[STR_HEADER:STR_HEADER+i]))
+                self.stack.append(mkstr(s[STR_HEADER+i:]))
         elif action == 'push' or action == ',':
             x = self.stack.pop()
             y = self.stack.pop()
@@ -647,7 +664,7 @@ class Frame:
         elif action == 'import':
             x = self.get_action()
             assert x[0] == '"'
-            code = parse_file(x[1:])
+            code = parse_file(x[STR_HEADER:])
             frame = Frame('fun')
             frame.load(code)
             assert frame.run()
@@ -691,7 +708,7 @@ def repl():
 
                     frame.push_frame()
                     frame.load_funlike(f)
-                    frame.stack.append('"' + inpt)
+                    frame.stack.append(mkstr(inpt))
                 else:
                     raise Exception("UNKNOWN SYSCALL: {}".format(x[1]))
 

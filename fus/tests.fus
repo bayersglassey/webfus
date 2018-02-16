@@ -43,6 +43,13 @@ mkarr "a", "b", "c", "d", "e", 2 split
     len 0 == assert
 "ok" p
 
+"Str" p
+"Allo!" "lo" indexof 2 == assert
+"Allo!" "x" indexof null == assert
+"Allo!" 2 split "lo!" == assert "Al" == assert
+"Al" "lo!" concat "Allo!" == assert
+"ok" p
+
 "Obj" p
 mkobj 1 =.x 2 =.y ='o
 'o .x 1 == assert
