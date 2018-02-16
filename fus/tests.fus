@@ -32,6 +32,15 @@ drop
 'a len 3 == assert
 'a lpop 1 == assert len 2 == assert
 'a pop 3 == assert len 2 == assert
+mkarr 1, 2, mkarr "a", "b", concat len 4 == assert
+mkarr "a", "b", "c", "d", "e", 2 split
+    pop "e" == assert
+    pop "d" == assert
+    pop "c" == assert
+    len 0 == assert
+    pop "b" == assert
+    pop "a" == assert
+    len 0 == assert
 "ok" p
 
 "Obj" p
