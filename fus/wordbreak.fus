@@ -1,0 +1,154 @@
+
+# This file is a port of "Program 12 / A Simple Line Breaking Algorithm"
+# from the Postscript Language Tutorial and Cookbook.
+
+
+mkfun():
+    # returns substring of 's from indices 'start to 'start + 'width
+    ='s
+    wait ='start
+    wait ='length
+    's
+        'start split nip
+        'length split drop
+    return
+='getinterval
+
+# test 'getinterval:
+'getinterval "Test text!" @ 2 @ 6 @ "st tex" == assert
+
+
+mkfun():
+    # finds string 's2 in string 's1.
+    # if not found, returns null.
+    # if found, returns array with 2 elements:
+    #   portion of 's1 before start of 's2
+    #   portion of 's2 after end of 's2
+    ='s1
+    wait ='s2
+    's1 's2 indexof ='i
+
+    'i null == ? :
+        null return
+
+    's1 'i split 's2 len split
+    ='after drop ='before
+
+    mkarr 'before, 'after, return
+='search
+
+# test 'search:
+'search "Test text!" @ "st tex" @
+    pop "t!" == assert
+    pop "Te" == assert
+len 0 == assert
+
+
+# BreakIntoLines:
+mkfun(getinterval search):
+    ='DEBUG
+    wait ='proc
+    wait ='linewidth
+    wait ='textstring
+
+    'proc .stringwidth ='stringwidth
+
+    " " ='wordbreak
+
+    'stringwidth 'wordbreak @ ='breakwidth
+    0 ='curwidth
+    0 ='lastwordbreak
+    0 ='startchar
+    'textstring ='restoftext
+
+    do :
+        'search 'restoftext @ 'wordbreak @
+
+        dup null != while
+
+        lpop ='nextword
+        lpop ='restoftext
+        drop
+
+        'stringwidth 'nextword @ ='wordwidth
+
+        'DEBUG ? :
+            "STEP" p
+            "nextword" p 'nextword p
+            "startchar:" p 'startchar p
+            "lastwordbreak" p 'lastwordbreak p
+
+        'curwidth 'wordwidth + 'linewidth > ?? :
+            'proc .@addline
+                'getinterval
+                'textstring @
+                'startchar @
+                'lastwordbreak 'startchar - @
+            @ ='proc
+            'lastwordbreak ='startchar
+            'wordwidth 'breakwidth + ='curwidth
+        :
+            'curwidth 'wordwidth + 'breakwidth + ='curwidth
+
+        'lastwordbreak
+            'nextword len +
+            'wordbreak len +
+        ='lastwordbreak
+
+        loop
+    drop
+
+    'textstring len ='lastchar
+    'proc .@addline
+        'getinterval
+        'textstring @
+        'startchar @
+        'lastchar 'startchar - @
+    @ ='proc
+
+    'proc .@finish return
+='BreakIntoLines
+
+
+mkobj
+    # most boring text display ever:
+    # "renders" its lines of text as an array of strings
+    #
+    # NOTE: PostScript uses global variables and state, so
+    # their "proc" is a procedure which renders each line.
+    # This is the closest we can come to that: define an
+    # object which stores some kind of state, and has the
+    # ability to "render" the results.
+
+    mkarr =.lines
+    mkfun():
+        len return
+    =.stringwidth
+    mkfun():
+        ='self
+        wait ='line
+        'self dup .lines 'line push =.lines return
+    =..@addline
+    mkfun():
+        ='self
+        'self .lines return
+    =..@finish
+='simpleProc
+
+
+false ='DEBUG
+
+"Test BreakIntoLines..." p
+"DEBUG?" p 'DEBUG p
+'BreakIntoLines
+    'DEBUG @
+    'simpleProc @
+    16 @
+    "Here is my large text, "
+    "a large and testy text, " concat
+    "such very laaarge teeeeext." concat @
+p
+"ok" p
+
+# report success
+true
