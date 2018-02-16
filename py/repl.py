@@ -323,6 +323,30 @@ class Frame:
             else:
                 assert x[0] == '"'
                 self.stack.append(len(x) - 1)
+        elif action == 'concat':
+            s2 = self.stack.pop()
+            s1 = self.stack.pop()
+            if type(s1) is list:
+                assert s1[0] == 'arr'
+                assert type(s1) is list
+                assert s2[0] == 'arr'
+                self.stack.append(mkarr(s1[ARR_HEADER:] + s2[ARR_HEADER:]))
+            else:
+                assert s1[0] == '"'
+                assert s2[0] == '"'
+                self.stack.append('"' + s1[1:] + s2[1:])
+        elif action == 'split':
+            i = self.stack.pop()
+            s = self.stack.pop()
+            assert type(i) is int
+            if type(s) is list:
+                assert s[0] == 'arr'
+                self.stack.append(mkarr(s[ARR_HEADER:ARR_HEADER+i:]))
+                self.stack.append(mkarr(s[ARR_HEADER+i:]))
+            else:
+                assert s[0] == '"'
+                self.stack.append('"' + s[1:1+i])
+                self.stack.append('"' + s[1+i:])
         elif action == 'push' or action == ',':
             x = self.stack.pop()
             y = self.stack.pop()
