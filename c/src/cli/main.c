@@ -9,7 +9,7 @@ int main(){
 
     fus_show(fus);
 
-    const char *text = "mkobj 12 ='x 0 ='y";
+    const char *text = "mkobj 12 ='x \"Hallo!\" ='y";
     struct fus_lexer_t lexer;
     RET_IF_NZ(fus_lexer_init(&lexer, text));
     while(1){

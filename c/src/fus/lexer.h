@@ -103,7 +103,10 @@ int fus_lexer_push_indent(struct fus_lexer_t *lexer, int indent){
 }
 
 int fus_lexer_pop_indent(struct fus_lexer_t *lexer){
-    if(lexer->n_indents == 0)return 2;
+    if(lexer->n_indents == 0){
+        ERR_INFO(); fprintf(stderr, "@%i: Tried to pop an indent, but indents stack is empty\n", lexer->pos);
+        return 2;
+    }
     lexer->n_indents--;
     return 0;
 }
@@ -124,7 +127,7 @@ int fus_lexer_get_indent(struct fus_lexer_t *lexer){
         }else if(c == '\n'){
             return lexer->indent;
         }else if(c != '\0' && isspace(c)){
-            ERR_INFO(); fprintf(stderr, "Indented with whitespace other than ' ' (#32): #%i\n", (int)c);
+            ERR_INFO(); fprintf(stderr, "@%i: Indented with whitespace other than ' ' (#32): #%i\n", lexer->pos, (int)c);
             return 2;
         }else{
             break;
@@ -181,6 +184,42 @@ void fus_lexer_get_op(struct fus_lexer_t *lexer){
     fus_lexer_end_token(lexer);
 }
 
+int fus_lexer_get_str(struct fus_lexer_t *lexer){
+    fus_lexer_start_token(lexer);
+
+    /* Include leading '"' */
+    lexer->pos++;
+
+    while(lexer->pos < lexer->text_len){
+        char c = lexer->text[lexer->pos];
+        if(c == '\0'){
+            goto err_eof;
+        }else if(c == '\n'){
+            goto err_eol;
+        }else if(c == '"'){
+            lexer->pos++;
+            break;
+        }else if(c == '\\'){
+            lexer->pos++;
+            char c = lexer->text[lexer->pos];
+            if(c == '\0'){
+                goto err_eof;
+            }else if(c == '\n'){
+                goto err_eol;
+            }
+        }
+        lexer->pos++;
+    }
+    fus_lexer_end_token(lexer);
+    return 0;
+err_eol:
+    ERR_INFO(); fprintf(stderr, "@%i: Reached newline while parsing str\n", lexer->pos);
+    return 2;
+err_eof:
+    ERR_INFO(); fprintf(stderr, "@%i: Reached end of text while parsing str\n", lexer->pos);
+    return 2;
+}
+
 int fus_lexer_get_word(struct fus_lexer_t *lexer){
     while(1){
         /* return "(" or ")" token based on indents? */
@@ -226,8 +265,8 @@ int fus_lexer_get_word(struct fus_lexer_t *lexer){
         }else if(c == '#'){
             fus_lexer_eat_comment(lexer);
         }else if(c == '"'){
-            ERR_INFO(); fprintf(stderr, "String literals not implemented!\n");
-            return 2;
+            RET_IF_NZ(fus_lexer_get_str(lexer));
+            break;
         }else{
             fus_lexer_get_op(lexer);
             break;
