@@ -1,0 +1,31 @@
+
+###############################################################################
+# SCRIPT ARGUMENTS
+
+# The "app" should have a subdirectory of src/, and each app should
+# have its own main().
+APP="$1"
+shift
+
+if test ! -n "$APP" -o ! -d "src/$APP"; then
+    echo "Expected app name as first argument: no subdir \"$APP\" of src/"
+    exit 1
+fi
+
+
+###############################################################################
+# GCC
+
+GCC="gcc"
+CWFLAGS="-Wall -Wno-unused-variable -Wno-unused-but-set-variable -Werror"
+CFLAGS="$CWFLAGS -g -std=c99 -D DEBUG -rdynamic $@"
+SRC_FNAMES="src/fus/*.c src/$APP/*.c"
+
+if test "$APP" = "sdl"; then
+    echo "SDL DETECTED!"
+    CFLAGS+=" $(sdl2-config --cflags --libs)"
+    SRC_FNAMES="$SRC_FNAMES src/geom/*.c"
+fi
+
+"$GCC" -o main -I./src $CFLAGS $SRC_FNAMES
+
