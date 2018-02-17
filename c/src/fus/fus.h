@@ -7,7 +7,6 @@
 #define FUS_TYPE_ARRAY    3
 
 #include "includes.h"
-#include "util.h"
 #include "value.h"
 #include "arr.h"
 #include "name.h"
