@@ -25,7 +25,14 @@ struct fus_t {
     size_t names_size;
     size_t n_names;
     struct fus_name_t **names;
+    #define FUS_OP(NAME, TOKEN)     struct fus_name_t *name_##NAME;
+    #define FUS_NAME(NAME)     FUS_OP(NAME, #NAME)
+    #include "names.h"
+    #undef FUS_NAME
+    #undef FUS_OP
 };
+
+struct fus_name_t *fus_add_name(struct fus_t *fus, const char *data);
 
 struct fus_t *fus_create(){
     struct fus_t *fus = calloc(1, sizeof(*fus));
@@ -38,6 +45,12 @@ struct fus_t *fus_create(){
     fus->names_size = names_size;
     fus->n_names = 0;
     fus->names = names;
+
+    #define FUS_OP(NAME, TOKEN)     if((fus->name_##NAME = fus_add_name(fus, TOKEN)) == NULL)return NULL;
+    #define FUS_NAME(NAME)     FUS_OP(NAME, #NAME)
+    #include "names.h"
+    #undef FUS_NAME
+    #undef FUS_OP
 
     return fus;
 }

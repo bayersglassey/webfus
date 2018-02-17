@@ -9,6 +9,8 @@ struct fus_value_t {
     union {
         int i;
         struct fus_str_t *s;
+        struct fus_arr_t *a;
+        struct fus_name_t *name;
     } data;
 };
 
