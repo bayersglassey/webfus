@@ -75,7 +75,7 @@ int fus_expand_names(struct fus_t *fus){
     struct fus_name_t **new_names = realloc(fus->names, sizeof(*new_names) * new_names_size);
     if(new_names == NULL)return 1;
 
-    memset(new_names + names_size, 0, names_size);
+    memset(new_names + names_size, 0, names_size * sizeof(*new_names));
 
     fus->names_size = new_names_size;
     fus->names = new_names;
