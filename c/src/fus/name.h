@@ -9,5 +9,6 @@ struct fus_name_t {
 };
 
 struct fus_name_t *fus_name_create(const char *data);
+void fus_name_show_simple(struct fus_name_t *name);
 
 #endif

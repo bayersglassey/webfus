@@ -14,7 +14,12 @@ struct fus_value_t {
     } u;
 };
 
+void fus_value_show_simple(struct fus_value_t value);
 void fus_value_attach(struct fus_value_t value);
 void fus_value_detach(struct fus_value_t value, bool free_when_refcount_zero);
+struct fus_value_t fus_value_int(int i);
+struct fus_value_t fus_value_name(struct fus_name_t *name);
+struct fus_value_t fus_value_arr(struct fus_arr_t *a);
+struct fus_value_t fus_value_str(struct fus_str_t *s);
 
 #endif

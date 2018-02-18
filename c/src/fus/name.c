@@ -7,3 +7,9 @@ struct fus_name_t *fus_name_create(const char *data){
     name->data = strdup(data);
     return name;
 }
+
+void fus_name_show_simple(struct fus_name_t *name){
+    if(name == NULL)printf("<NULL NAME>");
+    else if(name->data == NULL)printf("<NULL NAME DATA>");
+    else printf(name->data);
+}

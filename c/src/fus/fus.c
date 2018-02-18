@@ -14,11 +14,13 @@ struct fus_t *fus_create(){
     fus->n_names = 0;
     fus->names = names;
 
-    #define FUS_OP(NAME, TOKEN)     if((fus->name_##NAME = fus_add_name(fus, TOKEN)) == NULL)return NULL;
-    #define FUS_NAME(NAME)     FUS_OP(NAME, #NAME)
+    #define FUS_OP_NOCLOBBER(NAME, TOKEN)     if((fus->NAME = fus_add_name(fus, TOKEN)) == NULL)return NULL;
+    #define FUS_OP(NAME, TOKEN) FUS_OP_NOCLOBBER(name_##NAME, TOKEN)
+    #define FUS_NAME(NAME) FUS_OP(NAME, #NAME)
     #include "names.h"
     #undef FUS_NAME
     #undef FUS_OP
+    #undef FUS_OP_NOCLOBBER
 
     return fus;
 }

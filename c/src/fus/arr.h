@@ -13,10 +13,15 @@ struct fus_arr_t {
 };
 
 struct fus_arr_t *fus_arr_create(int n_values);
+int fus_arr_len(struct fus_arr_t *a);
+void fus_arr_show_simple(struct fus_arr_t *a);
 void fus_arr_show(struct fus_arr_t *a);
 void fus_arr_attach(struct fus_arr_t *a);
 void fus_arr_detach(struct fus_arr_t *a, bool free_when_refcount_zero);
 int fus_arr_expand(struct fus_arr_t *a, bool left);
+struct fus_value_t fus_arr_get(struct fus_arr_t *a, int i);
+struct fus_value_t *fus_arr_get_ptr(struct fus_arr_t *a, int i);
+void fus_arr_set(struct fus_arr_t *a, int i, struct fus_value_t value);
 int fus_arr_push(struct fus_arr_t *a, struct fus_value_t value);
 int fus_arr_pop(struct fus_arr_t *a, struct fus_value_t *value_ptr);
 

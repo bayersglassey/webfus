@@ -3,8 +3,8 @@
 
 #define FUS_TYPE_INT      0
 #define FUS_TYPE_NAME     1
-#define FUS_TYPE_STRING   2
-#define FUS_TYPE_ARRAY    3
+#define FUS_TYPE_STR      2
+#define FUS_TYPE_ARR      3
 
 #include "includes.h"
 #include "value.h"
@@ -24,11 +24,13 @@ struct fus_t {
     int names_size;
     int n_names;
     struct fus_name_t **names;
-    #define FUS_OP(NAME, TOKEN)     struct fus_name_t *name_##NAME;
-    #define FUS_NAME(NAME)     FUS_OP(NAME, #NAME)
+    #define FUS_OP_NOCLOBBER(NAME, TOKEN)     struct fus_name_t *NAME;
+    #define FUS_OP(NAME, TOKEN) FUS_OP_NOCLOBBER(name_##NAME, TOKEN)
+    #define FUS_NAME(NAME) FUS_OP(NAME, #NAME)
     #include "names.h"
     #undef FUS_NAME
     #undef FUS_OP
+    #undef FUS_OP_NOCLOBBER
 };
 
 

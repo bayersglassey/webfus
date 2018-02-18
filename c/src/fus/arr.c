@@ -16,6 +16,16 @@ struct fus_arr_t *fus_arr_create(int n_values){
     return a;
 }
 
+int fus_arr_len(struct fus_arr_t *a){
+    return a->values_end - a->values_start;
+}
+
+void fus_arr_show_simple(struct fus_arr_t *a){
+    if(a == NULL)printf("<NULL ARR>");
+    else if(fus_arr_len(a) == 0)printf("()");
+    else printf("(...)");
+}
+
 void fus_arr_show(struct fus_arr_t *a){
     printf("arr %p\n", a);
     if(a == NULL)return;
@@ -25,7 +35,9 @@ void fus_arr_show(struct fus_arr_t *a){
     printf("  values_end = %i\n", a->values_end);
     printf("  values:\n");
     for(int i = a->values_start; i < a->values_end; i++){
-        printf("    type %i\n", a->values[i].type);
+        printf("    ");
+        fus_value_show_simple(a->values[i]);
+        printf("\n");
     }
 }
 
@@ -74,6 +86,18 @@ int fus_arr_expand(struct fus_arr_t *a, bool left){
     a->values_size = new_values_size;
     a->values = new_values;
     return 0;
+}
+
+struct fus_value_t fus_arr_get(struct fus_arr_t *a, int i){
+    return a->values[a->values_start + i];
+}
+
+struct fus_value_t *fus_arr_get_ptr(struct fus_arr_t *a, int i){
+    return &a->values[a->values_start + i];
+}
+
+void fus_arr_set(struct fus_arr_t *a, int i, struct fus_value_t value){
+    a->values[a->values_start + i] = value;
 }
 
 int fus_arr_push(struct fus_arr_t *a, struct fus_value_t value){

@@ -1,15 +1,40 @@
 
 #include "fus.h"
 
-struct fus_str_t *fus_str_create(int size){
+struct fus_str_t *fus_str_create(char *data){
     struct fus_str_t *s = calloc(1, sizeof(*s));
     if(s == NULL)return NULL;
-    char *data = calloc(size, 1);
-    if(data == NULL)return NULL;
     s->refcount = 0;
-    s->size = size;
+    s->size = strlen(data);
     s->data = data;
     return s;
+}
+
+struct fus_str_t *fus_str_create_dup(const char *data){
+    struct fus_str_t *s = calloc(1, sizeof(*s));
+    if(s == NULL)return NULL;
+    s->refcount = 0;
+    s->size = strlen(data);
+    s->data = strdup(data);
+    return s;
+}
+
+void fus_str_show_simple(struct fus_str_t *s){
+    if(s == NULL)printf("<NULL STR>");
+    else if(s->data == NULL)printf("<NULL STR DATA>");
+    else{
+        printf("\"");
+        const char *data = s->data;
+        char c;
+        while(c = *data, c != '\0'){
+            if(c == '\n')printf("\\n");
+            else if(c == '"')printf("\\\"");
+            else if(c < ' ')printf("\\u%04i", (int)c);
+            else printf("%c", c);
+            data++;
+        }
+        printf("\"");
+    }
 }
 
 void fus_str_attach(struct fus_str_t *s){

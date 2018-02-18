@@ -1,18 +1,58 @@
 
 #include "fus.h"
 
+void fus_value_show_simple(struct fus_value_t value){
+    switch(value.type){
+        case FUS_TYPE_INT: printf("%i", value.u.i); break;
+        case FUS_TYPE_NAME: fus_name_show_simple(value.u.name); break;
+        case FUS_TYPE_STR: fus_str_show_simple(value.u.s); break;
+        case FUS_TYPE_ARR: fus_arr_show_simple(value.u.a); break;
+        default: printf("???"); break;
+    }
+}
+
 void fus_value_attach(struct fus_value_t value){
     switch(value.type){
-        case FUS_TYPE_STRING: fus_str_attach(value.u.s); break;
-        case FUS_TYPE_ARRAY: fus_arr_attach(value.u.a); break;
+        case FUS_TYPE_STR: fus_str_attach(value.u.s); break;
+        case FUS_TYPE_ARR: fus_arr_attach(value.u.a); break;
         default: break;
     }
 }
 
 void fus_value_detach(struct fus_value_t value, bool free_when_refcount_zero){
     switch(value.type){
-        case FUS_TYPE_STRING: fus_str_detach(value.u.s, free_when_refcount_zero); break;
-        case FUS_TYPE_ARRAY: fus_arr_detach(value.u.a, free_when_refcount_zero); break;
+        case FUS_TYPE_STR: fus_str_detach(value.u.s, free_when_refcount_zero); break;
+        case FUS_TYPE_ARR: fus_arr_detach(value.u.a, free_when_refcount_zero); break;
         default: break;
     }
+}
+
+struct fus_value_t fus_value_int(int i){
+    struct fus_value_t value;
+    value.type = FUS_TYPE_INT;
+    value.u.i = i;
+    return value;
+}
+
+struct fus_value_t fus_value_name(struct fus_name_t *name){
+    struct fus_value_t value;
+    value.type = FUS_TYPE_NAME;
+    value.u.name = name;
+    return value;
+}
+
+struct fus_value_t fus_value_arr(struct fus_arr_t *a){
+    struct fus_value_t value;
+    value.type = FUS_TYPE_ARR;
+    value.u.a = a;
+    fus_arr_attach(a);
+    return value;
+}
+
+struct fus_value_t fus_value_str(struct fus_str_t *s){
+    struct fus_value_t value;
+    value.type = FUS_TYPE_STR;
+    value.u.s = s;
+    fus_str_attach(s);
+    return value;
 }

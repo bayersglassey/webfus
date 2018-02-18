@@ -1,17 +1,17 @@
 /* Intended to be #included after macro FUS_NAME and FUS_OP are #defined.
 Can be repeatedly #included with different definitions of those macros. */
 
-FUS_NAME(null)
-FUS_NAME(true)
-FUS_NAME(false)
+FUS_OP_NOCLOBBER(name_null, "null")
+FUS_OP_NOCLOBBER(name_true, "true")
+FUS_OP_NOCLOBBER(name_false, "false")
 FUS_NAME(done)
 FUS_NAME(div_by_zero)
 FUS_NAME(does_not_have)
 FUS_NAME(out_of_bounds)
 
 FUS_NAME(nulltype)
-FUS_NAME(bool)
-FUS_NAME(int)
+FUS_OP_NOCLOBBER(name_bool, "bool")
+FUS_OP_NOCLOBBER(name_int, "int")
 FUS_NAME(arr)
 FUS_NAME(obj)
 FUS_NAME(str)
