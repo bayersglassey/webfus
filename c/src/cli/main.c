@@ -3,27 +3,39 @@
 #include "fus/lexer.h"
 #include "fus/parser.h"
 
+void print_help(){
+    printf(
+        "WEBFUS\n"
+        "\n"
+        "Options:\n"
+        "  -h / --help   Print this help message\n"
+        "  -f            Load FUS code from file\n"
+        "  -c            Load FUS code from next command-line argument\n"
+        "  -Ta           Run test of struct fus_arr_t\n"
+        "  -Tl           Run test of struct fus_lexer_t\n"
+        "  -Tp           Run test of struct fus_parser_t\n"
+    );
+}
 
-int main(){
-    struct fus_t *fus = fus_create();
-    if(fus == NULL)return 1;
-
-    const char *text =
-        "mkobj 12 ='x \"Hallo!\" ='y\n"
-        "mkfun():\n"
-        "   do: dup .x over .y +\n"
-        "   return\n"
-        "=..@sum"
-    ;
-    printf("text: %s\n", text);
+int test_lexer(char *text){
+    printf("Lexing text: %s\n", text);
 
     struct fus_lexer_t lexer;
     RET_IF_NZ(fus_lexer_init(&lexer, text));
     while(1){
         RET_IF_NZ(fus_lexer_get_word(&lexer));
         if(lexer.token == NULL)break;
-        printf("Got: %.*s\n", lexer.token_len, lexer.token);
+        printf("Got token: %.*s\n", lexer.token_len, lexer.token);
     }
+
+    return 0;
+}
+
+int test_parser(char *text){
+    printf("Parsing text: %s\n", text);
+
+    struct fus_t *fus = fus_create();
+    if(fus == NULL)return 1;
 
     struct fus_parser_t parser;
     RET_IF_NZ(fus_parser_init(&parser, fus));
@@ -31,16 +43,69 @@ int main(){
     struct fus_arr_t *a = fus_parser_get(&parser);
     printf("Parsed: "); fus_arr_show_recurse(a, 0); printf("\n");
 
-    /*
+    return 0;
+}
+
+int test_arr(){
+    struct fus_t *fus = fus_create();
+    if(fus == NULL)return 1;
+
     struct fus_arr_t *a = fus_arr_create(3);
+    if(a == NULL)return 1;
+
     fus_arr_set(a, 0, fus_value_name(fus->name_null));
     fus_arr_set(a, 1, fus_value_name(fus->name_true));
     fus_arr_set(a, 2, fus_value_name(fus->name_false));
-    fus_arr_push(a, fus_value_int(10));
-    fus_arr_push(a, fus_value_int(20));
-    fus_arr_push(a, fus_value_str(fus_str_create_dup("A string\nWith funky \"\b\" character")));
+    RET_IF_NZ(fus_arr_push(a, fus_value_int(10)));
+    RET_IF_NZ(fus_arr_push(a, fus_value_int(20)));
+    RET_IF_NZ(fus_arr_push(a, fus_value_str(fus_str_create_dup("A string\nWith funky \"\b\" character"))));
     fus_arr_show(a);
-    */
+
+    return 0;
+}
+
+int main(int n_args, char *args[]){
+    char *text =
+        "mkobj 12 ='x \"Hallo!\" ='y\n"
+        "mkfun():\n"
+        "   do: dup .x over .y +\n"
+        "   return\n"
+        "=..@sum"
+    ;
+    bool should_free_text = false;
+
+    if(n_args == 1){
+        print_help();
+        return 0;
+    }
+
+    for(int i = 1; i < n_args; i++){
+        if(strcmp(args[i], "-h") == 0 || strcmp(args[i], "--help") == 0){
+            print_help();
+        }else if(strcmp(args[i], "-f") == 0){
+            i++;
+            char *filename = args[i];
+            char *buffer = load_file(filename);
+            if(buffer == NULL)return 1;
+
+            text = buffer;
+            should_free_text = true;
+        }else if(strcmp(args[i], "-c") == 0){
+            i++;
+            char *code = args[i];
+
+            text = code;
+            should_free_text = false;
+        }else if(strcmp(args[i], "-Tl") == 0){
+            RET_IF_NZ(test_lexer(text));
+        }else if(strcmp(args[i], "-Tp") == 0){
+            RET_IF_NZ(test_parser(text));
+        }else if(strcmp(args[i], "-Ta") == 0){
+            RET_IF_NZ(test_arr());
+        }else{
+            printf("Unrecognized option: %s\n", args[i]); return 2;
+        }
+    }
 
     printf("IT WORKED\n");
     return 0;

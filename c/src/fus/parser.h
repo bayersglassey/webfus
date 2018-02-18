@@ -67,6 +67,7 @@ int fus_parser_parse(struct fus_parser_t *parser, const char *text){
         RET_IF_NZ(fus_lexer_get_word(&lexer));
         if(lexer.token == NULL)break;
 
+        print_tabs(fus_arr_len(stack));
         printf("Parsing: %.*s\n", lexer.token_len, lexer.token);
 
         int token_len;

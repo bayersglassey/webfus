@@ -126,7 +126,9 @@ int fus_lexer_get_indent(struct fus_lexer_t *lexer){
         if(c == ' '){
             indent++;
         }else if(c == '\n'){
-            return lexer->indent;
+            /* don't break, return -- we want to leave lexer->indent at its current value.
+            (blank lines don't count towards indentation) */
+            return 0;
         }else if(c != '\0' && isspace(c)){
             ERR_INFO(); fprintf(stderr, "@%i: Indented with whitespace other than ' ' (#32): #%i\n", lexer->pos, (int)c);
             return 2;
@@ -148,6 +150,9 @@ void fus_lexer_eat_whitespace(struct fus_lexer_t *lexer){
 }
 
 void fus_lexer_eat_comment(struct fus_lexer_t *lexer){
+    /* eat leading '#' */
+    lexer->pos++;
+
     while(lexer->pos < lexer->text_len){
         char c = lexer->text[lexer->pos];
         if(c != '\n')break;
