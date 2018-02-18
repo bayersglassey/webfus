@@ -15,7 +15,7 @@ int main(){
     while(1){
         RET_IF_NZ(fus_lexer_get_word(&lexer));
         if(lexer.token == NULL)break;
-        printf("Got: %.*s\n", (int)lexer.token_len, lexer.token);
+        printf("Got: %.*s\n", lexer.token_len, lexer.token);
     }
 
     printf("IT WORKED\n");

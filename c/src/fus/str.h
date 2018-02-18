@@ -6,20 +6,13 @@
 
 struct fus_str_t {
     int refcount;
-    size_t size;
+    int size;
     char *data;
 };
 
-struct fus_str_t *fus_str_create(size_t size){
-    struct fus_str_t *s = calloc(1, sizeof(*s));
-    if(s == NULL)return NULL;
-    char *data = calloc(size, 1);
-    if(data == NULL)return NULL;
-    s->refcount = 0;
-    s->size = size;
-    s->data = data;
-    return s;
-}
+struct fus_str_t *fus_str_create(int size);
+void fus_str_attach(struct fus_str_t *s);
+void fus_str_detach(struct fus_str_t *s);
 
 
 #endif

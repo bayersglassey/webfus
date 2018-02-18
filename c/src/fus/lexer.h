@@ -12,22 +12,22 @@
         while(1){
             RET_IF_NZ(fus_lexer_get_word(&lexer));
             if(lexer.token == NULL)break;
-            printf("Got: %.*s\n", (int)lexer.token_len, lexer.token);
+            printf("Got: %.*s\n", lexer.token_len, lexer.token);
         }
 
 */
 
 struct fus_lexer_t {
-    size_t text_len;
+    int text_len;
     const char *text;
 
-    size_t token_len;
+    int token_len;
     const char *token;
 
     int pos;
     int indent;
-    size_t indents_size;
-    size_t n_indents;
+    int indents_size;
+    int n_indents;
     int *indents;
 
     /* If positive, represents a series of "(" tokens being returned.
@@ -38,7 +38,7 @@ struct fus_lexer_t {
 int fus_lexer_get_indent(struct fus_lexer_t *lexer);
 
 int fus_lexer_init(struct fus_lexer_t *lexer, const char *text){
-    size_t indents_size = 4;
+    int indents_size = 4;
     int *indents = calloc(indents_size, sizeof(indents));
     if(indents == NULL)return 1;
 
@@ -63,8 +63,8 @@ void fus_lexer_show(struct fus_lexer_t *lexer){
     printf("  text = ...\n");
     printf("  pos = %i\n", lexer->pos);
     printf("  indent = %i\n", lexer->indent);
-    printf("  indents_size = %i\n", (int)lexer->indents_size);
-    printf("  n_indents = %i\n", (int)lexer->n_indents);
+    printf("  indents_size = %i\n", lexer->indents_size);
+    printf("  n_indents = %i\n", lexer->n_indents);
     printf("  indents:\n");
     for(int i = 0; i < lexer->n_indents; i++){
         printf("    %i\n", lexer->indents[i]);
@@ -78,7 +78,7 @@ void fus_lexer_start_token(struct fus_lexer_t *lexer){
 }
 
 void fus_lexer_end_token(struct fus_lexer_t *lexer){
-    size_t token_start = lexer->token - lexer->text;
+    int token_start = lexer->token - lexer->text;
     lexer->token_len = lexer->pos - token_start;
 }
 
@@ -89,8 +89,8 @@ void fus_lexer_set_token(struct fus_lexer_t *lexer, const char *token){
 
 int fus_lexer_push_indent(struct fus_lexer_t *lexer, int indent){
     if(lexer->n_indents >= lexer->indents_size){
-        size_t indents_size = lexer->indents_size;
-        size_t new_indents_size = indents_size * 2;
+        int indents_size = lexer->indents_size;
+        int new_indents_size = indents_size * 2;
         int *new_indents = calloc(new_indents_size, sizeof(new_indents));
         if(new_indents == NULL)return 1;
         memset(new_indents + indents_size, 0, indents_size);

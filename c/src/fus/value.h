@@ -11,7 +11,10 @@ struct fus_value_t {
         struct fus_str_t *s;
         struct fus_arr_t *a;
         struct fus_name_t *name;
-    } data;
+    } u;
 };
+
+void fus_value_attach(struct fus_value_t value);
+void fus_value_detach(struct fus_value_t value);
 
 #endif

@@ -1,0 +1,100 @@
+
+#include "fus.h"
+
+
+struct fus_arr_t *fus_arr_create(int n_values){
+    int values_size = INT_MIN(n_values, 4);
+    struct fus_arr_t *a = calloc(1, sizeof(*a));
+    if(a == NULL)return NULL;
+    struct fus_value_t *values = calloc(values_size, sizeof(*values));
+    if(values == NULL)return NULL;
+    a->refcount = 0;
+    a->values_size = values_size;
+    a->values_start = 0;
+    a->values_end = n_values;
+    a->values = values;
+    return a;
+}
+
+void fus_arr_show(struct fus_arr_t *a){
+    printf("arr %p\n", a);
+    if(a == NULL)return;
+    printf("  refcount = %i\n", a->refcount);
+    printf("  values_size = %i\n", a->values_size);
+    printf("  values_start = %i\n", a->values_start);
+    printf("  values_end = %i\n", a->values_end);
+    printf("  values:\n");
+    for(int i = a->values_start; i < a->values_end; i++){
+        printf("    type %i\n", a->values[i].type);
+    }
+}
+
+void fus_arr_attach(struct fus_arr_t *a){
+    if(a == NULL)return;
+    a->refcount++;
+}
+
+void fus_arr_detach(struct fus_arr_t *a){
+    if(a == NULL)return;
+    a->refcount--;
+    if(a->refcount <= 0){
+        if(a->refcount < 0){
+            ERR_INFO(); fprintf(stderr, "Negative refcount: %i\n", a->refcount);
+        }
+        printf("%s: %i: WARNING: free(%p);\n", __func__, __LINE__, a);
+
+        int values_start = a->values_start;
+        int values_end = a->values_end;
+        struct fus_value_t *values = a->values;
+
+        free(a);
+
+        for(int i = values_start; i < values_end; i++){
+            fus_value_detach(values[i]);
+        }
+    }
+}
+
+int fus_arr_expand(struct fus_arr_t *a, bool left){
+    int values_size = a->values_size;
+    int new_values_size = values_size * 2;
+    struct fus_value_t *new_values = realloc(a->values, sizeof(*new_values) * new_values_size);
+    if(new_values == NULL)return 1;
+
+    if(left){
+        memcpy(new_values + values_size, new_values, values_size * sizeof(*new_values));
+        memset(new_values, 0, values_size * sizeof(*new_values));
+        a->values_start += values_size;
+    }else{
+        memset(new_values + values_size, 0, values_size * sizeof(*new_values));
+    }
+
+    a->values_size = new_values_size;
+    a->values = new_values;
+    return 0;
+}
+
+int fus_arr_push(struct fus_arr_t *a, struct fus_value_t value){
+    if(a->values_end >= a->values_size){
+        RET_IF_NZ(fus_arr_expand(a, false));
+    }
+    a->values_end++;
+    a->values[a->values_end-1] = value;
+    fus_value_attach(value);
+    return 0;
+}
+
+int fus_arr_pop(struct fus_arr_t *a, struct fus_value_t *value_ptr){
+    if(a->values_end >= a->values_size){
+        RET_IF_NZ(fus_arr_expand(a, false));
+    }
+    a->values_end++;
+    struct fus_value_t value = a->values[a->values_end-1];
+    if(value_ptr != NULL){
+        (*value_ptr) = value;
+    }else{
+        fus_value_detach(value);
+    }
+    return 0;
+}
+
