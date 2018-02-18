@@ -7,7 +7,16 @@ void fus_value_show_simple(struct fus_value_t value){
         case FUS_TYPE_NAME: fus_name_show_simple(value.u.name); break;
         case FUS_TYPE_STR: fus_str_show_simple(value.u.s); break;
         case FUS_TYPE_ARR: fus_arr_show_simple(value.u.a); break;
-        default: printf("???"); break;
+        default: printf("<UNKNOWN TYPE: %i>", value.type); break;
+    }
+}
+
+void fus_value_show_recurse(struct fus_value_t value, int depth){
+    if(value.type == FUS_TYPE_ARR){
+        fus_arr_show_recurse(value.u.a, depth);
+    }else{
+        print_tabs(depth);
+        fus_value_show_simple(value);
     }
 }
 

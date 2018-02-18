@@ -9,10 +9,11 @@
         const char *text = "1 2 (3 4) 5";
         struct fus_lexer_t lexer;
         RET_IF_NZ(fus_lexer_init(&lexer, text));
+
         while(1){
             RET_IF_NZ(fus_lexer_get_word(&lexer));
             if(lexer.token == NULL)break;
-            printf("Got: %.*s\n", lexer.token_len, lexer.token);
+            printf("Lexed: %.*s\n", lexer.token_len, lexer.token);
         }
 
 */
@@ -274,10 +275,12 @@ int fus_lexer_get_word(struct fus_lexer_t *lexer){
     }
     if(lexer->returning_indents > 0){
         fus_lexer_set_token(lexer, "(");
+        lexer->returning_indents--;
         return 0;
     }
     if(lexer->returning_indents < 0){
         fus_lexer_set_token(lexer, ")");
+        lexer->returning_indents++;
         return 0;
     }
     return 0;

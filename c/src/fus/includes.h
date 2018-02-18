@@ -6,6 +6,7 @@
 #include <stdbool.h>
 #include <ctype.h>
 #include <string.h>
+#include <assert.h>
 
 #include "util.h"
 

@@ -15,6 +15,7 @@ struct fus_value_t {
 };
 
 void fus_value_show_simple(struct fus_value_t value);
+void fus_value_show_recurse(struct fus_value_t value, int depth);
 void fus_value_attach(struct fus_value_t value);
 void fus_value_detach(struct fus_value_t value, bool free_when_refcount_zero);
 struct fus_value_t fus_value_int(int i);

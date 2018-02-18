@@ -3,7 +3,7 @@
 
 
 struct fus_arr_t *fus_arr_create(int n_values){
-    int values_size = INT_MIN(n_values, 4);
+    int values_size = INT_MAX(n_values, 4);
     struct fus_arr_t *a = calloc(1, sizeof(*a));
     if(a == NULL)return NULL;
     struct fus_value_t *values = calloc(values_size, sizeof(*values));
@@ -17,6 +17,7 @@ struct fus_arr_t *fus_arr_create(int n_values){
 }
 
 int fus_arr_len(struct fus_arr_t *a){
+    if(a == NULL)return 0;
     return a->values_end - a->values_start;
 }
 
@@ -24,6 +25,22 @@ void fus_arr_show_simple(struct fus_arr_t *a){
     if(a == NULL)printf("<NULL ARR>");
     else if(fus_arr_len(a) == 0)printf("()");
     else printf("(...)");
+}
+
+void fus_arr_show_recurse(struct fus_arr_t *a, int depth){
+    print_tabs(depth);
+    if(a == NULL)printf("<NULL ARR>");
+    else if(fus_arr_len(a) == 0)printf("()");
+    else{
+        printf("(\n");
+        for(int i = a->values_start; i < a->values_end; i++){
+            struct fus_value_t value = a->values[i];
+            fus_value_show_recurse(value, depth + 1);
+            printf("\n");
+        }
+        print_tabs(depth);
+        printf(")");
+    }
 }
 
 void fus_arr_show(struct fus_arr_t *a){
@@ -91,13 +108,29 @@ int fus_arr_expand(struct fus_arr_t *a, bool left){
 struct fus_value_t fus_arr_get(struct fus_arr_t *a, int i){
     return a->values[a->values_start + i];
 }
+struct fus_value_t fus_arr_get_first(struct fus_arr_t *a){
+    return fus_arr_get(a, a->values_start);
+}
+struct fus_value_t fus_arr_get_last(struct fus_arr_t *a){
+    return fus_arr_get(a, a->values_end - 1);
+}
 
 struct fus_value_t *fus_arr_get_ptr(struct fus_arr_t *a, int i){
     return &a->values[a->values_start + i];
 }
 
 void fus_arr_set(struct fus_arr_t *a, int i, struct fus_value_t value){
+    fus_value_attach(value);
+    fus_value_detach(a->values[a->values_start + i], true);
     a->values[a->values_start + i] = value;
+}
+
+void fus_arr_clear(struct fus_arr_t *a){
+    for(int i = a->values_start; i < a->values_end; i++){
+        fus_value_detach(a->values[i], true);
+    }
+    memset(a->values + a->values_start, 0, (a->values_end - a->values_start) * sizeof(*a->values));
+    a->values_end = a->values_start;
 }
 
 int fus_arr_push(struct fus_arr_t *a, struct fus_value_t value){
