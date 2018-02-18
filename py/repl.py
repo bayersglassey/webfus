@@ -298,6 +298,17 @@ class Frame:
             self.stack.append(mkarr())
         elif action == 'mkobj':
             self.stack.append(mkobj())
+        elif action == '[':
+            self.stack.append('[')
+        elif action == ']':
+            for i in reversed(range(len(self.stack))):
+                if self.stack[i] == '[':
+                    break
+            else:
+                raise Exception("No matching '[' in stack!")
+            x = mkarr(self.stack[i+1:])
+            self.stack = self.stack[:i]
+            self.stack.append(x)
         elif action == 'dup':
             self.stack.append(self.stack[-1])
         elif action == 'drop':

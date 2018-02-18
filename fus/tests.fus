@@ -43,6 +43,15 @@ mkarr "a", "b", "c", "d", "e", 2 split
     len 0 == assert
 "ok" p
 
+"Arr [ ... ]" p
+1 [ 2 3 ] 4
+4 == assert
+pop 3 == assert
+pop 2 == assert
+len 0 == assert
+1 == assert
+"ok" p
+
 "Str" p
 "Allo!" "lo" indexof 2 == assert
 "Allo!" "x" indexof null == assert

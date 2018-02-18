@@ -1,7 +1,8 @@
 
 class Lexer:
 
-    SPECIAL_CHARS = {'(', ')', ':'}
+    SPECIAL_CHARS = {':', '(', ')'}
+    # SPECIAL_CHARS = {':', '(', ')', '[', ']', '{', '}'}
 
     def __init__(self):
         pass
@@ -120,7 +121,7 @@ class Lexer:
                 self.eat()
                 self.indents.append(self.indent)
                 return '('
-            elif c in {'(', ')'}:
+            elif c in self.SPECIAL_CHARS:
                 return self.eat()
             elif c == '_' or c.isalpha():
                 return self.get_sym()
