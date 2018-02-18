@@ -22,6 +22,15 @@ python repl.py     # run the REPL
 python repl.py -f ../fus/array.fus
 ```
 
+The C implementation is under way, but not functional yet.
+
+In any case it can be compiled and run like so:
+
+```
+cd c
+./compile cli && ./main
+```
+
 
 ## What does it look like
 
