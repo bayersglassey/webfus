@@ -17,16 +17,18 @@ void fus_str_attach(struct fus_str_t *s){
     s->refcount++;
 }
 
-void fus_str_detach(struct fus_str_t *s){
+void fus_str_detach(struct fus_str_t *s, bool free_when_refcount_zero){
     if(s == NULL)return;
     s->refcount--;
     if(s->refcount <= 0){
         if(s->refcount < 0){
             ERR_INFO(); fprintf(stderr, "Negative refcount: %i\n", s->refcount);
         }
-        printf("%s: %i: WARNING: free(%p); free(%p);\n", __func__, __LINE__, s->data, s);
-        free(s->data);
-        free(s);
+        if(free_when_refcount_zero){
+            printf("%s: %i: WARNING: free(%p); free(%p);\n", __func__, __LINE__, s->data, s);
+            free(s->data);
+            free(s);
+        }
     }
 }
 

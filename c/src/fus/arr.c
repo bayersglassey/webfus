@@ -34,23 +34,25 @@ void fus_arr_attach(struct fus_arr_t *a){
     a->refcount++;
 }
 
-void fus_arr_detach(struct fus_arr_t *a){
+void fus_arr_detach(struct fus_arr_t *a, bool free_when_refcount_zero){
     if(a == NULL)return;
     a->refcount--;
     if(a->refcount <= 0){
         if(a->refcount < 0){
             ERR_INFO(); fprintf(stderr, "Negative refcount: %i\n", a->refcount);
         }
-        printf("%s: %i: WARNING: free(%p);\n", __func__, __LINE__, a);
+        if(free_when_refcount_zero){
+            printf("%s: %i: WARNING: free(%p);\n", __func__, __LINE__, a);
 
-        int values_start = a->values_start;
-        int values_end = a->values_end;
-        struct fus_value_t *values = a->values;
+            int values_start = a->values_start;
+            int values_end = a->values_end;
+            struct fus_value_t *values = a->values;
 
-        free(a);
+            free(a);
 
-        for(int i = values_start; i < values_end; i++){
-            fus_value_detach(values[i]);
+            for(int i = values_start; i < values_end; i++){
+                fus_value_detach(values[i], true);
+            }
         }
     }
 }
@@ -85,16 +87,14 @@ int fus_arr_push(struct fus_arr_t *a, struct fus_value_t value){
 }
 
 int fus_arr_pop(struct fus_arr_t *a, struct fus_value_t *value_ptr){
-    if(a->values_end >= a->values_size){
-        RET_IF_NZ(fus_arr_expand(a, false));
-    }
-    a->values_end++;
     struct fus_value_t value = a->values[a->values_end-1];
     if(value_ptr != NULL){
         (*value_ptr) = value;
+        fus_value_detach(value, false);
     }else{
-        fus_value_detach(value);
+        fus_value_detach(value, true);
     }
+    a->values_end--;
     return 0;
 }
 

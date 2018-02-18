@@ -12,7 +12,7 @@ struct fus_str_t {
 
 struct fus_str_t *fus_str_create(int size);
 void fus_str_attach(struct fus_str_t *s);
-void fus_str_detach(struct fus_str_t *s);
+void fus_str_detach(struct fus_str_t *s, bool free_when_refcount_zero);
 
 
 #endif

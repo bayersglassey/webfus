@@ -15,6 +15,6 @@ struct fus_value_t {
 };
 
 void fus_value_attach(struct fus_value_t value);
-void fus_value_detach(struct fus_value_t value);
+void fus_value_detach(struct fus_value_t value, bool free_when_refcount_zero);
 
 #endif
