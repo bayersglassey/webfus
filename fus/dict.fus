@@ -9,26 +9,39 @@ mkfun () :
         null
 ='range
 
+# Dict:
 mkobj
-    mkarr =.items
+    # new:
+    mkobj
+        mkarr =.items
+    =.new
+
+    # get:
     mkfun (range) :
-        dup ='self .items ='items
+        ='Dict
+        wait dup ='self .items ='items
         wait ='key
+
         'range 'items len 2 / @ do :
             next while 2 * ='i
             'items 'i [] 'key == ? :
                 'items 'i 1 + [] return
             loop
         drop drop
+
         mkarr
             "Couldn't find key:",
             'key,
         raise
-    =..@get
+    =.get
+
+    # set:
     mkfun (range) :
-        dup ='self .items ='items
+        ='Dict
+        wait dup ='self .items ='items
         wait ='key
         wait ='val
+
         'range 'items len 2 / @ do :
             next while 2 * ='i
             'items 'i [] 'key == ? :
@@ -37,23 +50,23 @@ mkobj
                 return
             loop
         drop drop
+
         'self
             dup .items 'key push 'val push =.items
         return
-    =..@set
-='dict
+    =.set
+='Dict
 
 # test dict
-'dict
-    .@set "x" @ 1 @
-    .@set "y" @ 2 @
-    .@set "x" @ 3 @
-    dup .@get "x" @ p
-    dup .@get "y" @ p
-
-    "Items:" p
-    dup .items p
+'Dict
+    dup .new
+        over .@set @@ "x" @ 1 @
+        over .@set @@ "y" @ 2 @
+        over .@set @@ "x" @ 3 @
+        over .@get over @ "x" @ 3 == assert
+        over .@get over @ "y" @ 2 == assert
+    drop
 drop
 
-# this file returns dict
-'dict return
+# this file returns the Dict class
+'Dict return

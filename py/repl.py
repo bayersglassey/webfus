@@ -63,12 +63,9 @@ def mkarr(data=None):
         x.extend(data)
     return x
 
-OBJ_HEADER = 2
-OBJ_METHODS = 1
-def mkobj(data=None, methods=None):
-    if methods is None:
-        methods = []
-    x = ['obj', methods]
+OBJ_HEADER = 1
+def mkobj(data=None):
+    x = ['obj']
     if data is not None:
         x.extend(data)
     return x
@@ -90,9 +87,6 @@ def obj_vals(obj, start=OBJ_HEADER):
         val = obj[j]
         vals.append(val)
     return mkarr(vals)
-
-def obj_methods(o):
-    return mkobj(o[OBJ_METHODS])
 
 def obj_has(obj, has_key, start=OBJ_HEADER):
     obj_iter = iter(range(start, len(obj)))
@@ -411,29 +405,19 @@ class Frame:
             assert type(x) is str
             assert z[0] == 'obj'
             self.stack.append(obj_set(z, x, y))
-        elif action == '..@':
+        elif action == '..':
             x = self.get_action()
-            y = self.stack.pop()
+            y = self.stack[-1]
             assert type(x) is str
             assert y[0] == 'obj'
-            z = obj_get(y[OBJ_METHODS], x, start=0)
+            z = obj_get(y, x)
             self.stack.append(z)
-        elif action == '=..@':
-            x = self.get_action()
-            y = self.stack.pop()
-            z = self.stack.pop()
-            assert type(x) is str
-            assert z[0] == 'obj'
-            self.stack.append(
-                mkobj(
-                    z[OBJ_HEADER:],
-                    obj_set(z[OBJ_METHODS], x, y, start=0)))
         elif action == '.@':
             x = self.get_action()
             y = self.stack.pop()
             assert type(x) is str
             assert y[0] == 'obj'
-            z = obj_get(y[OBJ_METHODS], x, start=0)
+            z = obj_get(y, x)
             self.push_frame()
             self.load_funlike(z)
             self.stack.append(y)
@@ -456,10 +440,6 @@ class Frame:
             x = self.stack.pop()
             assert x[0] == 'obj'
             self.stack.append(mkarr(x[OBJ_HEADER:]))
-        elif action == 'methods':
-            x = self.stack.pop()
-            assert x[0] == 'obj'
-            self.stack.append(obj_methods(x))
         elif action == '[]':
             x = self.stack.pop()
             y = self.stack.pop()
@@ -628,6 +608,13 @@ class Frame:
         elif action == '@':
             x = self.stack.pop()
             f = self.stack.pop()
+            assert f[0] == 'fun'
+            self.push_frame()
+            self.load_funlike(f)
+            self.stack.append(x)
+        elif action == '@@':
+            f = self.stack.pop()
+            x = self.stack.pop()
             assert f[0] == 'fun'
             self.push_frame()
             self.load_funlike(f)

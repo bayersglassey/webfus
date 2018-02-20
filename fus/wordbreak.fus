@@ -128,11 +128,11 @@ mkobj
         ='self
         wait ='line
         'self dup .lines 'line push =.lines return
-    =..@addline
+    =.addline
     mkfun():
         ='self
         'self .lines return
-    =..@finish
+    =.finish
 ='simpleProc
 
 

@@ -1,31 +1,33 @@
 
-import "../fus/dict.fus" ='dict
-import "../fus/array.fus" ='array
+import "../fus/dict.fus" ='Dict
+import "../fus/array.fus" ='Array
 
-"Testing dict from imports.fus:" p
-'dict
-    .@set "a" @ 1 @
-    .@set "b" @ 2 @
-    .@set "a" @ 3 @
-    dup .@get "a" @ p
-    dup .@get "b" @ p
+"Testing Dict from imports.fus:" p
+'Dict
+    dup .new
+        over .@set @@ "a" @ 1 @
+        over .@set @@ "b" @ 2 @
+        over .@set @@ "a" @ 3 @
 
-    "Items:" p
-    dup .items p
+        over .@get over @ "a" @ 3 == assert
+        over .@get over @ "b" @ 2 == assert
+    drop
 drop
 "ok" p
 
-"Testing array from imports.fus:" p
-'array .@redim mkarr 2, 3, @
-    dup .@get mkarr 0, 0, @ null == assert
+"Testing Array from imports.fus:" p
+'Array
+    dup .new
+        over .@redim @@ mkarr 2, 3, @
+        over .@get over @ mkarr 0, 0, @ null == assert
 
-    dup .@set mkarr 0, 0, @ "HA" @
-    dup .@set mkarr 1, 0, @ "HO" @
-    dup .@set mkarr 0, 1, @ "HI" @
+        over .@set @@ mkarr 0, 0, @ "HA" @
+        over .@set @@ mkarr 1, 0, @ "HO" @
+        over .@set @@ mkarr 0, 1, @ "HI" @
 
-    dup .@get mkarr 0, 0, @ "HA" == assert
-    dup .@get mkarr 1, 0, @ "HO" == assert
-    dup .@get mkarr 0, 1, @ "HI" == assert
+        over .@get over @ mkarr 0, 0, @ "HA" == assert
+        over .@get over @ mkarr 1, 0, @ "HO" == assert
+        over .@get over @ mkarr 0, 1, @ "HI" == assert
 attrs p
 "ok" p
 

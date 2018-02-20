@@ -57,14 +57,18 @@ mkfun () :
 
 
 
-# array
+# Array
 mkobj
-    mkarr =.dims
-    mkarr =.data
+    # new
+    mkobj
+        mkarr =.dims
+        mkarr =.data
+    =.new
 
     # redim
     mkfun (resize product) :
-        ='self
+        ='Array
+        wait ='self
         wait ='new_dims
 
         # calculate new_data
@@ -79,11 +83,12 @@ mkobj
             'new_dims =.dims
             'new_data =.data
         return
-    =..@redim
+    =.redim
 
     # get_i
     mkfun () :
-        ='self
+        ='Array
+        wait ='self
         wait ='v
         # transform v (an array of indices for individual dimensions) into i
         # (an index into 'self.data)
@@ -103,42 +108,75 @@ mkobj
             1 + loop
 
         'i return
-    =..@get_i
+    =.get_i
 
     # get
     mkfun () :
-        ='self
-        'self .@get_i wait @ ='i
+        ='Array
+        wait ='self
+        wait ='v
 
+        'Array .@get_i 'self @ 'v @ ='i
         'self .data 'i [] return
-    =..@get
+    =.get
 
     # set
     mkfun () :
-        ='self
-        'self .@get_i wait @ ='i
+        ='Array
+        wait ='self
+        wait ='v
         wait ='new_val
 
+        'Array .@get_i 'self @ 'v @ ='i
+
         'self
-            dup .data 'new_val 'i =[] =.data
+            ..data 'new_val 'i =[] =.data
         return
-    =..@set
+    =.set
 
-='array
+='Array
 
 
-# test array
-'array .@redim mkarr 2, 3, @
-    dup .@get mkarr 0, 0, @ null == assert
 
-    dup .@set mkarr 0, 0, @ "HA" @
-    dup .@set mkarr 1, 0, @ "HO" @
-    dup .@set mkarr 0, 1, @ "HI" @
+# test Array
 
-    dup .@get mkarr 0, 0, @ "HA" == assert
-    dup .@get mkarr 1, 0, @ "HO" == assert
-    dup .@get mkarr 0, 1, @ "HI" == assert
-attrs p
 
-# this file returns array
-'array return
+'Array
+    dup .new ='new
+    dup .@redim ='redim
+    dup .@get ='get
+    dup .@set ='set
+drop
+
+'new
+    'redim @@ mkarr 2, 3, @
+
+    dup 'get @@ mkarr 0, 0, @ null == assert
+
+    'set @@ mkarr 0, 0, @ "HA" @
+    'set @@ mkarr 1, 0, @ "HO" @
+    'set @@ mkarr 0, 1, @ "HI" @
+
+    dup 'get @@ mkarr 0, 0, @ "HA" == assert
+    dup 'get @@ mkarr 1, 0, @ "HO" == assert
+    dup 'get @@ mkarr 0, 1, @ "HI" == assert
+drop
+
+'Array
+    dup .new
+        over .@redim @@ mkarr 2, 3, @
+
+        over .@get over @ mkarr 0, 0, @ null == assert
+
+        over .@set @@ mkarr 0, 0, @ "HA" @
+        over .@set @@ mkarr 1, 0, @ "HO" @
+        over .@set @@ mkarr 0, 1, @ "HI" @
+
+        over .@get over @ mkarr 0, 0, @ "HA" == assert
+        over .@get over @ mkarr 1, 0, @ "HO" == assert
+        over .@get over @ mkarr 0, 1, @ "HI" == assert
+    drop
+drop
+
+# this file returns Array class
+'Array return
