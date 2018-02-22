@@ -109,6 +109,7 @@ mkobj (new vecs colors add eq mul)
     dup .colors ='colors
 drop
 
-'A 'add @@ 'B @ 'eq @@ 'AB @ assert
+'vecs .A 'add @@ 'vecs .B @ 'eq @@ 'vecs .AB @ assert
 
 
+'Vec return
