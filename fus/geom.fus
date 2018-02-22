@@ -1,5 +1,5 @@
 
-mkobj (new vecs colors add eq mul)
+mkobj (new vecs colors add sub rot nmul eq mul)
     mkarr 0, 0, 0, 0, =.new
 
     mkobj (O A B C D NA NB AB AACC)
@@ -24,19 +24,79 @@ mkobj (new vecs colors add eq mul)
 
     mkfun():
         drop
+        arg ='v arg ='n
+        0 'v len do:
+            over over < while
+            over ='i
+
+            'v dup 'i $ 'n * 'i =$ ='v
+
+            swap 1 + swap loop
+        drop drop
+        'v return
+    =.nmul
+
+    mkfun():
+        drop
+        arg ='v arg ='n
+        0 'n do:
+            over over < while
+            over ='i
+
+            'v
+                lpop ='a
+                lpop ='b
+                lpop ='c
+                lpop ='d
+            drop
+
+            mkarr
+                'd -- ,
+                'a ,
+                'b 'd + ,
+                'c ,
+            ='v
+
+            swap 1 + swap loop
+        drop drop
+        'v return
+    =.rot
+
+    mkfun():
+        drop
         arg ='v arg ='w
         0 'v len do:
             over over < while
             over ='i
+
             'v
                 'v 'i $
                 'w 'i $
                 + 'i =$
             ='v
+
             swap 1 + swap loop
         drop drop
         'v return
     =.add
+
+    mkfun():
+        drop
+        arg ='v arg ='w
+        0 'v len do:
+            over over < while
+            over ='i
+
+            'v
+                'v 'i $
+                'w 'i $
+                - 'i =$
+            ='v
+
+            swap 1 + swap loop
+        drop drop
+        'v return
+    =.sub
 
     mkfun():
         # fast version
@@ -55,43 +115,43 @@ mkobj (new vecs colors add eq mul)
         0 'v len do:
             over over < while
             over ='i
+
             'v 'i $
             'w 'i $
             != ?: false return
+
             swap 1 + swap loop
         drop drop
         true return
     =.eq
 
     mkfun():
+        dup .@add ='add
+        dup .@rot ='rot
+        dup .@nmul ='nmul
         drop
+
         arg ='v arg ='w
 
-        'v
-            lpop ='va
-            lpop ='vb
-            lpop ='vc
-            lpop ='vd
-        drop
-
-        'w
-            lpop ='wa
-            lpop ='wb
-            lpop ='wc
-            lpop ='wd
-        drop
-
-        mkarr
-            'va 'wa *
-            'vb 'wd * -
-            'vc 'wc * -
-            'vd 'wb * -
-            'vd 'wd * - ,
-
-            'va 'wb *
-            'vb 'wa * - ,
-            # ETC...
+            'v
+            'nmul @@ 'w 0 $ @
+        'add @@
+            'v
+            'rot @@ 1 @
+            'nmul @@ 'w 1 $ @
+        @
+        'add @@
+            'v
+            'rot @@ 2 @
+            'nmul @@ 'w 2 $ @
+        @
+        'add @@
+            'v
+            'rot @@ 3 @
+            'nmul @@ 'w 3 $ @
+        @
         return
+
     =.mul
 
 ='Vec
@@ -103,13 +163,57 @@ mkobj (new vecs colors add eq mul)
 'Vec
     dup .new ='new
     dup .@add ='add
+    dup .@sub ='sub
+    dup .@rot ='rot
+    dup .@nmul ='nmul
     dup .@eq ='eq
     dup .@mul ='mul
     dup .vecs ='vecs
     dup .colors ='colors
 drop
 
-'vecs .A 'add @@ 'vecs .B @ 'eq @@ 'vecs .AB @ assert
+    'vecs .A
+'add @@
+    'vecs .B
+@
+'eq @@
+    'vecs .AB
+@
+assert
+
+    'vecs .A
+'rot @@ 1 @
+'eq @@
+    'vecs .B
+@
+assert
+
+    'vecs .A
+'rot @@ 0 @
+'eq @@
+    'vecs .A
+@
+assert
+
+    'vecs .D
+'rot @@ 1 @
+'eq @@
+        'vecs .C
+    'sub @@
+        'vecs .A
+    @
+@
+assert
+
+    mkarr 1, 2, 3, 4,
+'mul @@
+    # rotate by -1, stretch by 10:
+    mkarr 0, 10, 0, -10,
+@
+'eq @@
+    mkarr 20, 30 10 + , 40, -10,
+@
+assert
 
 
 'Vec return
