@@ -617,8 +617,15 @@ class State:
             code = self.get_action()
             assert type(upvars) == list
             assert type(code) == list
-            fun = self.mkfunlike('fun', code, upvars)
-            self.stack.append(fun)
+            f = self.mkfunlike('fun', code, upvars)
+            self.stack.append(f)
+        elif action == 'mkproc':
+            upvars = self.get_action()
+            code = self.get_action()
+            assert type(upvars) == list
+            assert type(code) == list
+            p = self.mkfunlike('proc', code, upvars)
+            self.stack.append(p)
         elif action == '@':
             x = self.stack.pop()
             f = self.stack.pop()

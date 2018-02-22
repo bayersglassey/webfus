@@ -80,6 +80,14 @@ mkobj (fac) mkfun () (='self wait dup 0 <= ?? (1) (dup 1 - 'self .@fac swap @ *)
 'math .@fac 4 @ 24 == assert
 "ok" p
 
+"Proc" p
+mkproc()(1 return) ='p
+'p run 1 == assert
+mkfun()(pause return) ='f
+'f 2 @ ='p
+'p run 2 == assert
+"ok" p
+
 "Iter" p
     mkfun () :
         ='n pause
