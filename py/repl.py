@@ -5,6 +5,10 @@ from parser import Parser
 
 DEBUG = False
 
+class WaitForInput(Exception):
+    # For State to report to REPL that it's waiting for more code
+    pass
+
 TYPES = {
     'arr': [],
     'obj': [],
@@ -147,7 +151,9 @@ def get_next(it):
 
 class State:
 
-    def __init__(self):
+    def __init__(self, is_repl=False):
+        self.is_repl = is_repl
+
         self.framestack = []
 
         self.clear_frame()
@@ -183,6 +189,8 @@ class State:
         while ok:
             try:
                 ok = self.step()
+            except WaitForInput as e:
+                return True
             except Exception as e:
                 traceback.print_exc()
                 print("Caught at:   {}   <<-HERE   {}".format(
@@ -201,6 +209,8 @@ class State:
             while self.code_i >= len(self.code):
                 if self.callstack:
                     self.pop_code()
+                elif self.is_repl and len(self.framestack) == 1:
+                    raise WaitForInput()
                 elif self.framestack:
                     x = self.stack.pop()
                     self.pop_frame([x])
@@ -671,7 +681,7 @@ class State:
 
 def repl():
     parser = Parser()
-    state = State()
+    state = State(is_repl=True)
     while True:
         text = input("> " if parser.done() else ": ")
         parser.parse(text)
