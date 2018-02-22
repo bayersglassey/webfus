@@ -126,6 +126,10 @@ class Lexer:
                 return self.get_sym()
             elif c.isdigit():
                 return self.get_int()
+            elif c == '-' and self.text[self.pos+1:self.pos+2].isdigit():
+                self.eat()
+                word = self.get_int()
+                return '-' + word
             elif c == '#':
                 self.eat_comment()
             elif c == '"':
