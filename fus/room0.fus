@@ -1,4 +1,4 @@
-mkobj
+mkobj (name tileset palette w h data)
     "Test Room" =.name
     import "data/tileset0.fus" =.tileset
     import "data/palette0.fus" =.palette

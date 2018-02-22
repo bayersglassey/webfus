@@ -58,9 +58,9 @@ mkfun () :
 
 
 # Array
-mkobj
+mkobj (new redim get_i get set)
     # new
-    mkobj
+    mkobj (dims data)
         mkarr =.dims
         mkarr =.data
     =.new

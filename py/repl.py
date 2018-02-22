@@ -14,7 +14,10 @@ TYPES = {
     'fun': [],
     'iter': ['done'],
     'nulltype': ['null'],
-    'err': ['div_by_zero', 'does_not_have', 'out_of_bounds'],
+    'err': ['wrong_type', 'div_by_zero', 'does_not_have', 'out_of_bounds'],
+
+    # 'type' should include all the other ones, but that's handled
+    # automatically in var_type()
     'type': [],
 }
 
@@ -106,7 +109,7 @@ def obj_get(obj, get_key, start=OBJ_HEADER):
         if get_key == key:
             return obj[j]
     else:
-        raise Exception("Couldn't find key {} in object: {}".format(get_key, repr_val(obj)))
+        return 'does_not_have'
 
 def obj_set(obj, set_key, set_val, start=OBJ_HEADER):
     obj_iter = iter(range(start, len(obj)))
@@ -116,7 +119,7 @@ def obj_set(obj, set_key, set_val, start=OBJ_HEADER):
         if set_key == key:
             return obj[:j] + [set_val] + obj[j+1:]
     else:
-        return obj + [set_key, set_val]
+        return 'does_not_have'
 
 def arr_len(arr):
     return len(arr) - ARR_HEADER
@@ -282,7 +285,8 @@ class Frame:
             'true', 'false', 'null', 'done',
             'arr', 'obj', 'bool', 'int', 'str', 'fun',
             'nulltype', 'err', 'type',
-            'div_by_zero', 'does_not_have', 'out_of_bounds',
+            'wrong_type', 'div_by_zero', 'does_not_have',
+            'out_of_bounds',
         }:
             self.stack.append(action)
         elif action == 'typeof':
@@ -291,7 +295,13 @@ class Frame:
         elif action == 'mkarr':
             self.stack.append(mkarr())
         elif action == 'mkobj':
-            self.stack.append(mkobj())
+            x = self.get_action()
+            assert type(x) is list
+            vars = []
+            for key in x:
+                vars.append(key)
+                vars.append('null')
+            self.stack.append(mkobj(vars))
         elif action == 'dup':
             self.stack.append(self.stack[-1])
         elif action == 'drop':
@@ -395,7 +405,7 @@ class Frame:
             x = self.get_action()
             y = self.stack.pop()
             assert type(x) is str
-            assert y[0] == 'obj'
+            assert var_type(y) == 'obj'
             z = obj_get(y, x)
             self.stack.append(z)
         elif action == '=.':
@@ -403,20 +413,20 @@ class Frame:
             y = self.stack.pop()
             z = self.stack.pop()
             assert type(x) is str
-            assert z[0] == 'obj'
+            assert var_type(z) == 'obj'
             self.stack.append(obj_set(z, x, y))
         elif action == '..':
             x = self.get_action()
             y = self.stack[-1]
             assert type(x) is str
-            assert y[0] == 'obj'
+            assert var_type(y) == 'obj'
             z = obj_get(y, x)
             self.stack.append(z)
         elif action == '.@':
             x = self.get_action()
             y = self.stack.pop()
             assert type(x) is str
-            assert y[0] == 'obj'
+            assert var_type(y) == 'obj'
             z = obj_get(y, x)
             self.push_frame()
             self.load_funlike(z)
@@ -425,26 +435,26 @@ class Frame:
             x = self.get_action()
             y = self.stack.pop()
             assert type(x) is str
-            assert y[0] == 'obj'
+            assert var_type(y) == 'obj'
             z = obj_has(y, x)
             self.stack.append(bool_val(z))
         elif action == 'keys':
             x = self.stack.pop()
-            assert x[0] == 'obj'
+            assert var_type(x) == 'obj'
             self.stack.append(obj_keys(x))
         elif action == 'vals':
             x = self.stack.pop()
-            assert x[0] == 'obj'
+            assert var_type(x) == 'obj'
             self.stack.append(obj_vals(x))
         elif action == 'attrs':
             x = self.stack.pop()
-            assert x[0] == 'obj'
+            assert var_type(x) == 'obj'
             self.stack.append(mkarr(x[OBJ_HEADER:]))
         elif action == '$':
             x = self.stack.pop()
             y = self.stack.pop()
             assert type(x) is int
-            assert y[0] == 'arr'
+            assert var_type(y) == 'arr'
             z = arr_get(y, x)
             self.stack.append(z)
         elif action == '=$':

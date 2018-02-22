@@ -85,11 +85,11 @@ mkobj:
 # test:
 
 'Vec
-    ..new ='new
-    ..@add ='add
-    ..@mul ='mul
-    ..vecs ='vecs
-    ..colors ='colors
+    dup .new ='new
+    dup .@add ='add
+    dup .@mul ='mul
+    dup .vecs ='vecs
+    dup .colors ='colors
 drop
 
 'A 'add @@ 'B @ 'eq @@ 'AB @ assert

@@ -110,7 +110,7 @@ mkfun(getinterval search):
 ='BreakIntoLines
 
 
-mkobj
+mkobj (lines stringwidth addline finish)
     # most boring text display ever:
     # "renders" its lines of text as an array of strings
     #

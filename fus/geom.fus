@@ -1,8 +1,8 @@
 
-mkobj
+mkobj (new vecs colors add eq mul)
     mkarr 0, 0, 0, 0, =.new
 
-    mkobj
+    mkobj (A B C D NA NB AB AACC)
         mkarr  0,  0,  0,  0, =.O
         mkarr  1,  0,  0,  0, =.A
         mkarr  0,  1,  0,  0, =.B
@@ -14,7 +14,7 @@ mkobj
         mkarr  2,  0,  2,  0, =.AACC
     =.vecs
 
-    mkobj
+    mkobj (blk red grn blu wht)
         mkarr   0,   0,   0, =.blk
         mkarr 255,   0,   0, =.red
         mkarr   0, 255,   0, =.grn
@@ -23,7 +23,8 @@ mkobj
     =.colors
 
     mkfun():
-        ='v wait ='w
+        drop
+        wait ='v wait ='w
         0 'v len do:
             over over < while
             over ='i
@@ -39,6 +40,7 @@ mkobj
 
     mkfun():
         # fast version
+        drop wait
         over 0 $ over 0 $ != ?: false return
         over 1 $ over 1 $ != ?: false return
         over 2 $ over 2 $ != ?: false return
@@ -48,7 +50,8 @@ mkobj
 
     mkfun():
         # slow version
-        ='v wait ='w
+        drop
+        wait ='v wait ='w
         0 'v len do:
             over over < while
             over ='i
@@ -61,7 +64,8 @@ mkobj
     =.eq
 
     mkfun():
-        ='v wait ='w
+        drop
+        wait ='v wait ='w
 
         'v
             lpop ='va
@@ -99,6 +103,7 @@ mkobj
 'Vec
     dup .new ='new
     dup .@add ='add
+    dup .@eq ='eq
     dup .@mul ='mul
     dup .vecs ='vecs
     dup .colors ='colors

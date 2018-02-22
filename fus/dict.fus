@@ -10,9 +10,9 @@ mkfun () :
 ='range
 
 # Dict:
-mkobj
+mkobj (new get set)
     # new:
-    mkobj
+    mkobj (items)
         mkarr =.items
     =.new
 
