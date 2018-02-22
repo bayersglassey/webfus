@@ -10,7 +10,7 @@ false not assert
 mkfun () (1 +) ='f
 'f 2 @ 3 == assert
 2 'f @@ 3 == assert
-mkfun () (wait +) ='plus
+mkfun () (arg +) ='plus
 'plus 1 @ 2 @ 3 == assert
 "ok" p
 
@@ -62,7 +62,7 @@ mkobj (x y) 1 =.x 2 =.y 3 =.x ='o
 "Obj-methods" p
 mkobj (count add)
     0 =.count
-    mkfun () (dup .count wait + =.count) =.add
+    mkfun () (dup .count arg + =.count) =.add
 ='counter
 'counter .count 0 == assert
 'counter
@@ -72,7 +72,7 @@ p
 "ok" p
 
 "Factorial" p
-mkobj (fac) mkfun () (='self wait dup 0 <= ?? (1) (dup 1 - 'self .@fac swap @ *)) =.fac ='math
+mkobj (fac) mkfun () (='self arg dup 0 <= ?? (1) (dup 1 - 'self .@fac swap @ *)) =.fac ='math
 'math .@fac 0 @  1 == assert
 'math .@fac 1 @  1 == assert
 'math .@fac 2 @  2 == assert

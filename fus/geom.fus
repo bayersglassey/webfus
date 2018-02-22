@@ -24,7 +24,7 @@ mkobj (new vecs colors add eq mul)
 
     mkfun():
         drop
-        wait ='v wait ='w
+        arg ='v arg ='w
         0 'v len do:
             over over < while
             over ='i
@@ -40,7 +40,7 @@ mkobj (new vecs colors add eq mul)
 
     mkfun():
         # fast version
-        drop wait
+        drop arg
         over 0 $ over 0 $ != ?: false return
         over 1 $ over 1 $ != ?: false return
         over 2 $ over 2 $ != ?: false return
@@ -51,7 +51,7 @@ mkobj (new vecs colors add eq mul)
     mkfun():
         # slow version
         drop
-        wait ='v wait ='w
+        arg ='v arg ='w
         0 'v len do:
             over over < while
             over ='i
@@ -65,7 +65,7 @@ mkobj (new vecs colors add eq mul)
 
     mkfun():
         drop
-        wait ='v wait ='w
+        arg ='v arg ='w
 
         'v
             lpop ='va

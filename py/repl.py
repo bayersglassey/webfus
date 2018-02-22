@@ -612,6 +612,14 @@ class State:
                     for x in sorted(self.vars)))
         elif action == 'pall':
             print("PALL: {}".format(self.as_funlike()))
+        elif action == 'scope':
+            upvars = self.get_action()
+            code = self.get_action()
+            assert type(upvars) == list
+            assert type(code) == list
+            f = self.mkfunlike('proc', code, upvars)
+            self.push_frame()
+            self.load_funlike(f)
         elif action == 'mkfun':
             upvars = self.get_action()
             code = self.get_action()
@@ -645,7 +653,7 @@ class State:
             assert val_type(p) == 'proc'
             self.push_frame()
             self.load_funlike(p)
-        elif action == 'wait':
+        elif action == 'arg':
             f = self.as_funlike()
             self.pop_frame([f])
         elif action == 'pause':

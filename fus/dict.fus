@@ -18,8 +18,8 @@ mkobj (new get set)
     # get:
     mkfun (range) :
         ='Dict
-        wait dup ='self .items ='items
-        wait ='key
+        arg dup ='self .items ='items
+        arg ='key
 
         'range 'items len 2 / @ do :
             run dup done != while
@@ -38,9 +38,9 @@ mkobj (new get set)
     # set:
     mkfun (range) :
         ='Dict
-        wait dup ='self .items ='items
-        wait ='key
-        wait ='val
+        arg dup ='self .items ='items
+        arg ='key
+        arg ='val
 
         'range 'items len 2 / @ do :
             run dup done != while

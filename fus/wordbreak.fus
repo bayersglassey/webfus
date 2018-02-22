@@ -6,8 +6,8 @@
 mkfun():
     # returns substring of 's from indices 'start to 'start + 'width
     ='s
-    wait ='start
-    wait ='length
+    arg ='start
+    arg ='length
     's
         'start split nip
         'length split drop
@@ -25,7 +25,7 @@ mkfun():
     #   portion of 's1 before start of 's2
     #   portion of 's2 after end of 's2
     ='s1
-    wait ='s2
+    arg ='s2
     's1 's2 indexof ='i
 
     'i null == ? :
@@ -47,9 +47,9 @@ len 0 == assert
 # BreakIntoLines:
 mkfun(getinterval search):
     ='DEBUG
-    wait ='proc
-    wait ='linewidth
-    wait ='textstring
+    arg ='proc
+    arg ='linewidth
+    arg ='textstring
 
     'proc .stringwidth ='stringwidth
 
@@ -126,7 +126,7 @@ mkobj (lines stringwidth addline finish)
     =.stringwidth
     mkfun():
         ='self
-        wait ='line
+        arg ='line
         'self dup .lines 'line push =.lines return
     =.addline
     mkfun():

@@ -26,7 +26,7 @@ mkfun () :
 
 # resize
 mkfun () :
-    ='arr wait ='new_size
+    ='arr arg ='new_size
     # resize arr to new_size
 
     'arr len
@@ -68,8 +68,8 @@ mkobj (new redim get_i get set)
     # redim
     mkfun (resize product) :
         ='Array
-        wait ='self
-        wait ='new_dims
+        arg ='self
+        arg ='new_dims
 
         # calculate new_data
         'resize
@@ -88,8 +88,8 @@ mkobj (new redim get_i get set)
     # get_i
     mkfun () :
         ='Array
-        wait ='self
-        wait ='v
+        arg ='self
+        arg ='v
         # transform v (an array of indices for individual dimensions) into i
         # (an index into 'self.data)
 
@@ -113,8 +113,8 @@ mkobj (new redim get_i get set)
     # get
     mkfun () :
         ='Array
-        wait ='self
-        wait ='v
+        arg ='self
+        arg ='v
 
         'Array .@get_i 'self @ 'v @ ='i
         'self .data 'i $ return
@@ -123,9 +123,9 @@ mkobj (new redim get_i get set)
     # set
     mkfun () :
         ='Array
-        wait ='self
-        wait ='v
-        wait ='new_val
+        arg ='self
+        arg ='v
+        arg ='new_val
 
         'Array .@get_i 'self @ 'v @ ='i
 
