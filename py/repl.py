@@ -193,14 +193,22 @@ class State:
                 return True
             except Exception as e:
                 traceback.print_exc()
-                print("Caught at:   {}   <<-HERE   {}".format(
-                    ' '.join(
-                        repr_val(x, flat=True)
-                        for x in self.code[:self.code_i]),
-                    ' '.join(
-                        repr_val(x, flat=True)
-                        for x in self.code[self.code_i:]),
-                ))
+                def print_trace(code, code_i, depth=0):
+                    tabs = "  " * depth
+                    print("{}Caught at:   {}   <<-HERE   {}".format(
+                        tabs,
+                        ' '.join(
+                            repr_val(x, flat=True)
+                            for x in code[:code_i]),
+                        ' '.join(
+                            repr_val(x, flat=True)
+                            for x in code[code_i:]),
+                    ))
+                print_trace(self.code, self.code_i)
+                for i, frame in enumerate(self.framestack):
+                    code = frame[2]
+                    code_i = frame[3]
+                    print_trace(code, code_i, i+1)
                 return False
         return True
 
