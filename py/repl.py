@@ -137,7 +137,7 @@ def arr_set(arr, i, set_val):
     return arr[:j] + [set_val] + arr[j+1:]
 
 
-class Frame:
+class State:
 
     def __init__(self, t='fun'):
         self.framestack = []
@@ -662,10 +662,10 @@ class Frame:
             x = self.get_action()
             assert x[0] == '"'
             code = parse_file(x[STR_HEADER:])
-            frame = Frame('fun')
-            frame.load(code)
-            assert frame.run()
-            self.stack.append(frame.stack[-1])
+            state = State('fun')
+            state.load(code)
+            assert state.run()
+            self.stack.append(state.stack[-1])
         else:
             raise Exception("Unrecognized action: {}".format(action))
 
@@ -675,24 +675,24 @@ class Frame:
 
 def repl():
     parser = Parser()
-    frame = Frame('repl')
+    state = State('repl')
     while True:
         text = input("> " if parser.done() else ": ")
         parser.parse(text)
         if(parser.done()):
             code = parser.get()
-            frame.load(code)
-            frame.run()
+            state.load(code)
+            state.run()
 
-            if frame.t == 'root':
-                x = frame.stack.pop()
+            if state.t == 'root':
+                x = state.stack.pop()
                 assert type(x) is list
                 assert x[0] == 'arr'
                 if x[1] == '"print':
                     print(repr_val(x[2]))
 
-                    frame.push_frame()
-                    frame.clear_frame('repl')
+                    state.push_frame()
+                    state.clear_frame('repl')
 
                 elif x[1] == '"input':
                     f = x[3]
@@ -700,12 +700,12 @@ def repl():
                     assert f[0] == 'fun'
                     inpt = input(repr_val(x[2]))
 
-                    frame.push_frame()
-                    frame.clear_frame('repl')
+                    state.push_frame()
+                    state.clear_frame('repl')
 
-                    frame.push_frame()
-                    frame.load_funlike(f)
-                    frame.stack.append(mkstr(inpt))
+                    state.push_frame()
+                    state.load_funlike(f)
+                    state.stack.append(mkstr(inpt))
                 else:
                     raise Exception("UNKNOWN SYSCALL: {}".format(x[1]))
 
@@ -718,9 +718,9 @@ def parse_file(filename):
 
 def run_file(filename):
     code = parse_file(filename)
-    frame = Frame()
-    frame.load(code)
-    return frame.run()
+    state = State()
+    state.load(code)
+    return state.run()
 
 def test():
     run_file("../fus/tests.fus")
