@@ -1,15 +1,17 @@
 
 mkfun () :
-    ='n
-    mkiter (n) :
-        0 do :
-            dup 'n < while
-            dup yield
-            1 + loop
-        null
+    ='n pause
+    0 do :
+        dup 'n < while
+        dup yield
+        1 + loop
+    done return
 ='range
 
 'range 3 @ do :
-    next while p loop
+    run dup done != while
+    next p
+    loop
+drop
 
 'range return

@@ -82,20 +82,18 @@ mkobj (fac) mkfun () (='self wait dup 0 <= ?? (1) (dup 1 - 'self .@fac swap @ *)
 
 "Iter" p
     mkfun () :
-        ='n
-        mkiter (n) :
-            0 do :
-                dup 'n < while
-                dup yield
-                1 + loop
-            null
+        ='n pause
+        0 do :
+            dup 'n < while
+            dup yield
+            1 + loop
+        done return
     ='range
     'range 3 @
-        next assert 0 == assert
-        next assert 1 == assert
-        next assert 2 == assert
-        next not assert null == assert
-    done == assert
+        run next 0 == assert
+        run next 1 == assert
+        run next 2 == assert
+    run done == assert
 "ok" p
 
 true return

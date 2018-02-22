@@ -2,7 +2,7 @@
 mkobj (new vecs colors add eq mul)
     mkarr 0, 0, 0, 0, =.new
 
-    mkobj (A B C D NA NB AB AACC)
+    mkobj (O A B C D NA NB AB AACC)
         mkarr  0,  0,  0,  0, =.O
         mkarr  1,  0,  0,  0, =.A
         mkarr  0,  1,  0,  0, =.B

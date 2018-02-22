@@ -17,24 +17,25 @@ TYPES = {
     'err': ['wrong_type', 'div_by_zero', 'does_not_have', 'out_of_bounds'],
 
     # 'type' should include all the other ones, but that's handled
-    # automatically in var_type()
+    # automatically in val_type()
     'type': [],
 }
 
-def var_type(x):
-    if type(x) == list:
+def val_type(x):
+    if type(x) is list:
         return x[0]
-    elif type(x) == int:
+    elif type(x) is int:
         return 'int'
-    elif x[0] == '"':
-        return 'str'
-    elif x in TYPES:
-        return 'type'
-    else:
-        for t, vals in TYPES.items():
-            for val in vals:
-                if x == val:
-                    return t
+    elif type(x) is str:
+        if x[0] == '"':
+            return 'str'
+        elif x in TYPES:
+            return 'type'
+        else:
+            for t, vals in TYPES.items():
+                for val in vals:
+                    if x == val:
+                        return t
     raise Exception("Type not found for: {}".format(x))
 
 
@@ -136,18 +137,24 @@ def arr_set(arr, i, set_val):
     assert j < len(arr)
     return arr[:j] + [set_val] + arr[j+1:]
 
+def get_next(it):
+    t, stack, vars, code, code_i, callstack = it
+    assert t == 'iter'
+    x = stack[-1]
+    new_it = ['proc', stack[:-1], vars, code, code_i, callstack]
+    return new_it, x
+
 
 class State:
 
-    def __init__(self, t='fun'):
+    def __init__(self):
         self.framestack = []
 
-        self.clear_frame('root')
+        self.clear_frame()
         self.push_frame()
-        self.clear_frame(t)
+        self.clear_frame()
 
-    def clear_frame(self, t='fun'):
-        self.t = t
+    def clear_frame(self):
         self.stack = []
         self.vars = {}
         self.clear_code()
@@ -189,41 +196,28 @@ class State:
                 return False
         return True
 
-    def do_ret(self):
-        if self.t == 'root':
-            raise Exception("Tried to pop the root frame")
-        elif self.t == 'fun' or self.t == 'repl':
-            x = self.stack.pop()
-            self.pop_frame([x])
-        elif self.t == 'proc':
-            self.pop_frame([])
-        elif self.t == 'iter':
-            x = self.stack.pop()
-            self.pop_frame(['done', x, bool_val(False)])
-        else:
-            raise Exception("Unrecognized value of self.t: {}".format(self.t))
-
     def get_action(self, local=True):
         if not local:
             while self.code_i >= len(self.code):
                 if self.callstack:
                     self.pop_code()
-                elif self.framestack and self.t != 'repl':
-                    self.do_ret()
+                elif self.framestack:
+                    x = self.stack.pop()
+                    self.pop_frame([x])
                 else:
                     return None
         action = self.code[self.code_i]
         self.code_i += 1
         return action
 
-    def as_funlike(self):
+    def as_funlike(self, t='fun'):
         vars = []
         for key in self.vars:
             val = self.vars[key]
             vars.append(key)
             vars.append(val)
         return [
-            self.t,
+            t,
             mkarr(self.stack),
             mkobj(vars),
             [] + self.code,
@@ -248,7 +242,6 @@ class State:
 
     def load_funlike(self, fun):
         t, stack, vars, code, code_i, callstack = fun
-        self.t = t
         self.stack = stack[ARR_HEADER:]
         vars_iter = iter(vars[OBJ_HEADER:])
         self.vars = {key: next(vars_iter) for key in vars_iter}
@@ -257,11 +250,11 @@ class State:
         self.callstack = callstack[1:]
 
     def push_frame(self):
-        self.framestack.append((self.t, self.stack, self.vars, self.code,
+        self.framestack.append((self.stack, self.vars, self.code,
             self.code_i, self.callstack))
 
     def pop_frame(self, rets):
-        (self.t, self.stack, self.vars, self.code,
+        (self.stack, self.vars, self.code,
             self.code_i, self.callstack) = self.framestack.pop()
         self.stack += rets
 
@@ -291,7 +284,7 @@ class State:
             self.stack.append(action)
         elif action == 'typeof':
             x = self.stack.pop()
-            self.stack.append(var_type(x))
+            self.stack.append(val_type(x))
         elif action == 'mkarr':
             self.stack.append(mkarr())
         elif action == 'mkobj':
@@ -405,7 +398,7 @@ class State:
             x = self.get_action()
             y = self.stack.pop()
             assert type(x) is str
-            assert var_type(y) == 'obj'
+            assert val_type(y) == 'obj'
             z = obj_get(y, x)
             self.stack.append(z)
         elif action == '=.':
@@ -413,21 +406,22 @@ class State:
             y = self.stack.pop()
             z = self.stack.pop()
             assert type(x) is str
-            assert var_type(z) == 'obj'
+            assert val_type(z) == 'obj'
             self.stack.append(obj_set(z, x, y))
         elif action == '..':
             x = self.get_action()
             y = self.stack[-1]
             assert type(x) is str
-            assert var_type(y) == 'obj'
+            assert val_type(y) == 'obj'
             z = obj_get(y, x)
             self.stack.append(z)
         elif action == '.@':
             x = self.get_action()
             y = self.stack.pop()
             assert type(x) is str
-            assert var_type(y) == 'obj'
+            assert val_type(y) == 'obj'
             z = obj_get(y, x)
+            assert val_type(z) == 'fun'
             self.push_frame()
             self.load_funlike(z)
             self.stack.append(y)
@@ -435,26 +429,26 @@ class State:
             x = self.get_action()
             y = self.stack.pop()
             assert type(x) is str
-            assert var_type(y) == 'obj'
+            assert val_type(y) == 'obj'
             z = obj_has(y, x)
             self.stack.append(bool_val(z))
         elif action == 'keys':
             x = self.stack.pop()
-            assert var_type(x) == 'obj'
+            assert val_type(x) == 'obj'
             self.stack.append(obj_keys(x))
         elif action == 'vals':
             x = self.stack.pop()
-            assert var_type(x) == 'obj'
+            assert val_type(x) == 'obj'
             self.stack.append(obj_vals(x))
         elif action == 'attrs':
             x = self.stack.pop()
-            assert var_type(x) == 'obj'
+            assert val_type(x) == 'obj'
             self.stack.append(mkarr(x[OBJ_HEADER:]))
         elif action == '$':
             x = self.stack.pop()
             y = self.stack.pop()
             assert type(x) is int
-            assert var_type(y) == 'arr'
+            assert val_type(y) == 'arr'
             z = arr_get(y, x)
             self.stack.append(z)
         elif action == '=$':
@@ -618,38 +612,40 @@ class State:
         elif action == '@':
             x = self.stack.pop()
             f = self.stack.pop()
-            assert f[0] == 'fun'
+            assert val_type(f) == 'fun'
             self.push_frame()
             self.load_funlike(f)
             self.stack.append(x)
         elif action == '@@':
             f = self.stack.pop()
             x = self.stack.pop()
-            assert f[0] == 'fun'
+            assert val_type(f) == 'fun'
             self.push_frame()
             self.load_funlike(f)
             self.stack.append(x)
+        elif action == 'run':
+            p = self.stack.pop()
+            assert val_type(p) == 'proc'
+            self.push_frame()
+            self.load_funlike(p)
         elif action == 'wait':
             f = self.as_funlike()
             self.pop_frame([f])
-        elif action == 'return':
-            self.do_ret()
-        elif action == 'mkiter':
-            upvars = self.get_action()
-            code = self.get_action()
-            assert type(upvars) == list
-            assert type(code) == list
-            it = self.mkfunlike('iter', code, upvars)
-            self.stack.append(it)
+        elif action == 'pause':
+            f = self.as_funlike('proc')
+            self.pop_frame([f])
         elif action == 'yield':
+            it = self.as_funlike('iter')
+            self.pop_frame([it])
+        elif action == 'return':
             x = self.stack.pop()
-            it = self.as_funlike()
-            self.pop_frame([it, x, bool_val(True)])
+            self.pop_frame([x])
         elif action == 'next':
             it = self.stack.pop()
-            assert it[0] == 'iter'
-            self.push_frame()
-            self.load_funlike(it)
+            assert val_type(it) == 'iter'
+            it, x = get_next(it)
+            self.stack.append(it)
+            self.stack.append(x)
         elif action == 'raise':
             x = self.stack.pop()
             raise Exception("Raised: {}".format(repr_val(x)))
@@ -662,7 +658,7 @@ class State:
             x = self.get_action()
             assert x[0] == '"'
             code = parse_file(x[STR_HEADER:])
-            state = State('fun')
+            state = State()
             state.load(code)
             assert state.run()
             self.stack.append(state.stack[-1])
@@ -675,7 +671,7 @@ class State:
 
 def repl():
     parser = Parser()
-    state = State('repl')
+    state = State()
     while True:
         text = input("> " if parser.done() else ": ")
         parser.parse(text)
@@ -684,7 +680,7 @@ def repl():
             state.load(code)
             state.run()
 
-            if state.t == 'root':
+            if not state.framestack:
                 x = state.stack.pop()
                 assert type(x) is list
                 assert x[0] == 'arr'
@@ -692,16 +688,16 @@ def repl():
                     print(repr_val(x[2]))
 
                     state.push_frame()
-                    state.clear_frame('repl')
+                    state.clear_frame()
 
                 elif x[1] == '"input':
                     f = x[3]
                     assert type(f) is list
-                    assert f[0] == 'fun'
+                    assert val_type(f) == 'fun'
                     inpt = input(repr_val(x[2]))
 
                     state.push_frame()
-                    state.clear_frame('repl')
+                    state.clear_frame()
 
                     state.push_frame()
                     state.load_funlike(f)

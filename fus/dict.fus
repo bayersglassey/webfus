@@ -1,12 +1,11 @@
 
 mkfun () :
-    ='n
-    mkiter (n) :
-        0 do :
-            dup 'n < while
-            dup yield
-            1 + loop
-        null
+    ='n pause
+    0 do :
+        dup 'n < while
+        dup yield
+        1 + loop
+    done return
 ='range
 
 # Dict:
@@ -23,11 +22,12 @@ mkobj (new get set)
         wait ='key
 
         'range 'items len 2 / @ do :
-            next while 2 * ='i
+            run dup done != while
+            next 2 * ='i
             'items 'i $ 'key == ? :
                 'items 'i 1 + $ return
             loop
-        drop drop
+        drop
 
         mkarr
             "Couldn't find key:",
@@ -43,13 +43,14 @@ mkobj (new get set)
         wait ='val
 
         'range 'items len 2 / @ do :
-            next while 2 * ='i
+            run dup done != while
+            next 2 * ='i
             'items 'i $ 'key == ? :
                 'self
                     dup .items 'val 'i 1 + =$ =.items
                 return
             loop
-        drop drop
+        drop
 
         'self
             dup .items 'key push 'val push =.items
