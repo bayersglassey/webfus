@@ -1,56 +1,67 @@
 
-mkobj:
-    new: mkarr: 0 0 0 0
+mkobj
+    mkarr 0, 0, 0, 0, =.new
 
-    vecs: mkobj:
-         O: mkarr:  0  0  0  0
-         A: mkarr:  1  0  0  0
-         B: mkarr:  0  1  0  0
-         C: mkarr:  0  0  1  0
-         D: mkarr:  0  0  0  1
-        NA: mkarr: -1  0  0  0
-        NB: mkarr:  0 -1  0  0
-        AB: mkarr:  1  1  0  0
-      AACC: mkarr:  2  0  2  0
+    mkobj
+        mkarr  0,  0,  0,  0, =.O
+        mkarr  1,  0,  0,  0, =.A
+        mkarr  0,  1,  0,  0, =.B
+        mkarr  0,  0,  1,  0, =.C
+        mkarr  0,  0,  0,  1, =.D
+        mkarr -1,  0,  0,  0, =.NA
+        mkarr  0, -1,  0,  0, =.NB
+        mkarr  1,  1,  0,  0, =.AB
+        mkarr  2,  0,  2,  0, =.AACC
+    =.vecs
 
-    colors: mkobj:
-        blk: mkarr:   0   0   0
-        red: mkarr: 255   0   0
-        grn: mkarr:   0 255   0
-        blu: mkarr:   0   0 255
-        wht: mkarr: 255 255 255
+    mkobj
+        mkarr   0,   0,   0, =.blk
+        mkarr 255,   0,   0, =.red
+        mkarr   0, 255,   0, =.grn
+        mkarr   0,   0, 255, =.blu
+        mkarr 255, 255, 255, =.wht
+    =.colors
 
-    add: mkfun():
-        ='v; ='w
-        'v len range for:
-            ='i
+    mkfun():
+        ='v wait ='w
+        0 'v len do:
+            over over < while
+            over ='i
             'v
                 'v 'i $
                 'w 'i $
                 + 'i =$
             ='v
+            swap 1 + swap loop
+        drop drop
         'v return
+    =.add
 
-    eq: mkfun():
+    mkfun():
         # fast version
         over 0 $ over 0 $ != ?: false return
         over 1 $ over 1 $ != ?: false return
         over 2 $ over 2 $ != ?: false return
         over 3 $ over 3 $ != ?: false return
         true return
+    =.eq
 
-    eq: mkfun():
+    mkfun():
         # slow version
-        ='v; ='w
-        'v len range for:
-            ='i
+        ='v wait ='w
+        0 'v len do:
+            over over < while
+            over ='i
             'v 'i $
             'w 'i $
             != ?: false return
+            swap 1 + swap loop
+        drop drop
         true return
+    =.eq
 
-    mul: mkfun():
-        ='v; ='w
+    mkfun():
+        ='v wait ='w
 
         'v
             lpop ='va
@@ -66,17 +77,18 @@ mkobj:
             lpop ='wd
         drop
 
-        mkarr:
+        mkarr
             'va 'wa *
             'vb 'wd * -
             'vc 'wc * -
             'vd 'wb * -
-            'vd 'wd * -
+            'vd 'wd * - ,
 
             'va 'wb *
-            'vb 'wa * -
+            'vb 'wa * - ,
             # ETC...
         return
+    =.mul
 
 ='Vec
 
@@ -85,11 +97,11 @@ mkobj:
 # test:
 
 'Vec
-    ..new ='new
-    ..@add ='add
-    ..@mul ='mul
-    ..vecs ='vecs
-    ..colors ='colors
+    dup .new ='new
+    dup .@add ='add
+    dup .@mul ='mul
+    dup .vecs ='vecs
+    dup .colors ='colors
 drop
 
 'A 'add @@ 'B @ 'eq @@ 'AB @ assert
