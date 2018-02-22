@@ -10,7 +10,7 @@ mkfun () :
     0 do :
         dup 'arr len < while
         dup ='i
-        'prod 'arr 'i [] * ='prod
+        'prod 'arr 'i $ * ='prod
         1 + loop
     drop
 
@@ -101,8 +101,8 @@ mkobj
             dup ='v_i
 
             'i
-                'dims 'v_i [] *
-                'v 'v_i [] +
+                'dims 'v_i $ *
+                'v 'v_i $ +
             ='i
 
             1 + loop
@@ -117,7 +117,7 @@ mkobj
         wait ='v
 
         'Array .@get_i 'self @ 'v @ ='i
-        'self .data 'i [] return
+        'self .data 'i $ return
     =.get
 
     # set
@@ -130,7 +130,7 @@ mkobj
         'Array .@get_i 'self @ 'v @ ='i
 
         'self
-            ..data 'new_val 'i =[] =.data
+            ..data 'new_val 'i =$ =.data
         return
     =.set
 

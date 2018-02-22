@@ -440,14 +440,14 @@ class Frame:
             x = self.stack.pop()
             assert x[0] == 'obj'
             self.stack.append(mkarr(x[OBJ_HEADER:]))
-        elif action == '[]':
+        elif action == '$':
             x = self.stack.pop()
             y = self.stack.pop()
             assert type(x) is int
             assert y[0] == 'arr'
             z = arr_get(y, x)
             self.stack.append(z)
-        elif action == '=[]':
+        elif action == '=$':
             x = self.stack.pop()
             y = self.stack.pop()
             z = self.stack.pop()
