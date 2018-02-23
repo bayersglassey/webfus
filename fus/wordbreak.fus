@@ -127,7 +127,7 @@ mkobj (lines stringwidth addline finish)
     mkfun():
         ='self
         arg ='line
-        'self dup .lines 'line push =.lines return
+        'self ..lines 'line push =.lines return
     =.addline
     mkfun():
         ='self

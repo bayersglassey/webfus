@@ -419,13 +419,6 @@ class State:
             assert val_type(y) == 'obj'
             z = obj_get(y, x)
             self.stack.append(z)
-        elif action == '=.':
-            x = self.get_action()
-            y = self.stack.pop()
-            z = self.stack.pop()
-            assert type(x) is str
-            assert val_type(z) == 'obj'
-            self.stack.append(obj_set(z, x, y))
         elif action == '..':
             x = self.get_action()
             y = self.stack[-1]
@@ -433,6 +426,13 @@ class State:
             assert val_type(y) == 'obj'
             z = obj_get(y, x)
             self.stack.append(z)
+        elif action == '=.':
+            x = self.get_action()
+            y = self.stack.pop()
+            z = self.stack.pop()
+            assert type(x) is str
+            assert val_type(z) == 'obj'
+            self.stack.append(obj_set(z, x, y))
         elif action == '.@':
             x = self.get_action()
             y = self.stack.pop()
@@ -462,14 +462,21 @@ class State:
             x = self.stack.pop()
             assert val_type(x) == 'obj'
             self.stack.append(mkarr(x[OBJ_HEADER:]))
-        elif action == '$':
+        elif action == '.$':
             x = self.stack.pop()
             y = self.stack.pop()
             assert type(x) is int
             assert val_type(y) == 'arr'
             z = arr_get(y, x)
             self.stack.append(z)
-        elif action == '=$':
+        elif action == '..$':
+            x = self.stack.pop()
+            y = self.stack[-1]
+            assert type(x) is int
+            assert val_type(y) == 'arr'
+            z = arr_get(y, x)
+            self.stack.append(z)
+        elif action == '=.$':
             x = self.stack.pop()
             y = self.stack.pop()
             z = self.stack.pop()

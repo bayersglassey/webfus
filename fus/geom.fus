@@ -29,7 +29,7 @@ mkobj (new vecs colors add sub rot nmul eq mul)
             over over < while
             over ='i
 
-            'v dup 'i $ 'n * 'i =$ ='v
+            'v 'i ..$ 'n * 'i =.$ ='v
 
             swap 1 + swap loop
         drop drop
@@ -70,9 +70,9 @@ mkobj (new vecs colors add sub rot nmul eq mul)
             over ='i
 
             'v
-                'v 'i $
-                'w 'i $
-                + 'i =$
+                'v 'i .$
+                'w 'i .$
+                + 'i =.$
             ='v
 
             swap 1 + swap loop
@@ -88,9 +88,9 @@ mkobj (new vecs colors add sub rot nmul eq mul)
             over ='i
 
             'v
-                'v 'i $
-                'w 'i $
-                - 'i =$
+                'v 'i .$
+                'w 'i .$
+                - 'i =.$
             ='v
 
             swap 1 + swap loop
@@ -99,25 +99,25 @@ mkobj (new vecs colors add sub rot nmul eq mul)
     =.sub
 
     mkfun():
-        # fast version
+        # fast version (only works for vectors of length 4)
         drop arg
-        over 0 $ over 0 $ != ?: false return
-        over 1 $ over 1 $ != ?: false return
-        over 2 $ over 2 $ != ?: false return
-        over 3 $ over 3 $ != ?: false return
+        over 0 .$ over 0 .$ != ?: false return
+        over 1 .$ over 1 .$ != ?: false return
+        over 2 .$ over 2 .$ != ?: false return
+        over 3 .$ over 3 .$ != ?: false return
         true return
     =.eq
 
     mkfun():
-        # slow version
+        # slow version (works for vectors of any length)
         drop
         arg ='v arg ='w
         0 'v len do:
             over over < while
             over ='i
 
-            'v 'i $
-            'w 'i $
+            'v 'i .$
+            'w 'i .$
             != ?: false return
 
             swap 1 + swap loop
@@ -134,21 +134,21 @@ mkobj (new vecs colors add sub rot nmul eq mul)
         arg ='v arg ='w
 
             'v
-            'nmul @@ 'w 0 $ @
+            'nmul @@ 'w 0 .$ @
         'add @@
             'v
             'rot @@ 1 @
-            'nmul @@ 'w 1 $ @
+            'nmul @@ 'w 1 .$ @
         @
         'add @@
             'v
             'rot @@ 2 @
-            'nmul @@ 'w 2 $ @
+            'nmul @@ 'w 2 .$ @
         @
         'add @@
             'v
             'rot @@ 3 @
-            'nmul @@ 'w 3 $ @
+            'nmul @@ 'w 3 .$ @
         @
         return
 

@@ -23,10 +23,10 @@ mkfun () (drop mkfun () ()) ='f
 
 "Arr" p
 mkarr 1, 2, 3, ='a
-'a 0 $ 1 == assert
-'a 1 $ 2 == assert
+'a 0 .$ 1 == assert
+'a 1 .$ 2 == assert
 'a
-    20 1 =$
+    20 1 =.$
     pop drop
     pop 20 == assert
 drop
@@ -62,7 +62,7 @@ mkobj (x y) 1 =.x 2 =.y 3 =.x ='o
 "Obj-methods" p
 mkobj (count add)
     0 =.count
-    mkfun () (dup .count arg + =.count) =.add
+    mkfun () (..count arg + =.count) =.add
 ='counter
 'counter .count 0 == assert
 'counter
