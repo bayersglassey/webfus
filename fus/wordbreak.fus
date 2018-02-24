@@ -12,6 +12,12 @@ mkfun():
         'start split nip
         'length split drop
     return
+
+    # Faster version:
+    #   arg split snip
+    #   arg split drop
+    #   return
+
 ='getinterval
 
 # test 'getinterval:
