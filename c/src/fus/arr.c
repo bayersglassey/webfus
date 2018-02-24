@@ -2,13 +2,14 @@
 #include "fus.h"
 
 
-struct fus_arr_t *fus_arr_create(int n_values){
+struct fus_arr_t *fus_arr_create(struct fus_name_t *tag, int n_values){
     int values_size = INT_MAX(n_values, 4);
     struct fus_arr_t *a = calloc(1, sizeof(*a));
     if(a == NULL)return NULL;
     struct fus_value_t *values = calloc(values_size, sizeof(*values));
     if(values == NULL)return NULL;
     a->refcount = 0;
+    a->tag = tag;
     a->values_size = values_size;
     a->values_start = 0;
     a->values_end = n_values;
@@ -16,31 +17,40 @@ struct fus_arr_t *fus_arr_create(int n_values){
     return a;
 }
 
+struct fus_name_t *fus_arr_tag(struct fus_arr_t *a){
+    if(a == NULL)return NULL;
+    return a->tag;
+}
+
 int fus_arr_len(struct fus_arr_t *a){
     if(a == NULL)return 0;
     return a->values_end - a->values_start;
 }
 
-void fus_arr_show_simple(struct fus_arr_t *a){
-    if(a == NULL)printf("<NULL ARR>");
-    else if(fus_arr_len(a) == 0)printf("()");
-    else printf("(...)");
-}
-
 void fus_arr_show_recurse(struct fus_arr_t *a, int depth){
-    print_tabs(depth);
     if(a == NULL)printf("<NULL ARR>");
-    else if(fus_arr_len(a) == 0)printf("()");
     else{
-        printf("(\n");
-        for(int i = a->values_start; i < a->values_end; i++){
-            struct fus_value_t value = a->values[i];
-            fus_value_show_recurse(value, depth + 1);
-            printf("\n");
+        printf("(");
+        fus_name_show_simple(a->tag);
+        if(fus_arr_len(a) != 0){
+            if(depth < 0)printf(" ...");
+            else{
+                printf("\n");
+                for(int i = a->values_start; i < a->values_end; i++){
+                    struct fus_value_t value = a->values[i];
+                    print_tabs(depth + 1);
+                    fus_value_show_recurse(value, depth + 1);
+                    printf("\n");
+                }
+                print_tabs(depth);
+            }
         }
-        print_tabs(depth);
         printf(")");
     }
+}
+
+void fus_arr_show_simple(struct fus_arr_t *a){
+    fus_arr_show_recurse(a, -1);
 }
 
 void fus_arr_show(struct fus_arr_t *a){

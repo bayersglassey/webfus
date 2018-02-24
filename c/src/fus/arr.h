@@ -6,13 +6,15 @@
 
 struct fus_arr_t {
     int refcount;
+    struct fus_name_t *tag;
     int values_size;
     int values_start;
     int values_end;
     struct fus_value_t *values;
 };
 
-struct fus_arr_t *fus_arr_create(int n_values);
+struct fus_arr_t *fus_arr_create(struct fus_name_t *tag, int n_values);
+struct fus_name_t *fus_arr_tag(struct fus_arr_t *a);
 int fus_arr_len(struct fus_arr_t *a);
 void fus_arr_show_simple(struct fus_arr_t *a);
 void fus_arr_show_recurse(struct fus_arr_t *a, int depth);

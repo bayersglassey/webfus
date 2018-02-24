@@ -14,6 +14,7 @@ void print_help(){
         "  -Ta           Run test of struct fus_arr_t\n"
         "  -Tl           Run test of struct fus_lexer_t\n"
         "  -Tp           Run test of struct fus_parser_t\n"
+        "  -r            Run test of fus_state_run()\n"
     );
 }
 
@@ -46,11 +47,30 @@ int test_parser(char *text){
     return 0;
 }
 
+int test_run(char *text){
+    printf("Parsing + running text: %s\n", text);
+
+    struct fus_t *fus = fus_create();
+    if(fus == NULL)return 1;
+
+    struct fus_parser_t parser;
+    RET_IF_NZ(fus_parser_init(&parser, fus));
+    RET_IF_NZ(fus_parser_parse(&parser, text));
+    struct fus_arr_t *code = fus_parser_get(&parser);
+    printf("Parsed: "); fus_arr_show_recurse(code, 0); printf("\n");
+
+    struct fus_arr_t *state = fus_state_create(fus, fus->name_fun);
+    RET_IF_NZ(fus_state_load_code(state, code));
+    RET_IF_NZ(fus_state_run(state));
+
+    return 0;
+}
+
 int test_arr(){
     struct fus_t *fus = fus_create();
     if(fus == NULL)return 1;
 
-    struct fus_arr_t *a = fus_arr_create(3);
+    struct fus_arr_t *a = fus_arr_create(fus->name_arr, 3);
     if(a == NULL)return 1;
 
     fus_arr_set(a, 0, fus_value_name(fus->name_null));
@@ -102,6 +122,8 @@ int main(int n_args, char *args[]){
             RET_IF_NZ(test_parser(text));
         }else if(strcmp(args[i], "-Ta") == 0){
             RET_IF_NZ(test_arr());
+        }else if(strcmp(args[i], "-r") == 0){
+            RET_IF_NZ(test_run(text));
         }else{
             printf("Unrecognized option: %s\n", args[i]); return 2;
         }

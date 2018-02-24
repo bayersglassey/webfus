@@ -30,7 +30,7 @@ int fus_parser_init(struct fus_parser_t *parser, struct fus_t *fus){
     parser->fus = fus;
     parser->current = NULL;
 
-    parser->stack = fus_arr_create(0);
+    parser->stack = fus_arr_create(fus->name_arr, 0);
     if(parser->stack == NULL)return 1;
 
     return 0;
@@ -52,7 +52,7 @@ struct fus_arr_t *fus_parser_get(struct fus_parser_t *parser){
 
 int fus_parser_parse(struct fus_parser_t *parser, const char *text){
     if(parser->current == NULL){
-        parser->current = fus_arr_create(0);
+        parser->current = fus_arr_create(parser->fus->name_arr, 0);
         if(parser->current == NULL)return 1;
     }
 
@@ -75,7 +75,7 @@ int fus_parser_parse(struct fus_parser_t *parser, const char *text){
 
         if(TOKEN_IS("(")){
             RET_IF_NZ(fus_arr_push(stack, fus_value_arr(current)));
-            current = fus_arr_create(0);
+            current = fus_arr_create(fus->name_arr, 0);
             if(current == NULL)return 1;
         }else if(TOKEN_IS(")")){
             struct fus_arr_t *previous = current;

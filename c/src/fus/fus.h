@@ -1,23 +1,19 @@
 #ifndef _FUS_H_
 #define _FUS_H_
 
-#define FUS_TYPE_INT      0
-#define FUS_TYPE_NAME     1
-#define FUS_TYPE_STR      2
-#define FUS_TYPE_ARR      3
+struct fus_value_t;
+struct fus_name_t;
+struct fus_str_t;
+struct fus_arr_t;
+struct fus_t;
+
 
 #include "includes.h"
 #include "value.h"
 #include "arr.h"
 #include "name.h"
 #include "str.h"
-
-
-struct fus_value_t;
-struct fus_name_t;
-struct fus_str_t;
-struct fus_arr_t;
-struct fus_t;
+#include "state.h"
 
 
 struct fus_t {

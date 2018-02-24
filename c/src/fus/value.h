@@ -1,6 +1,11 @@
 #ifndef _FUS_VALUE_H_
 #define _FUS_VALUE_H_
 
+#define FUS_TYPE_INT      0
+#define FUS_TYPE_NAME     1
+#define FUS_TYPE_STR      2
+#define FUS_TYPE_ARR      3
+
 #include "fus.h"
 
 
