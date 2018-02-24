@@ -155,7 +155,7 @@ void fus_lexer_eat_comment(struct fus_lexer_t *lexer){
 
     while(lexer->pos < lexer->text_len){
         char c = lexer->text[lexer->pos];
-        if(c != '\n')break;
+        if(c == '\n')break;
         lexer->pos++;
     }
 }
