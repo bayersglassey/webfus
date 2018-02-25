@@ -6,9 +6,10 @@
 
 struct fus_name_t {
     const char *data;
+    fus_name_action *action;
 };
 
-struct fus_name_t *fus_name_create(const char *data, int data_len);
+struct fus_name_t *fus_name_create(const char *data, int data_len, fus_name_action *action);
 void fus_name_show_simple(struct fus_name_t *name);
 
 #endif

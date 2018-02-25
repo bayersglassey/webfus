@@ -6,6 +6,7 @@ struct fus_state_t *fus_state_create(struct fus_t *fus, struct fus_name_t *tag){
     struct fus_state_t *state = malloc(sizeof(*state));
     if(state == NULL)return NULL;
 
+    state->debug = false;
     state->fus = fus;
     state->tag = tag;
 
@@ -187,16 +188,47 @@ int fus_state_run(struct fus_state_t *state){
 
 int fus_state_step(struct fus_state_t *state, bool *stop_ptr){
     bool stop = false;
-    struct fus_value_t action;
-    RET_IF_NZ(fus_state_get_action(state, false, &stop, &action));
+    struct fus_value_t value_action;
+    RET_IF_NZ(fus_state_get_action(state, false, &stop, &value_action));
     if(stop){
         *stop_ptr = true;
         return 0;
     }
 
-    printf("GOT ACTION: ");
-    fus_value_show_simple(action);
-    printf("\n");
+    if(state->debug){
+        printf("GOT ACTION: ");
+        fus_value_show_simple(value_action);
+        printf("\n");
+    }
+
+    int type = value_action.type;
+    switch(type){
+        case FUS_TYPE_NAME: {
+            fus_name_action *action = value_action.u.name->action;
+            if(action == NULL){
+                ERR_INFO();
+                fprintf(stderr, "Tried to execute a name without an action\n");
+                fus_value_show_simple(value_action);
+                return 2;
+            }
+            RET_IF_NZ((*action)(state));
+            break;
+        }
+        case FUS_TYPE_INT:
+        case FUS_TYPE_STR:
+            RET_IF_NZ(fus_arr_mkunique(&state->stack));
+            RET_IF_NZ(fus_arr_push(state->stack, value_action));
+            break;
+        case FUS_TYPE_ARR:
+            ERR_INFO();
+            fprintf(stderr, "Tried to execute an array literal, which isn't allowed (for now).\n");
+            fus_value_show_recurse(value_action, 1);
+            return 2;
+        default:
+            ERR_INFO();
+            fprintf(stderr, "Unrecognized value type: %i\n", type);
+            return 2;
+    }
     return 0;
 }
 

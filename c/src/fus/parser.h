@@ -95,7 +95,7 @@ int fus_parser_parse(struct fus_parser_t *parser, const char *text){
             /* TODO: Need a string util function like substr()... */
             //RET_IF_NZ(fus_arr_push(current, fus_value_str()));
         }else{
-            struct fus_name_t *name = fus_add_name(fus, lexer.token, lexer.token_len);
+            struct fus_name_t *name = fus_add_name(fus, lexer.token, lexer.token_len, NULL);
             if(name == NULL)return 1;
             RET_IF_NZ(fus_arr_push(current, fus_value_name(name)));
         }

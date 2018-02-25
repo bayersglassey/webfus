@@ -14,7 +14,7 @@ struct fus_t *fus_create(){
     fus->n_names = 0;
     fus->names = names;
 
-    #define FUS_OP_NOCLOBBER(NAME, TOKEN)     if((fus->NAME = fus_add_name(fus, TOKEN, strlen(TOKEN))) == NULL)return NULL;
+    #define FUS_OP_NOCLOBBER(NAME, TOKEN)     if((fus->NAME = fus_add_name(fus, TOKEN, strlen(TOKEN), &fus_##NAME##_action)) == NULL)return NULL;
     #define FUS_OP(NAME, TOKEN) FUS_OP_NOCLOBBER(name_##NAME, TOKEN)
     #define FUS_NAME(NAME) FUS_OP(NAME, #NAME)
     #include "names.h"
@@ -63,13 +63,13 @@ struct fus_name_t *fus_find_name(struct fus_t *fus, const char *data, int data_l
     return NULL;
 }
 
-struct fus_name_t *fus_add_name(struct fus_t *fus, const char *data, int data_len){
+struct fus_name_t *fus_add_name(struct fus_t *fus, const char *data, int data_len, fus_name_action *action){
     struct fus_name_t *name = fus_find_name(fus, data, data_len);
     if(name != NULL){
         return name;
     }
 
-    name = fus_name_create(data, data_len);
+    name = fus_name_create(data, data_len, action);
     if(name == NULL)return NULL;
 
     if(fus->n_names == fus->names_size){
