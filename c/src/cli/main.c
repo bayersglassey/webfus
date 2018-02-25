@@ -40,6 +40,7 @@ int test_parser(char *text){
 
     struct fus_parser_t parser;
     RET_IF_NZ(fus_parser_init(&parser, fus));
+    parser.debug = true;
     RET_IF_NZ(fus_parser_parse(&parser, text));
     struct fus_arr_t *a = fus_parser_get(&parser);
     printf("Parsed: "); fus_arr_show_recurse(a, 0); printf("\n");
@@ -57,7 +58,6 @@ int test_run(char *text){
     RET_IF_NZ(fus_parser_init(&parser, fus));
     RET_IF_NZ(fus_parser_parse(&parser, text));
     struct fus_arr_t *code = fus_parser_get(&parser);
-    printf("Parsed: "); fus_arr_show_recurse(code, 0); printf("\n");
 
     struct fus_state_t *state = fus_state_create(fus, fus->name_fun);
     RET_IF_NZ(fus_state_load_code(state, code));

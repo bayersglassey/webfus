@@ -21,6 +21,7 @@
 
 
 struct fus_parser_t {
+    bool debug;
     struct fus_t *fus;
     struct fus_arr_t *current;
     struct fus_arr_t *stack;
@@ -29,6 +30,8 @@ struct fus_parser_t {
 int fus_parser_init(struct fus_parser_t *parser, struct fus_t *fus){
     parser->fus = fus;
     parser->current = NULL;
+
+    parser->debug = false;
 
     parser->stack = fus_arr_create(fus->name_arr, 0);
     if(parser->stack == NULL)return 1;
@@ -67,8 +70,10 @@ int fus_parser_parse(struct fus_parser_t *parser, const char *text){
         RET_IF_NZ(fus_lexer_get_word(&lexer));
         if(lexer.token == NULL)break;
 
-        print_tabs(fus_arr_len(stack));
-        printf("Parsing: %.*s\n", lexer.token_len, lexer.token);
+        if(parser->debug){
+            print_tabs(fus_arr_len(stack));
+            printf("Parsing: %.*s\n", lexer.token_len, lexer.token);
+        }
 
         int token_len;
         #define TOKEN_IS(TOKEN) (token_len = strlen(TOKEN), lexer.token_len == token_len && strncmp(TOKEN, lexer.token, token_len) == 0)
