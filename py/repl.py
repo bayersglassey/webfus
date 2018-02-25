@@ -154,35 +154,45 @@ class State:
     def __init__(self, is_repl=False):
         self.is_repl = is_repl
 
-        self.framestack = []
-
-        self.clear_frame()
-        self.push_frame()
-        self.clear_frame()
-
-    def clear_frame(self):
         self.stack = []
         self.vars = {}
-        self.clear_code()
-
-    def load(self, code):
-        self.code.extend(code)
-
-    def clear_code(self):
         self.code = []
         self.code_i = 0
         self.callstack = []
+        self.framestack = []
 
-    def push_code(self, code, code_i=0):
+        self.push_frame()
+
+    def load_code(self, code):
+        self.code.extend(code)
+
+    def push_code(self, code):
         self.callstack.append((self.code, self.code_i))
         self.code = code
-        self.code_i = code_i
+        self.code_i = 0
 
     def pop_code(self):
         if self.callstack:
             self.code, self.code_i = self.callstack.pop()
         else:
             self.code_i = len(self.code)
+
+    def clear_frame(self):
+        self.stack = []
+        self.vars = {}
+        self.code = []
+        self.code_i = 0
+        self.callstack = []
+
+    def push_frame(self):
+        self.framestack.append((self.stack, self.vars, self.code,
+            self.code_i, self.callstack))
+        self.clear_frame()
+
+    def pop_frame(self, ret):
+        (self.stack, self.vars, self.code,
+            self.code_i, self.callstack) = self.framestack.pop()
+        self.stack.append(ret)
 
     def run(self):
         ok = True
@@ -221,7 +231,7 @@ class State:
                     raise WaitForInput()
                 elif self.framestack:
                     x = self.stack.pop()
-                    self.pop_frame([x])
+                    self.pop_frame(x)
                 else:
                     return None
         action = self.code[self.code_i]
@@ -266,15 +276,6 @@ class State:
         self.code = code[:]
         self.code_i = code_i
         self.callstack = callstack[1:]
-
-    def push_frame(self):
-        self.framestack.append((self.stack, self.vars, self.code,
-            self.code_i, self.callstack))
-
-    def pop_frame(self, rets):
-        (self.stack, self.vars, self.code,
-            self.code_i, self.callstack) = self.framestack.pop()
-        self.stack += rets
 
     def step(self):
         action = self.get_action(local=False)
@@ -670,16 +671,16 @@ class State:
             self.load_funlike(p)
         elif action == 'arg':
             f = self.as_funlike()
-            self.pop_frame([f])
+            self.pop_frame(f)
         elif action == 'pause':
             f = self.as_funlike('proc')
-            self.pop_frame([f])
+            self.pop_frame(f)
         elif action == 'yield':
             it = self.as_funlike('iter')
-            self.pop_frame([it])
+            self.pop_frame(it)
         elif action == 'return':
             x = self.stack.pop()
-            self.pop_frame([x])
+            self.pop_frame(x)
         elif action == 'next':
             it = self.stack.pop()
             assert val_type(it) == 'iter'
@@ -699,7 +700,7 @@ class State:
             assert x[0] == '"'
             code = parse_file(x[STR_HEADER:])
             state = State()
-            state.load(code)
+            state.load_code(code)
             assert state.run()
             self.stack.append(state.stack[-1])
         else:
@@ -717,7 +718,7 @@ def repl():
         parser.parse(text)
         if(parser.done()):
             code = parser.get()
-            state.load(code)
+            state.load_code(code)
             state.run()
 
             if not state.framestack:
@@ -728,7 +729,6 @@ def repl():
                     print(repr_val(x[2]))
 
                     state.push_frame()
-                    state.clear_frame()
 
                 elif x[1] == '"input':
                     f = x[3]
@@ -737,7 +737,6 @@ def repl():
                     inpt = input(repr_val(x[2]))
 
                     state.push_frame()
-                    state.clear_frame()
 
                     state.push_frame()
                     state.load_funlike(f)
@@ -755,7 +754,7 @@ def parse_file(filename):
 def run_file(filename):
     code = parse_file(filename)
     state = State()
-    state.load(code)
+    state.load_code(code)
     return state.run()
 
 def test():
