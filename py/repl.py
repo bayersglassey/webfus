@@ -194,50 +194,6 @@ class State:
             self.code_i, self.callstack) = self.framestack.pop()
         self.stack.append(ret)
 
-    def run(self):
-        ok = True
-        while ok:
-            try:
-                ok = self.step()
-            except WaitForInput as e:
-                return True
-            except Exception as e:
-                traceback.print_exc()
-                def print_trace(code, code_i, depth=0):
-                    tabs = "  " * depth
-                    print("{}Caught at:   {}   <<-HERE   {}".format(
-                        tabs,
-                        ' '.join(
-                            repr_val(x, flat=True)
-                            for x in code[:code_i]),
-                        ' '.join(
-                            repr_val(x, flat=True)
-                            for x in code[code_i:]),
-                    ))
-                print_trace(self.code, self.code_i)
-                for i, frame in enumerate(self.framestack):
-                    code = frame[2]
-                    code_i = frame[3]
-                    print_trace(code, code_i, i+1)
-                return False
-        return True
-
-    def get_action(self, local=True):
-        if not local:
-            while self.code_i >= len(self.code):
-                if self.callstack:
-                    self.pop_code()
-                elif self.is_repl and len(self.framestack) == 1:
-                    raise WaitForInput()
-                elif self.framestack:
-                    x = self.stack.pop()
-                    self.pop_frame(x)
-                else:
-                    return None
-        action = self.code[self.code_i]
-        self.code_i += 1
-        return action
-
     def as_funlike(self, t='fun'):
         vars = []
         for key in self.vars:
@@ -276,6 +232,50 @@ class State:
         self.code = code[:]
         self.code_i = code_i
         self.callstack = callstack[1:]
+
+    def get_action(self, local=True):
+        if not local:
+            while self.code_i >= len(self.code):
+                if self.callstack:
+                    self.pop_code()
+                elif self.is_repl and len(self.framestack) == 1:
+                    raise WaitForInput()
+                elif self.framestack:
+                    x = self.stack.pop()
+                    self.pop_frame(x)
+                else:
+                    return None
+        action = self.code[self.code_i]
+        self.code_i += 1
+        return action
+
+    def run(self):
+        ok = True
+        while ok:
+            try:
+                ok = self.step()
+            except WaitForInput as e:
+                return True
+            except Exception as e:
+                traceback.print_exc()
+                def print_trace(code, code_i, depth=0):
+                    tabs = "  " * depth
+                    print("{}Caught at:   {}   <<-HERE   {}".format(
+                        tabs,
+                        ' '.join(
+                            repr_val(x, flat=True)
+                            for x in code[:code_i]),
+                        ' '.join(
+                            repr_val(x, flat=True)
+                            for x in code[code_i:]),
+                    ))
+                print_trace(self.code, self.code_i)
+                for i, frame in enumerate(self.framestack):
+                    code = frame[2]
+                    code_i = frame[3]
+                    print_trace(code, code_i, i+1)
+                return False
+        return True
 
     def step(self):
         action = self.get_action(local=False)
