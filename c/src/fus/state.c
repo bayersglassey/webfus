@@ -1,0 +1,202 @@
+
+#include "fus.h"
+
+
+struct fus_state_t *fus_state_create(struct fus_t *fus, struct fus_name_t *tag){
+    struct fus_state_t *state = malloc(sizeof(*state));
+    if(state == NULL)return NULL;
+
+    state->fus = fus;
+    state->tag = tag;
+
+    state->stack = NULL;
+    state->vars = NULL;
+    state->code = NULL;
+    state->code_i = 0;
+    state->callstack = NULL;
+    RET_NULL_IF_NZ(fus_state_clear_frame(state));
+
+    state->framestack = fus_arr_create(fus->name_arr, 0);
+    if(state->framestack == NULL)return NULL;
+    fus_arr_attach(state->framestack);
+
+    return state;
+}
+
+void fus_state_set_stack(struct fus_state_t *state, struct fus_arr_t *stack){
+    fus_arr_detach(state->stack, true);
+    state->stack = stack;
+    fus_arr_attach(state->stack);
+}
+
+void fus_state_set_vars(struct fus_state_t *state, struct fus_arr_t *vars){
+    fus_arr_detach(state->vars, true);
+    state->vars = vars;
+    fus_arr_attach(state->vars);
+}
+
+void fus_state_set_code(struct fus_state_t *state, struct fus_arr_t *code){
+    fus_arr_detach(state->code, true);
+    state->code = code;
+    fus_arr_attach(state->code);
+}
+
+void fus_state_set_code_i(struct fus_state_t *state, int code_i){
+    state->code_i = code_i;
+}
+
+void fus_state_set_callstack(struct fus_state_t *state, struct fus_arr_t *callstack){
+    fus_arr_detach(state->callstack, true);
+    state->callstack = callstack;
+    fus_arr_attach(state->callstack);
+}
+
+
+/* CODE */
+
+int fus_state_load_code(struct fus_state_t *state, struct fus_arr_t *code){
+    RET_IF_NZ(fus_arr_mkunique(&state->code));
+    RET_IF_NZ(fus_arr_extend(state->code, code));
+    return 0;
+}
+
+int fus_state_push_code(struct fus_state_t *state, struct fus_arr_t *code){
+    RET_IF_NZ(fus_arr_mkunique(&state->callstack));
+    RET_IF_NZ(fus_arr_push(state->callstack, fus_value_arr(state->code)));
+    RET_IF_NZ(fus_arr_push(state->callstack, fus_value_int(state->code_i)));
+    fus_state_set_code(state, code);
+    state->code_i = 0;
+    return 0;
+}
+
+int fus_state_pop_code(struct fus_state_t *state){
+    if(fus_arr_len(state->callstack) > 0){
+        struct fus_value_t value_code;
+        struct fus_value_t value_code_i;
+        RET_IF_NZ(fus_arr_mkunique(&state->callstack));
+        RET_IF_NZ(fus_arr_pop(state->callstack, &value_code_i));
+        RET_IF_NZ(fus_arr_pop(state->callstack, &value_code));
+        fus_state_set_code(state, value_code.u.a);
+        state->code_i = value_code_i.u.i;
+    }else{
+        state->code_i = fus_arr_len(state->code);
+    }
+    return 0;
+}
+
+
+/* FRAME */
+
+int fus_state_clear_frame(struct fus_state_t *state){
+    struct fus_name_t *name_arr = state->fus->name_arr;
+    struct fus_name_t *name_obj = state->fus->name_obj;
+
+    struct fus_arr_t *stack = fus_arr_create(name_arr, 0);
+    if(stack == NULL)return 1;
+    struct fus_arr_t *vars = fus_arr_create(name_obj, 0);
+    if(vars == NULL)return 1;
+    struct fus_arr_t *code = fus_arr_create(name_arr, 0);
+    if(code == NULL)return 1;
+    struct fus_arr_t *callstack = fus_arr_create(name_arr, 0);
+    if(callstack == NULL)return 1;
+
+    fus_state_set_stack(state, stack);
+    fus_state_set_vars(state, vars);
+    fus_state_set_code(state, code);
+    fus_state_set_callstack(state, callstack);
+
+    state->code_i = 0;
+    return 0;
+}
+
+int fus_state_push_frame(struct fus_state_t *state){
+    RET_IF_NZ(fus_arr_mkunique(&state->framestack));
+    RET_IF_NZ(fus_arr_push(state->framestack, fus_value_arr(state->stack)));
+    RET_IF_NZ(fus_arr_push(state->framestack, fus_value_arr(state->vars)));
+    RET_IF_NZ(fus_arr_push(state->framestack, fus_value_arr(state->code)));
+    RET_IF_NZ(fus_arr_push(state->framestack, fus_value_int(state->code_i)));
+    RET_IF_NZ(fus_arr_push(state->framestack, fus_value_arr(state->callstack)));
+    RET_IF_NZ(fus_state_clear_frame(state));
+    return 0;
+}
+
+int fus_state_pop_frame(struct fus_state_t *state, struct fus_value_t ret){
+    struct fus_value_t value_stack, value_vars, value_code, value_code_i, value_callstack;
+    RET_IF_NZ(fus_arr_pop(state->framestack, &value_callstack));
+    RET_IF_NZ(fus_arr_pop(state->framestack, &value_code_i));
+    RET_IF_NZ(fus_arr_pop(state->framestack, &value_code));
+    RET_IF_NZ(fus_arr_pop(state->framestack, &value_vars));
+    RET_IF_NZ(fus_arr_pop(state->framestack, &value_stack));
+    fus_state_set_stack(state, value_stack.u.a);
+    fus_state_set_vars(state, value_vars.u.a);
+    fus_state_set_code(state, value_code.u.a);
+    fus_state_set_code_i(state, value_code_i.u.i);
+    fus_state_set_callstack(state, value_callstack.u.a);
+    return 0;
+}
+
+
+/* FUNLIKES (FUN, PROC, ITER) */
+
+int fus_state_as_funlike(struct fus_state_t *state, struct fus_arr_t **a_ptr, struct fus_name_t *tag){
+    return 0;
+}
+
+int fus_state_mkfunlike(struct fus_state_t *state, struct fus_arr_t **a_ptr, struct fus_name_t *tag, struct fus_arr_t *code, struct fus_arr_t *upvars){
+    return 0;
+}
+
+int fus_state_load_funlike(struct fus_state_t *state, struct fus_arr_t *a){
+    return 0;
+}
+
+
+/* EXECUTION */
+
+int fus_state_get_action(struct fus_state_t *state, bool local, bool *stop_ptr, struct fus_value_t *action_ptr){
+    if(!local){
+        while(state->code_i >= fus_arr_len(state->code)){
+            if(fus_arr_len(state->callstack) > 0){
+                RET_IF_NZ(fus_state_pop_code(state));
+            }else if(fus_arr_len(state->framestack) > 0){
+                struct fus_value_t ret;
+                RET_IF_NZ(fus_arr_mkunique(&state->stack));
+                RET_IF_NZ(fus_arr_pop(state->stack, &ret));
+                RET_IF_NZ(fus_state_pop_frame(state, ret));
+            }else{
+                *stop_ptr = true;
+                return 0;
+            }
+        }
+    }
+
+    struct fus_value_t action = fus_arr_get(state->code, state->code_i);
+    state->code_i++;
+    *action_ptr = action;
+    return 0;
+}
+
+int fus_state_run(struct fus_state_t *state){
+    while(1){
+        bool stop = false;
+        RET_IF_NZ(fus_state_step(state, &stop));
+        if(stop)break;
+    }
+    return 0;
+}
+
+int fus_state_step(struct fus_state_t *state, bool *stop_ptr){
+    bool stop = false;
+    struct fus_value_t action;
+    RET_IF_NZ(fus_state_get_action(state, false, &stop, &action));
+    if(stop){
+        *stop_ptr = true;
+        return 0;
+    }
+
+    printf("GOT ACTION: ");
+    fus_value_show_simple(action);
+    printf("\n");
+    return 0;
+}
+

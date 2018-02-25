@@ -6,6 +6,7 @@ struct fus_name_t;
 struct fus_str_t;
 struct fus_arr_t;
 struct fus_t;
+struct fus_state_t;
 
 
 #include "includes.h"
