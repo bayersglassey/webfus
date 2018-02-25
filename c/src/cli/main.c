@@ -15,13 +15,15 @@ void print_help(){
         "  -Tl           Run test of struct fus_lexer_t\n"
         "  -Tp           Run test of struct fus_parser_t\n"
         "  -r            Run test of fus_state_run()\n"
+        "  -d            Turn on debugging\n"
     );
 }
 
-int test_lexer(char *text){
+int test_lexer(char *text, bool debug){
     printf("Lexing text: %s\n", text);
 
     struct fus_lexer_t lexer;
+    lexer.debug = debug;
     RET_IF_NZ(fus_lexer_init(&lexer, text));
     while(1){
         RET_IF_NZ(fus_lexer_get_word(&lexer));
@@ -32,7 +34,7 @@ int test_lexer(char *text){
     return 0;
 }
 
-int test_parser(char *text){
+int test_parser(char *text, bool debug){
     printf("Parsing text: %s\n", text);
 
     struct fus_t *fus = fus_create();
@@ -48,7 +50,7 @@ int test_parser(char *text){
     return 0;
 }
 
-int test_run(char *text){
+int test_run(char *text, bool debug){
     printf("Parsing + running text: %s\n", text);
 
     struct fus_t *fus = fus_create();
@@ -56,17 +58,20 @@ int test_run(char *text){
 
     struct fus_parser_t parser;
     RET_IF_NZ(fus_parser_init(&parser, fus));
+    parser.debug = debug;
     RET_IF_NZ(fus_parser_parse(&parser, text));
     struct fus_arr_t *code = fus_parser_get(&parser);
 
     struct fus_state_t *state = fus_state_create(fus, fus->name_fun);
+    if(state == NULL)return 1;
+    state->debug = debug;
     RET_IF_NZ(fus_state_load_code(state, code));
     RET_IF_NZ(fus_state_run(state));
 
     return 0;
 }
 
-int test_arr(){
+int test_arr(bool debug){
     struct fus_t *fus = fus_create();
     if(fus == NULL)return 1;
 
@@ -116,6 +121,8 @@ int main(int n_args, char *args[]){
         return 0;
     }
 
+    bool debug = false;
+
     for(int i = 1; i < n_args; i++){
         if(strcmp(args[i], "-h") == 0 || strcmp(args[i], "--help") == 0){
             print_help();
@@ -134,13 +141,15 @@ int main(int n_args, char *args[]){
             text = code;
             should_free_text = false;
         }else if(strcmp(args[i], "-Tl") == 0){
-            RET_IF_NZ(test_lexer(text));
+            RET_IF_NZ(test_lexer(text, debug));
         }else if(strcmp(args[i], "-Tp") == 0){
-            RET_IF_NZ(test_parser(text));
+            RET_IF_NZ(test_parser(text, debug));
         }else if(strcmp(args[i], "-Ta") == 0){
-            RET_IF_NZ(test_arr());
+            RET_IF_NZ(test_arr(debug));
         }else if(strcmp(args[i], "-r") == 0){
-            RET_IF_NZ(test_run(text));
+            RET_IF_NZ(test_run(text, debug));
+        }else if(strcmp(args[i], "-d") == 0){
+            debug = true;
         }else{
             printf("Unrecognized option: %s\n", args[i]); return 2;
         }

@@ -4,13 +4,16 @@
 #include "fus.h"
 
 struct fus_state_t {
+    bool debug;
     struct fus_t *fus;
     struct fus_name_t *tag;
+
     struct fus_arr_t *stack;
     struct fus_arr_t *vars;
     struct fus_arr_t *code;
     int code_i;
     struct fus_arr_t *callstack;
+
     struct fus_arr_t *framestack;
 };
 

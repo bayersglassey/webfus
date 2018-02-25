@@ -19,6 +19,8 @@
 */
 
 struct fus_lexer_t {
+    bool debug;
+
     int text_len;
     const char *text;
 
@@ -39,6 +41,8 @@ struct fus_lexer_t {
 int fus_lexer_get_indent(struct fus_lexer_t *lexer);
 
 int fus_lexer_init(struct fus_lexer_t *lexer, const char *text){
+    lexer->debug = false;
+
     int indents_size = 4;
     int *indents = calloc(indents_size, sizeof(indents));
     if(indents == NULL)return 1;
