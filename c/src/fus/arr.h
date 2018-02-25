@@ -14,6 +14,8 @@ struct fus_arr_t {
 };
 
 struct fus_arr_t *fus_arr_create(struct fus_name_t *tag, int n_values);
+struct fus_arr_t *fus_arr_unique(struct fus_arr_t *a);
+int fus_arr_mkunique(struct fus_arr_t **a_ptr);
 struct fus_name_t *fus_arr_tag(struct fus_arr_t *a);
 int fus_arr_len(struct fus_arr_t *a);
 void fus_arr_show_simple(struct fus_arr_t *a);
@@ -30,6 +32,7 @@ void fus_arr_clear(struct fus_arr_t *a);
 void fus_arr_set(struct fus_arr_t *a, int i, struct fus_value_t value);
 int fus_arr_push(struct fus_arr_t *a, struct fus_value_t value);
 int fus_arr_pop(struct fus_arr_t *a, struct fus_value_t *value_ptr);
+int fus_arr_extend(struct fus_arr_t *a1, struct fus_arr_t *a2);
 
 
 #endif

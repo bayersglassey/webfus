@@ -17,6 +17,26 @@ struct fus_arr_t *fus_arr_create(struct fus_name_t *tag, int n_values){
     return a;
 }
 
+struct fus_arr_t *fus_arr_unique(struct fus_arr_t *a){
+    if(a == NULL)return NULL;
+    if(a->refcount <= 1)return a;
+    int n_values = fus_arr_len(a);
+    struct fus_arr_t *new_a = fus_arr_create(a->tag, n_values);
+    if(new_a == NULL)return NULL;
+    fus_arr_attach(new_a);
+    for(int i = 0; i < n_values; i++){
+        fus_arr_set(new_a, i, fus_arr_get(a, i));
+    }
+    return new_a;
+}
+
+int fus_arr_mkunique(struct fus_arr_t **a_ptr){
+    struct fus_arr_t *new_a = fus_arr_unique(*a_ptr);
+    if(new_a == NULL)return 1;
+    *a_ptr = new_a;
+    return 0;
+}
+
 struct fus_name_t *fus_arr_tag(struct fus_arr_t *a){
     if(a == NULL)return NULL;
     return a->tag;
@@ -60,6 +80,7 @@ void fus_arr_show(struct fus_arr_t *a){
     printf("  values_size = %i\n", a->values_size);
     printf("  values_start = %i\n", a->values_start);
     printf("  values_end = %i\n", a->values_end);
+    printf("  n_values = %i\n", fus_arr_len(a));
     printf("  values:\n");
     for(int i = a->values_start; i < a->values_end; i++){
         printf("    ");
@@ -144,11 +165,12 @@ void fus_arr_clear(struct fus_arr_t *a){
 }
 
 int fus_arr_push(struct fus_arr_t *a, struct fus_value_t value){
-    if(a->values_end >= a->values_size){
+    int new_values_end = a->values_end + 1;
+    if(new_values_end >= a->values_size){
         RET_IF_NZ(fus_arr_expand(a, false));
     }
-    a->values_end++;
-    a->values[a->values_end-1] = value;
+    a->values_end = new_values_end;
+    a->values[new_values_end - 1] = value;
     fus_value_attach(value);
     return 0;
 }
@@ -162,6 +184,21 @@ int fus_arr_pop(struct fus_arr_t *a, struct fus_value_t *value_ptr){
         fus_value_detach(value, true);
     }
     a->values_end--;
+    return 0;
+}
+
+int fus_arr_extend(struct fus_arr_t *a1, struct fus_arr_t *a2){
+    int a2_len = fus_arr_len(a2);
+    int new_values_end = a1->values_end + a2_len;
+    while(new_values_end >= a1->values_size){
+        RET_IF_NZ(fus_arr_expand(a1, false));
+    }
+    for(int i = 0; i < a2_len; i++){
+        struct fus_value_t value = fus_arr_get(a2, i);
+        a1->values[a1->values_end + i] = value;
+        fus_value_attach(value);
+    }
+    a1->values_end = new_values_end;
     return 0;
 }
 
