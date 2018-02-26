@@ -117,6 +117,10 @@ int fus_lexer_pop_indent(struct fus_lexer_t *lexer){
 }
 
 
+char fus_lexer_peek(struct fus_lexer_t *lexer){
+    return lexer->text[lexer->pos + 1];
+}
+
 char fus_lexer_eat(struct fus_lexer_t *lexer){
     char c = lexer->text[lexer->pos];
     lexer->pos++;
@@ -176,6 +180,10 @@ void fus_lexer_get_sym(struct fus_lexer_t *lexer){
 
 void fus_lexer_get_int(struct fus_lexer_t *lexer){
     fus_lexer_start_token(lexer);
+
+    /* eat leading '-' if present */
+    if(lexer->text[lexer->pos] == '-')lexer->pos++;
+
     while(lexer->pos < lexer->text_len){
         char c = lexer->text[lexer->pos];
         if(!isdigit(c))break;
@@ -269,7 +277,7 @@ int fus_lexer_get_word(struct fus_lexer_t *lexer){
         }else if(c == '_' || isalpha(c)){
             fus_lexer_get_sym(lexer);
             break;
-        }else if(isdigit(c)){
+        }else if(isdigit(c) || (c == '-' && isdigit(fus_lexer_peek(lexer)))){
             fus_lexer_get_int(lexer);
             break;
         }else if(c == '#'){
