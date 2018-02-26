@@ -108,7 +108,7 @@ int fus_parser_parse(struct fus_parser_t *parser, const char *text){
             RET_IF_NZ(fus_arr_pop(stack, &value));
             current = value.u.a;
             RET_IF_NZ(fus_arr_push(current, fus_value_arr(previous)));
-        }else if(isdigit(lexer.token[0])){
+        }else if(isdigit(lexer.token[0]) || (lexer.token[0] == '-' && lexer.token_len > 1 && isdigit(lexer.token[1]))){
             int i = atoi(lexer.token);
             RET_IF_NZ(fus_arr_push(current, fus_value_int(i)));
         }else if(lexer.token[0] == '"'){
