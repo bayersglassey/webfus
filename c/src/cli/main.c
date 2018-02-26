@@ -11,6 +11,7 @@ void print_help(){
         "  -h / --help   Print this help message\n"
         "  -f            Load FUS code from file\n"
         "  -c            Load FUS code from next command-line argument\n"
+        "  -T            Run tests in ../fus/tests.fus\n"
         "  -Ta           Run test of struct fus_arr_t\n"
         "  -Tl           Run test of struct fus_lexer_t\n"
         "  -Tp           Run test of struct fus_parser_t\n"
@@ -148,6 +149,11 @@ int main(int n_args, char *args[]){
             RET_IF_NZ(test_arr(debug));
         }else if(strcmp(args[i], "-r") == 0){
             RET_IF_NZ(test_run(text, debug));
+        }else if(strcmp(args[i], "-T") == 0){
+            char *buffer = load_file("../fus/tests.fus");
+            if(buffer == NULL)return 1;
+            RET_IF_NZ(test_run(buffer, debug));
+            free(buffer);
         }else if(strcmp(args[i], "-d") == 0){
             debug = true;
         }else{
