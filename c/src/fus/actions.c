@@ -190,7 +190,20 @@ int fus_name_pall_action(struct fus_state_t *state){
     NOT_YET_IMPLEMENTED()
 }
 int fus_name_assert_action(struct fus_state_t *state){
-    NOT_YET_IMPLEMENTED()
+    struct fus_value_t value;
+    RET_IF_NZ(fus_arr_pop(state->stack, &value));
+    bool is_bool = fus_value_isbool(state->fus, value);
+    if(!is_bool || value.u.name != state->fus->name_true){
+        ERR_INFO();
+        if(is_bool)fprintf(stderr, "Failed assertion\n");
+        else{
+            fprintf(stderr, "Failed assertion -- not a bool: ");
+            fus_value_show_simple(value);
+            fprintf(stderr, "\n");
+        }
+        return 2;
+    }
+    return 0;
 }
 int fus_name_raise_action(struct fus_state_t *state){
     NOT_YET_IMPLEMENTED()
@@ -199,13 +212,6 @@ int fus_name_import_action(struct fus_state_t *state){
     NOT_YET_IMPLEMENTED()
 }
 
-
-bool check_int(struct fus_t *fus, struct fus_value_t value){
-    return value.type == FUS_TYPE_INT;
-}
-bool check_bool(struct fus_t *fus, struct fus_value_t value){
-    return value.type == FUS_TYPE_NAME && (value.u.name == fus->name_true || value.u.name == fus->name_false);
-}
 
 #define UNARY_ACTION(typecheck, state, value_x) \
     RET_IF_NZ(fus_arr_assert_len(state->stack, 1)); \
@@ -225,10 +231,10 @@ bool check_bool(struct fus_t *fus, struct fus_value_t value){
         return 0; \
     }
 
-#define UNARY_INT_ACTION(state, value_x) UNARY_ACTION(check_int, state, value_x)
-#define BINARY_INT_ACTION(state, value_x, value_y) BINARY_ACTION(check_int, state, value_x, value_y)
-#define UNARY_BOOL_ACTION(state, value_x) UNARY_ACTION(check_bool, state, value_x)
-#define BINARY_BOOL_ACTION(state, value_x, value_y) BINARY_ACTION(check_bool, state, value_x, value_y)
+#define UNARY_INT_ACTION(state, value_x) UNARY_ACTION(fus_value_isint, state, value_x)
+#define BINARY_INT_ACTION(state, value_x, value_y) BINARY_ACTION(fus_value_isint, state, value_x, value_y)
+#define UNARY_BOOL_ACTION(state, value_x) UNARY_ACTION(fus_value_isbool, state, value_x)
+#define BINARY_BOOL_ACTION(state, value_x, value_y) BINARY_ACTION(fus_value_isbool, state, value_x, value_y)
 
 int fus_name_pos_action(struct fus_state_t *state){
     UNARY_INT_ACTION(state, value_x)
