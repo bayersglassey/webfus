@@ -1,9 +1,35 @@
 
-"Basics" p
-1 2 + 3 == assert
-2 3 * 6 == assert
-true assert
+"Stack" p
+1 dup 1 == assert 1 == assert
+1 2 drop 1 == assert
+1 2 swap 1 == assert 2 == assert
+1 2 nip 2 == assert
+1 2 tuck 2 == assert 1 == assert 2 == assert
+1 2 over 1 == assert 2 == assert 1 == assert
+"ok" p
+
+"Arithmetic" p
+10 ++  10 == assert
+10 -- -10 == assert
+1 2 +  3 == assert
+1 2 - -1 == assert
+2 3 *  6 == assert
+6 3 /  2 == assert
+7 3 %  1 == assert
+# TODO: tests for "/" and "%" when there are negatives involved
+"ok" p
+
+"Logic" p
+true  assert
 false not assert
+true  true  and assert
+true  false and not assert
+false true  and not assert
+false false and not assert
+true  true  or  assert
+true  false or  assert
+false true  or  assert
+false false or  not assert
 "ok" p
 
 "Fun" p
