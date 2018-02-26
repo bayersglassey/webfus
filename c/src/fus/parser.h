@@ -1,7 +1,7 @@
 #ifndef _FUS_PARSER_H_
 #define _FUS_PARSER_H_
 
-#include "includes.h"
+#include "fus.h"
 
 /*
     Parser usage example:
@@ -53,6 +53,26 @@ struct fus_arr_t *fus_parser_get(struct fus_parser_t *parser){
     return a;
 }
 
+int fus_parser_parse_str(struct fus_parser_t *parser, const char *s_in, size_t s_in_len, char **s_out_ptr){
+    char *s_out = malloc(s_in_len + 1);
+    if(s_out == NULL)return 1;
+    char *s_out0 = s_out;
+
+    for(int i = 0; i < s_in_len; i++){
+        char c = s_in[i];
+        if(c == '\\'){
+            i++;
+            c = s_in[i];
+        }
+        *s_out = c;
+        s_out++;
+    }
+
+    *s_out = '\0';
+    *s_out_ptr = s_out0;
+    return 0;
+}
+
 int fus_parser_parse(struct fus_parser_t *parser, const char *text){
     if(parser->current == NULL){
         parser->current = fus_arr_create(parser->fus->name_arr, 0);
@@ -92,8 +112,11 @@ int fus_parser_parse(struct fus_parser_t *parser, const char *text){
             int i = atoi(lexer.token);
             RET_IF_NZ(fus_arr_push(current, fus_value_int(i)));
         }else if(lexer.token[0] == '"'){
-            /* TODO: Need a string util function like substr()... */
-            //RET_IF_NZ(fus_arr_push(current, fus_value_str()));
+            char *s = NULL;
+            RET_IF_NZ(fus_parser_parse_str(parser, lexer.token+1, lexer.token_len-2, &s));
+            struct fus_str_t *ss = fus_str_create(s);
+            if(ss == NULL)return 1;
+            RET_IF_NZ(fus_arr_push(current, fus_value_str(ss)));
         }else{
             struct fus_name_t *name = fus_add_name(fus, lexer.token, lexer.token_len, NULL);
             if(name == NULL)return 1;
