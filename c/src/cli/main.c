@@ -108,11 +108,11 @@ int test_arr(bool debug){
 
 int main(int n_args, char *args[]){
     char *text =
-        "mkobj 12 ='x \"Hallo!\" ='y\n"
+        "mkobj(x y) 12 ='x \"Hallo!\" ='y\n"
         "mkfun():\n"
         "   do: dup .x over .y +\n"
         "   return\n"
-        "=..@sum"
+        "=.sum"
     ;
     bool should_free_text = false;
 

@@ -32,6 +32,12 @@ void fus_arr_clear(struct fus_arr_t *a);
 void fus_arr_set(struct fus_arr_t *a, int i, struct fus_value_t value);
 int fus_arr_push(struct fus_arr_t *a, struct fus_value_t value);
 int fus_arr_pop(struct fus_arr_t *a, struct fus_value_t *value_ptr);
+int fus_arr_lpush(struct fus_arr_t *a, struct fus_value_t value);
+int fus_arr_lpop(struct fus_arr_t *a, struct fus_value_t *value_ptr);
+int fus_arr_swap(struct fus_arr_t *a);
+int fus_arr_nip(struct fus_arr_t *a);
+int fus_arr_tuck(struct fus_arr_t *a);
+int fus_arr_over(struct fus_arr_t *a);
 int fus_arr_extend(struct fus_arr_t *a1, struct fus_arr_t *a2);
 
 

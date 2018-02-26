@@ -19,7 +19,19 @@ struct fus_arr_t *fus_arr_create(struct fus_name_t *tag, int n_values){
 
 struct fus_arr_t *fus_arr_unique(struct fus_arr_t *a){
     if(a == NULL)return NULL;
-    if(a->refcount <= 1)return a;
+    if(a->refcount <= 1){
+        if(a->refcount == 0){
+            /* "promote" arrs with no refcount */
+            a->refcount = 1;
+        }else if(a->refcount < 0){
+            /* This probably doesn't need to be an error, but negative refcounts
+            really shouldn't be allowed, so we might as well catch them here */
+            ERR_INFO();
+            fprintf(stderr, "WARNING: arr with negative refcount (%i)\n", a->refcount);
+            return NULL;
+        }
+        return a;
+    }
     int n_values = fus_arr_len(a);
     struct fus_arr_t *new_a = fus_arr_create(a->tag, n_values);
     if(new_a == NULL)return NULL;
@@ -176,6 +188,11 @@ int fus_arr_push(struct fus_arr_t *a, struct fus_value_t value){
 }
 
 int fus_arr_pop(struct fus_arr_t *a, struct fus_value_t *value_ptr){
+    if(fus_arr_len(a) < 1){
+        ERR_INFO();
+        fprintf(stderr, "Length < 1: %i\n", fus_arr_len(a));
+        return 2;
+    }
     struct fus_value_t value = a->values[a->values_end-1];
     if(value_ptr != NULL){
         (*value_ptr) = value;
@@ -185,6 +202,89 @@ int fus_arr_pop(struct fus_arr_t *a, struct fus_value_t *value_ptr){
     }
     a->values_end--;
     return 0;
+}
+
+int fus_arr_lpush(struct fus_arr_t *a, struct fus_value_t value){
+    int new_values_start = a->values_start - 1;
+    if(new_values_start < 0){
+        RET_IF_NZ(fus_arr_expand(a, true));
+        new_values_start = a->values_start - 1;
+    }
+    a->values_start = new_values_start;
+    a->values[new_values_start] = value;
+    fus_value_attach(value);
+    return 0;
+}
+
+int fus_arr_lpop(struct fus_arr_t *a, struct fus_value_t *value_ptr){
+    if(fus_arr_len(a) < 1){
+        ERR_INFO();
+        fprintf(stderr, "Length < 1: %i\n", fus_arr_len(a));
+        return 2;
+    }
+    struct fus_value_t value = a->values[a->values_start];
+    if(value_ptr != NULL){
+        (*value_ptr) = value;
+        fus_value_detach(value, false);
+    }else{
+        fus_value_detach(value, true);
+    }
+    a->values_start++;
+    return 0;
+}
+
+int fus_arr_swap(struct fus_arr_t *a){
+    // x y --> y x
+    if(fus_arr_len(a) < 2){
+        ERR_INFO();
+        fprintf(stderr, "Length < 2: %i\n", fus_arr_len(a));
+        return 2;
+    }
+    struct fus_value_t x = a->values[a->values_end-2];
+    struct fus_value_t y = a->values[a->values_end-1];
+    a->values[a->values_end-2] = y;
+    a->values[a->values_end-1] = x;
+    return 0;
+}
+
+int fus_arr_nip(struct fus_arr_t *a){
+    // x y --> y
+    if(fus_arr_len(a) < 2){
+        ERR_INFO();
+        fprintf(stderr, "Length < 2: %i\n", fus_arr_len(a));
+        return 2;
+    }
+    struct fus_value_t x = a->values[a->values_end-2];
+    struct fus_value_t y = a->values[a->values_end-1];
+    fus_value_detach(x, true);
+    a->values[a->values_end-2] = y;
+    a->values_end--;
+    return 0;
+}
+
+int fus_arr_tuck(struct fus_arr_t *a){
+    // x y --> y x y
+    if(fus_arr_len(a) < 2){
+        ERR_INFO();
+        fprintf(stderr, "Length < 2: %i\n", fus_arr_len(a));
+        return 2;
+    }
+    struct fus_value_t x = a->values[a->values_end-2];
+    struct fus_value_t y = a->values[a->values_end-1];
+    a->values[a->values_end-2] = y;
+    a->values[a->values_end-1] = x;
+    return fus_arr_push(a, y);
+}
+
+int fus_arr_over(struct fus_arr_t *a){
+    // x y --> x y x
+    if(fus_arr_len(a) < 2){
+        ERR_INFO();
+        fprintf(stderr, "Length < 2: %i\n", fus_arr_len(a));
+        return 2;
+    }
+    struct fus_value_t x = a->values[a->values_end-2];
+    return fus_arr_push(a, x);
 }
 
 int fus_arr_extend(struct fus_arr_t *a1, struct fus_arr_t *a2){
