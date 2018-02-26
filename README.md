@@ -6,7 +6,9 @@ It's a little programming language.
 
 The code is also a data structure, and is very easy to parse.
 
-I'd like to implement it in Python, C, and Javascript, and have them all be able to pass code and objects back and forth, with the behaviour exactly the same for each implementation.
+It's being implemented in Python, C, and Javascript.
+The plan is to have them all be able to pass code and objects back and forth, with the behaviour exactly the same for each implementation.
+There is a common test suite (fus/tests.fus) to ensure that the implementations are consistent with one another.
 
 
 ## How do I run it
@@ -22,14 +24,23 @@ python repl.py     # run the REPL
 python repl.py -f ../fus/array.fus
 ```
 
-The C implementation is under way, but not functional yet.
+The C implementation is under construction. The instruction set is only partially implemented.
 
-In any case it can be compiled and run like so:
+It can be compiled and run like so:
 
 ```
 cd c
-./compile cli && ./main
+./compile cli
+./main -T  # run tests
+
+# Parse an example file:
+./main -f ../fus/array.fus -Tp
+
+# Parse & run an example file:
+./main -f ../fus/array.fus -r
 ```
+
+The Javascript implementation hasn't been started yet (other than a skeleton of the parser).
 
 
 ## What does it look like
