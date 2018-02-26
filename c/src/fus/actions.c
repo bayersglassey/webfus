@@ -200,87 +200,128 @@ int fus_name_import_action(struct fus_state_t *state){
 }
 
 
-int fus_name_pos_action(struct fus_state_t *state){
-    RET_IF_NZ(fus_arr_assert_len(state->stack, 1));
-    struct fus_value_t value_x = fus_arr_get_last(state->stack);
-    if(value_x.type != FUS_TYPE_INT){
-        fus_arr_set_last(state->stack, fus_value_name(state->fus->name_wrong_type));
-        return 0;
+bool check_int(struct fus_t *fus, struct fus_value_t value){
+    return value.type == FUS_TYPE_INT;
+}
+bool check_bool(struct fus_t *fus, struct fus_value_t value){
+    return value.type == FUS_TYPE_NAME && (value.u.name == fus->name_true || value.u.name == fus->name_false);
+}
+
+#define UNARY_ACTION(typecheck, state, value_x) \
+    RET_IF_NZ(fus_arr_assert_len(state->stack, 1)); \
+    struct fus_value_t value_x = fus_arr_get_last(state->stack); \
+    if(!typecheck(state->fus, value_x)){ \
+        fus_arr_set_last(state->stack, fus_value_name(state->fus->name_wrong_type)); \
+        return 0; \
     }
+
+#define BINARY_ACTION(typecheck, state, value_x, value_y) \
+    RET_IF_NZ(fus_arr_assert_len(state->stack, 2)); \
+    struct fus_value_t value_y; \
+    RET_IF_NZ(fus_arr_pop(state->stack, &value_y)); \
+    struct fus_value_t value_x = fus_arr_get_last(state->stack); \
+    if(!typecheck(state->fus, value_x) || !typecheck(state->fus, value_y)){ \
+        fus_arr_set_last(state->stack, fus_value_name(state->fus->name_wrong_type)); \
+        return 0; \
+    }
+
+#define UNARY_INT_ACTION(state, value_x) UNARY_ACTION(check_int, state, value_x)
+#define BINARY_INT_ACTION(state, value_x, value_y) BINARY_ACTION(check_int, state, value_x, value_y)
+#define UNARY_BOOL_ACTION(state, value_x) UNARY_ACTION(check_bool, state, value_x)
+#define BINARY_BOOL_ACTION(state, value_x, value_y) BINARY_ACTION(check_bool, state, value_x, value_y)
+
+int fus_name_pos_action(struct fus_state_t *state){
+    UNARY_INT_ACTION(state, value_x)
     fus_arr_set_last(state->stack, fus_value_int(+value_x.u.i));
     return 0;
 }
 int fus_name_neg_action(struct fus_state_t *state){
-    RET_IF_NZ(fus_arr_assert_len(state->stack, 1));
-    struct fus_value_t value_x = fus_arr_get_last(state->stack);
-    if(value_x.type != FUS_TYPE_INT){
-        fus_arr_set_last(state->stack, fus_value_name(state->fus->name_wrong_type));
-        return 0;
-    }
+    UNARY_INT_ACTION(state, value_x)
     fus_arr_set_last(state->stack, fus_value_int(-value_x.u.i));
     return 0;
 }
 int fus_name_add_action(struct fus_state_t *state){
-    RET_IF_NZ(fus_arr_assert_len(state->stack, 2));
-    struct fus_value_t value_y;
-    RET_IF_NZ(fus_arr_pop(state->stack, &value_y));
-    struct fus_value_t value_x = fus_arr_get_last(state->stack);
-    if(value_x.type != FUS_TYPE_INT || value_y.type != FUS_TYPE_INT){
-        fus_arr_set_last(state->stack, fus_value_name(state->fus->name_wrong_type));
-        return 0;
-    }
+    BINARY_INT_ACTION(state, value_x, value_y)
     fus_arr_set_last(state->stack, fus_value_int(value_x.u.i + value_y.u.i));
     return 0;
 }
 int fus_name_sub_action(struct fus_state_t *state){
-    RET_IF_NZ(fus_arr_assert_len(state->stack, 2));
-    struct fus_value_t value_y;
-    RET_IF_NZ(fus_arr_pop(state->stack, &value_y));
-    struct fus_value_t value_x = fus_arr_get_last(state->stack);
-    if(value_x.type != FUS_TYPE_INT || value_y.type != FUS_TYPE_INT){
-        fus_arr_set_last(state->stack, fus_value_name(state->fus->name_wrong_type));
-        return 0;
-    }
+    BINARY_INT_ACTION(state, value_x, value_y)
     fus_arr_set_last(state->stack, fus_value_int(value_x.u.i - value_y.u.i));
     return 0;
 }
 int fus_name_mul_action(struct fus_state_t *state){
-    NOT_YET_IMPLEMENTED()
+    BINARY_INT_ACTION(state, value_x, value_y)
+    fus_arr_set_last(state->stack, fus_value_int(value_x.u.i * value_y.u.i));
+    return 0;
 }
 int fus_name_div_action(struct fus_state_t *state){
-    NOT_YET_IMPLEMENTED()
+    BINARY_INT_ACTION(state, value_x, value_y)
+    if(value_y.u.i == 0){
+        fus_arr_set_last(state->stack, fus_value_name(state->fus->name_div_by_zero));
+        return 0;
+    }
+    fus_arr_set_last(state->stack, fus_value_int(value_x.u.i / value_y.u.i));
+    return 0;
 }
 int fus_name_mod_action(struct fus_state_t *state){
-    NOT_YET_IMPLEMENTED()
+    BINARY_INT_ACTION(state, value_x, value_y)
+    if(value_y.u.i == 0){
+        fus_arr_set_last(state->stack, fus_value_name(state->fus->name_div_by_zero));
+        return 0;
+    }
+    fus_arr_set_last(state->stack, fus_value_int(value_x.u.i % value_y.u.i));
+    return 0;
 }
 int fus_name_eq_action(struct fus_state_t *state){
-    NOT_YET_IMPLEMENTED()
+    BINARY_INT_ACTION(state, value_x, value_y)
+    fus_arr_set_last(state->stack, fus_value_bool(state->fus, value_x.u.i == value_y.u.i));
+    return 0;
 }
 int fus_name_ne_action(struct fus_state_t *state){
-    NOT_YET_IMPLEMENTED()
+    BINARY_INT_ACTION(state, value_x, value_y)
+    fus_arr_set_last(state->stack, fus_value_bool(state->fus, value_x.u.i != value_y.u.i));
+    return 0;
 }
 int fus_name_lt_action(struct fus_state_t *state){
-    NOT_YET_IMPLEMENTED()
+    BINARY_INT_ACTION(state, value_x, value_y)
+    fus_arr_set_last(state->stack, fus_value_bool(state->fus, value_x.u.i < value_y.u.i));
+    return 0;
 }
 int fus_name_gt_action(struct fus_state_t *state){
-    NOT_YET_IMPLEMENTED()
+    BINARY_INT_ACTION(state, value_x, value_y)
+    fus_arr_set_last(state->stack, fus_value_bool(state->fus, value_x.u.i > value_y.u.i));
+    return 0;
 }
 int fus_name_le_action(struct fus_state_t *state){
-    NOT_YET_IMPLEMENTED()
+    BINARY_INT_ACTION(state, value_x, value_y)
+    fus_arr_set_last(state->stack, fus_value_bool(state->fus, value_x.u.i <= value_y.u.i));
+    return 0;
 }
 int fus_name_ge_action(struct fus_state_t *state){
-    NOT_YET_IMPLEMENTED()
+    BINARY_INT_ACTION(state, value_x, value_y)
+    fus_arr_set_last(state->stack, fus_value_bool(state->fus, value_x.u.i >= value_y.u.i));
+    return 0;
 }
 
 
 int fus_name_not_action(struct fus_state_t *state){
-    NOT_YET_IMPLEMENTED()
+    UNARY_BOOL_ACTION(state, value_x)
+    fus_arr_set_last(state->stack, fus_value_bool(state->fus,
+        value_x.u.name != state->fus->name_true));
+    return 0;
 }
 int fus_name_and_action(struct fus_state_t *state){
-    NOT_YET_IMPLEMENTED()
+    BINARY_BOOL_ACTION(state, value_x, value_y)
+    fus_arr_set_last(state->stack, fus_value_bool(state->fus,
+        value_x.u.name == state->fus->name_true && value_y.u.name == state->fus->name_true));
+    return 0;
 }
 int fus_name_or_action(struct fus_state_t *state){
-    NOT_YET_IMPLEMENTED()
+    BINARY_BOOL_ACTION(state, value_x, value_y)
+    fus_arr_set_last(state->stack, fus_value_bool(state->fus,
+        value_x.u.name == state->fus->name_true || value_y.u.name == state->fus->name_true));
+    return 0;
 }
 
 

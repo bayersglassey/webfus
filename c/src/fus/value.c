@@ -49,6 +49,10 @@ struct fus_value_t fus_value_name(struct fus_name_t *name){
     return value;
 }
 
+struct fus_value_t fus_value_bool(struct fus_t *fus, bool b){
+    return fus_value_name(b? fus->name_true: fus->name_false);
+}
+
 struct fus_value_t fus_value_arr(struct fus_arr_t *a){
     struct fus_value_t value;
     value.type = FUS_TYPE_ARR;
