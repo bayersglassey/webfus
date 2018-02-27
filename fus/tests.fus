@@ -8,6 +8,20 @@
 1 2 over 1 == assert 2 == assert 1 == assert
 "ok" p
 
+"Equality" p
+1 1 == assert
+1 2 != assert
+1 null != assert
+1 "x" != assert
+null null == assert
+null 1 != assert
+null "x" != assert
+"x" "x" == assert
+"x" "y" != assert
+"x" 1 != assert
+"x" null != assert
+"ok" p
+
 "Arithmetic" p
 10 ++  10 == assert
 10 -- -10 == assert
@@ -33,6 +47,11 @@ false false or  not assert
 "ok" p
 
 "Arr" p
+mkarr 1 != assert
+mkarr mkarr == assert
+mkarr 1, mkarr != assert
+mkarr mkarr 1, != assert
+mkarr 1, mkarr 1, == assert
 mkarr "a" .$ wrong_type == assert
 mkarr "a" ..$ wrong_type == assert wrong_type == assert
 "a" 1 .$ wrong_type == assert
@@ -60,6 +79,10 @@ mkarr "a", "b", "c", "d", "e", 2 split
 "ok" p
 
 "Obj" p
+mkobj() 1 != assert
+mkobj() mkobj() == assert
+mkobj(x y) mkobj(x y) == assert
+mkobj(x y) 1 =.x mkobj(x y) != assert
 mkobj (x y) 1 =.x 2 =.y 3 =.x
 dup .x 3 == assert
 dup .y 2 == assert
