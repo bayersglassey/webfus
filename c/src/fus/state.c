@@ -32,6 +32,55 @@ struct fus_state_t *fus_state_create(struct fus_t *fus, struct fus_name_t *tag){
     return state;
 }
 
+void fus_state_print_callstack_trace(FILE *f, struct fus_state_t *state, struct fus_arr_t *code, int code_i, int depth){
+    int code_len = fus_arr_len(code);
+
+    {
+        print_tabs(f, depth);
+        int i0 = INT_MAX(0, code_i - 10);
+        int i1 = code_i - 1;
+        for(int i = i0; i < i1; i++){
+            if(i > i0)fprintf(f, " ");
+            fus_value_show_simple(f, fus_arr_get(code, i));
+        }
+    }
+
+    fprintf(f, "\n");
+    print_tabs(f, depth);
+    fprintf(f, ">>>   ");
+    fus_value_show_simple(f, fus_arr_get(code, code_i - 1));
+    fprintf(f, "   <<< HERE\n");
+
+    {
+        print_tabs(f, depth);
+        int i0 = code_i;
+        int i1 = INT_MIN(code_len, code_i + 10);
+        for(int i = i0; i < i1; i++){
+            if(i > i0)fprintf(f, " ");
+            fus_value_show_simple(f, fus_arr_get(code, i));
+        }
+    }
+}
+
+void fus_state_print_framestack_trace(FILE *f, struct fus_state_t *state){
+    int n_frames = fus_arr_len(state->framestack);
+    for(int frame_i = 0; frame_i < n_frames; frame_i++){
+        int frame_depth = frame_i;
+        print_tabs(f, frame_depth);
+        fprintf(f, "Frame: ");
+        int n_calls = fus_arr_len(state->callstack);
+        for(int call_i = 0; call_i < n_calls; call_i++){
+            int call_depth = frame_depth + call_i;
+            print_tabs(f, call_depth);
+            fprintf(f, "Call: ");
+            fus_state_print_callstack_trace(f, state, state->code, state->code_i, call_depth);
+        }
+    }
+
+    fprintf(f, "Root: ");
+    fus_state_print_callstack_trace(f, state, state->code, state->code_i, 0);
+}
+
 int fus_state_set_stack(struct fus_state_t *state, struct fus_arr_t *stack){
     fus_arr_detach(state->stack, true);
     RET_IF_NZ(fus_arr_mkunique(&stack));
@@ -189,7 +238,12 @@ int fus_state_get_action(struct fus_state_t *state, bool local, bool *stop_ptr, 
 int fus_state_run(struct fus_state_t *state){
     while(1){
         bool stop = false;
-        RET_IF_NZ(fus_state_step(state, &stop));
+        int e = fus_state_step(state, &stop);
+        if(e != 0){
+            ERR_INFO(); fprintf(stderr, "Caught error code %i at:\n", e);
+            fus_state_print_framestack_trace(stderr, state);
+            return e;
+        }
         if(stop)break;
     }
     return 0;
