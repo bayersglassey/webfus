@@ -33,6 +33,10 @@ false false or  not assert
 "ok" p
 
 "Arr" p
+mkarr "a" .$ wrong_type == assert
+mkarr "a" ..$ wrong_type == assert wrong_type == assert
+"a" 1 .$ wrong_type == assert
+"a" 1 ..$ wrong_type == assert wrong_type == assert
 mkarr 1, 2, 3, ='a
 'a 0 .$ 1 == assert
 'a 1 .$ 2 == assert
@@ -56,11 +60,17 @@ mkarr "a", "b", "c", "d", "e", 2 split
 "ok" p
 
 "Obj" p
-mkobj (x y) 1 =.x 2 =.y 3 =.x ='o
-'o .x 3 == assert
-'o .y 2 == assert
-'o .z does_not_have == assert
-'o 10 =.z does_not_have == assert
+mkobj (x y) 1 =.x 2 =.y 3 =.x
+dup .x 3 == assert
+dup .y 2 == assert
+dup .z does_not_have == assert
+dup ..x nip 3 == assert
+dup ..y nip 2 == assert
+dup ..z nip does_not_have == assert
+dup 10 =.z does_not_have == assert
+drop
+2 .x wrong_type == assert
+2 ..x wrong_type == assert wrong_type == assert
 "ok" p
 
 "Str" p
