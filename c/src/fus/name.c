@@ -9,8 +9,8 @@ struct fus_name_t *fus_name_create(const char *data, int data_len, fus_name_acti
     return name;
 }
 
-void fus_name_show_simple(struct fus_name_t *name){
-    if(name == NULL)printf("<NULL NAME>");
-    else if(name->data == NULL)printf("<NULL NAME DATA>");
-    else printf(name->data);
+void fus_name_show_simple(FILE *f, struct fus_name_t *name){
+    if(name == NULL)fprintf(f, "<NULL NAME>");
+    else if(name->data == NULL)fprintf(f, "<NULL NAME DATA>");
+    else fprintf(f, name->data);
 }

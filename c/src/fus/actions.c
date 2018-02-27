@@ -174,12 +174,12 @@ int fus_name_next_action(struct fus_state_t *state){
 int fus_name_p_action(struct fus_state_t *state){
     struct fus_value_t value;
     RET_IF_NZ(fus_arr_pop(state->stack, &value));
-    fus_value_show_recurse(value, 0); printf("\n"); return 0;
+    fus_value_show_recurse(stdout, value, 0); printf("\n"); return 0;
 }
 int fus_name_ps_action(struct fus_state_t *state){
     int n = fus_arr_len(state->stack);
     for(int i = 0; i < n; i++){
-        fus_value_show_recurse(fus_arr_get(state->stack, i), 0); printf("\n");
+        fus_value_show_recurse(stdout, fus_arr_get(state->stack, i), 0); printf("\n");
     }
     return 0;
 }
@@ -198,7 +198,7 @@ int fus_name_assert_action(struct fus_state_t *state){
         if(is_bool)fprintf(stderr, "Failed assertion\n");
         else{
             fprintf(stderr, "Failed assertion -- not a bool: ");
-            fus_value_show_simple(value);
+            fus_value_show_simple(stderr, value);
             fprintf(stderr, "\n");
         }
         return 2;

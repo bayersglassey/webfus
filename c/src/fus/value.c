@@ -1,21 +1,21 @@
 
 #include "fus.h"
 
-void fus_value_show_simple(struct fus_value_t value){
+void fus_value_show_simple(FILE *f, struct fus_value_t value){
     switch(value.type){
-        case FUS_TYPE_INT: printf("%i", value.u.i); break;
-        case FUS_TYPE_NAME: fus_name_show_simple(value.u.name); break;
-        case FUS_TYPE_STR: fus_str_show_simple(value.u.s); break;
-        case FUS_TYPE_ARR: fus_arr_show_simple(value.u.a); break;
-        default: printf("<UNKNOWN TYPE: %i>", value.type); break;
+        case FUS_TYPE_INT: fprintf(f, "%i", value.u.i); break;
+        case FUS_TYPE_NAME: fus_name_show_simple(f, value.u.name); break;
+        case FUS_TYPE_STR: fus_str_show_simple(f, value.u.s); break;
+        case FUS_TYPE_ARR: fus_arr_show_simple(f, value.u.a); break;
+        default: fprintf(f, "<UNKNOWN TYPE: %i>", value.type); break;
     }
 }
 
-void fus_value_show_recurse(struct fus_value_t value, int depth){
+void fus_value_show_recurse(FILE *f, struct fus_value_t value, int depth){
     if(value.type == FUS_TYPE_ARR){
-        fus_arr_show_recurse(value.u.a, depth);
+        fus_arr_show_recurse(f, value.u.a, depth);
     }else{
-        fus_value_show_simple(value);
+        fus_value_show_simple(f, value);
     }
 }
 

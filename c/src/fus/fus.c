@@ -25,17 +25,17 @@ struct fus_t *fus_create(){
     return fus;
 }
 
-void fus_show(struct fus_t *fus){
-    printf("fus %p\n", fus);
+void fus_show(FILE *f, struct fus_t *fus){
+    fprintf(f, "fus %p\n", fus);
     if(fus == NULL)return;
-    printf("  names_size = %i\n", fus->names_size);
-    printf("  n_names = %i\n", fus->n_names);
-    printf("  names:\n");
+    fprintf(f, "  names_size = %i\n", fus->names_size);
+    fprintf(f, "  n_names = %i\n", fus->n_names);
+    fprintf(f, "  names:\n");
     for(int i = 0; i < fus->n_names; i++){
         if(fus->names[i] == NULL){
-            printf("    <NULL>\n");
+            fprintf(f, "    <NULL>\n");
         }else{
-            printf("    %s\n", fus->names[i]->data);
+            fprintf(f, "    %s\n", fus->names[i]->data);
         }
     }
 }

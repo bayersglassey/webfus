@@ -206,7 +206,7 @@ int fus_state_step(struct fus_state_t *state, bool *stop_ptr){
 
     if(state->debug){
         printf("GOT ACTION: ");
-        fus_value_show_simple(value_action);
+        fus_value_show_simple(stdout, value_action);
         printf("\n");
     }
 
@@ -217,7 +217,7 @@ int fus_state_step(struct fus_state_t *state, bool *stop_ptr){
             if(action == NULL){
                 ERR_INFO();
                 fprintf(stderr, "Tried to execute a name without an action\n");
-                fus_value_show_simple(value_action);
+                fus_value_show_simple(stderr, value_action);
                 return 2;
             }
             RET_IF_NZ((*action)(state));
@@ -230,7 +230,7 @@ int fus_state_step(struct fus_state_t *state, bool *stop_ptr){
         case FUS_TYPE_ARR:
             ERR_INFO();
             fprintf(stderr, "Tried to execute an array literal, which isn't allowed (for now).\n");
-            fus_value_show_recurse(value_action, 1);
+            fus_value_show_recurse(stderr, value_action, 1);
             return 2;
         default:
             ERR_INFO();

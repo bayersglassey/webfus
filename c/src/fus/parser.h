@@ -15,7 +15,7 @@
         RET_IF_NZ(fus_parser_parse(&parser, text));
 
         struct fus_arr_t *a = fus_parser_get(&parser);
-        printf("Parsed: "); fus_arr_show_simple(a); printf("\n");
+        printf("Parsed: "); fus_arr_show_simple(stdout, a); printf("\n");
 
 */
 
@@ -91,7 +91,7 @@ int fus_parser_parse(struct fus_parser_t *parser, const char *text){
         if(lexer.token == NULL)break;
 
         if(parser->debug){
-            print_tabs(fus_arr_len(stack));
+            print_tabs(stdout, fus_arr_len(stack));
             printf("Parsing: %.*s\n", lexer.token_len, lexer.token);
         }
 

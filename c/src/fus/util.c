@@ -93,8 +93,8 @@ char *strndup(const char *s1, size_t len){
 }
 
 
-void print_tabs(int depth){
+void print_tabs(FILE *f, int depth){
     for(int i = 0; i < depth; i++){
-        printf("  ");
+        fprintf(f, "  ");
     }
 }

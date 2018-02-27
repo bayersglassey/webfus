@@ -10,6 +10,6 @@ struct fus_name_t {
 };
 
 struct fus_name_t *fus_name_create(const char *data, int data_len, fus_name_action *action);
-void fus_name_show_simple(struct fus_name_t *name);
+void fus_name_show_simple(FILE *f, struct fus_name_t *name);
 
 #endif

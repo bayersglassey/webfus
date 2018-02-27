@@ -19,21 +19,21 @@ struct fus_str_t *fus_str_create_dup(const char *data){
     return s;
 }
 
-void fus_str_show_simple(struct fus_str_t *s){
-    if(s == NULL)printf("<NULL STR>");
-    else if(s->data == NULL)printf("<NULL STR DATA>");
+void fus_str_show_simple(FILE *f, struct fus_str_t *s){
+    if(s == NULL)fprintf(f, "<NULL STR>");
+    else if(s->data == NULL)fprintf(f, "<NULL STR DATA>");
     else{
-        printf("\"");
+        fprintf(f, "\"");
         const char *data = s->data;
         char c;
         while(c = *data, c != '\0'){
-            if(c == '\n')printf("\\n");
-            else if(c == '"')printf("\\\"");
-            else if(c < ' ')printf("\\u%04i", (int)c);
-            else printf("%c", c);
+            if(c == '\n')fprintf(f, "\\n");
+            else if(c == '"')fprintf(f, "\\\"");
+            else if(c < ' ')fprintf(f, "\\u%04i", (int)c);
+            else fprintf(f, "%c", c);
             data++;
         }
-        printf("\"");
+        fprintf(f, "\"");
     }
 }
 

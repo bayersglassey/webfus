@@ -33,7 +33,7 @@ struct fus_t {
 
 
 struct fus_t *fus_create();
-void fus_show(struct fus_t *fus);
+void fus_show(FILE *f, struct fus_t *fus);
 int fus_expand_names(struct fus_t *fus);
 struct fus_name_t *fus_find_name(struct fus_t *fus, const char *data, int data_len);
 struct fus_name_t *fus_add_name(struct fus_t *fus, const char *data, int data_len, fus_name_action *action);

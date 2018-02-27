@@ -62,7 +62,7 @@ int fus_lexer_init(struct fus_lexer_t *lexer, const char *text){
     return 0;
 }
 
-void fus_lexer_show(struct fus_lexer_t *lexer){
+void fus_lexer_show(FILE *f, struct fus_lexer_t *lexer){
     printf("lexer: %p\n", lexer);
     if(lexer == NULL)return;
     printf("  text = ...\n");

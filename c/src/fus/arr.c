@@ -68,45 +68,45 @@ int fus_arr_assert_len(struct fus_arr_t *a, int min_len){
     return 0;
 }
 
-void fus_arr_show_recurse(struct fus_arr_t *a, int depth){
-    if(a == NULL)printf("<NULL ARR>");
+void fus_arr_show_recurse(FILE *f, struct fus_arr_t *a, int depth){
+    if(a == NULL)fprintf(f, "<NULL ARR>");
     else{
-        printf("(");
-        fus_name_show_simple(a->tag);
+        fprintf(f, "(");
+        fus_name_show_simple(f, a->tag);
         if(fus_arr_len(a) != 0){
-            if(depth < 0)printf(" ...");
+            if(depth < 0)fprintf(f, " ...");
             else{
-                printf("\n");
+                fprintf(f, "\n");
                 for(int i = a->values_start; i < a->values_end; i++){
                     struct fus_value_t value = a->values[i];
-                    print_tabs(depth + 1);
-                    fus_value_show_recurse(value, depth + 1);
-                    printf("\n");
+                    print_tabs(f, depth + 1);
+                    fus_value_show_recurse(f, value, depth + 1);
+                    fprintf(f, "\n");
                 }
-                print_tabs(depth);
+                print_tabs(f, depth);
             }
         }
-        printf(")");
+        fprintf(f, ")");
     }
 }
 
-void fus_arr_show_simple(struct fus_arr_t *a){
-    fus_arr_show_recurse(a, -1);
+void fus_arr_show_simple(FILE *f, struct fus_arr_t *a){
+    fus_arr_show_recurse(f, a, -1);
 }
 
-void fus_arr_show(struct fus_arr_t *a){
-    printf("arr %p\n", a);
+void fus_arr_show(FILE *f, struct fus_arr_t *a){
+    fprintf(f, "arr %p\n", a);
     if(a == NULL)return;
-    printf("  refcount = %i\n", a->refcount);
-    printf("  values_size = %i\n", a->values_size);
-    printf("  values_start = %i\n", a->values_start);
-    printf("  values_end = %i\n", a->values_end);
-    printf("  n_values = %i\n", fus_arr_len(a));
-    printf("  values:\n");
+    fprintf(f, "  refcount = %i\n", a->refcount);
+    fprintf(f, "  values_size = %i\n", a->values_size);
+    fprintf(f, "  values_start = %i\n", a->values_start);
+    fprintf(f, "  values_end = %i\n", a->values_end);
+    fprintf(f, "  n_values = %i\n", fus_arr_len(a));
+    fprintf(f, "  values:\n");
     for(int i = a->values_start; i < a->values_end; i++){
-        printf("    ");
-        fus_value_show_simple(a->values[i]);
-        printf("\n");
+        fprintf(f, "    ");
+        fus_value_show_simple(f, a->values[i]);
+        fprintf(f, "\n");
     }
 }
 
@@ -123,7 +123,7 @@ void fus_arr_detach(struct fus_arr_t *a, bool free_when_refcount_zero){
             ERR_INFO(); fprintf(stderr, "Negative refcount: %i\n", a->refcount);
         }
         if(free_when_refcount_zero){
-            printf("%s: %i: WARNING: free(%p);\n", __func__, __LINE__, a);
+            fprintf(stderr, "%s: %i: WARNING: free(%p);\n", __func__, __LINE__, a);
 
             int values_start = a->values_start;
             int values_end = a->values_end;

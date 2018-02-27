@@ -46,7 +46,7 @@ int test_parser(char *text, bool debug){
     parser.debug = true;
     RET_IF_NZ(fus_parser_parse(&parser, text));
     struct fus_arr_t *a = fus_parser_get(&parser);
-    printf("Parsed: "); fus_arr_show_recurse(a, 0); printf("\n");
+    printf("Parsed: "); fus_arr_show_recurse(stdout, a, 0); printf("\n");
 
     return 0;
 }
@@ -86,22 +86,22 @@ int test_arr(bool debug){
     fus_arr_set(a, 3, fus_value_int(10));
     fus_arr_set(a, 4, fus_value_int(20));
     fus_arr_set(a, 5, fus_value_str(fus_str_create_dup("A string\nWith funky \"\b\" character")));
-    fus_arr_show(a);
+    fus_arr_show(stdout, a);
 
     RET_IF_NZ(fus_arr_extend(a, a));
-    fus_arr_show(a);
+    fus_arr_show(stdout, a);
 
 
     struct fus_arr_t *a2 = fus_arr_create(fus->name_arr, 0);
     if(a2 == NULL)return 1;
 
-    fus_arr_show(a2);
+    fus_arr_show(stdout, a2);
     RET_IF_NZ(fus_arr_push(a2, fus_value_str(fus_str_create_dup("A"))));
     RET_IF_NZ(fus_arr_push(a2, fus_value_str(fus_str_create_dup("B"))));
     RET_IF_NZ(fus_arr_push(a2, fus_value_str(fus_str_create_dup("C"))));
-    fus_arr_show(a2);
+    fus_arr_show(stdout, a2);
     RET_IF_NZ(fus_arr_extend(a2, a));
-    fus_arr_show(a2);
+    fus_arr_show(stdout, a2);
 
 
     return 0;
