@@ -29,7 +29,9 @@ struct fus_value_t fus_value_bool(struct fus_t *fus, bool b);
 struct fus_value_t fus_value_arr(struct fus_arr_t *a);
 struct fus_value_t fus_value_str(struct fus_str_t *s);
 bool fus_value_is_int(struct fus_t *fus, struct fus_value_t value);
+bool fus_value_is_name(struct fus_t *fus, struct fus_value_t value);
 bool fus_value_is_bool(struct fus_t *fus, struct fus_value_t value);
 bool fus_value_is_arr(struct fus_t *fus, struct fus_value_t value);
+bool fus_value_is_obj(struct fus_t *fus, struct fus_value_t value);
 
 #endif

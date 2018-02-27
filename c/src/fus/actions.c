@@ -8,6 +8,15 @@
         return 0; \
     }
 
+#define ASSERT_TYPE(fus, value, typecheck) \
+    if(!typecheck(fus, value)){ \
+        ERR_INFO(); \
+        fprintf(stderr, "Wrong type: "); \
+        fus_value_show_simple(stderr, value); \
+        fprintf(stderr, "\n"); \
+        return 2; \
+    }
+
 #define NOT_YET_IMPLEMENTED() ERR_INFO(); fprintf(stderr, "Not yet implemented\n"); return 2;
 
 
@@ -57,10 +66,18 @@ int fus_name_typeof_action(struct fus_state_t *state){
     NOT_YET_IMPLEMENTED()
 }
 int fus_name_mkarr_action(struct fus_state_t *state){
-    return fus_arr_push(state->stack, fus_value_arr(fus_arr_create(state->fus->name_arr, 0)));
+    struct fus_arr_t *a = fus_arr_create(state->fus->name_arr, 0);
+    if(a == NULL)return 1;
+    return fus_arr_push(state->stack, fus_value_arr(a));
 }
 int fus_name_mkobj_action(struct fus_state_t *state){
-    NOT_YET_IMPLEMENTED()
+    struct fus_value_t value_keys;
+    RET_IF_NZ(fus_state_get_action(state, true, NULL, &value_keys));
+    ASSERT_TYPE(state->fus, value_keys, fus_value_is_arr)
+
+    struct fus_arr_t *a = fus_obj_create(state->fus, value_keys.u.a);
+    if(a == NULL)return 1;
+    return fus_arr_push(state->stack, fus_value_arr(a));
 }
 int fus_name_mkfun_action(struct fus_state_t *state){
     NOT_YET_IMPLEMENTED()
@@ -138,11 +155,78 @@ int fus_name_get_action(struct fus_state_t *state){
 int fus_name_set_action(struct fus_state_t *state){
     NOT_YET_IMPLEMENTED()
 }
+int fus_name_obj_get_or_pop_action(struct fus_state_t *state, bool is_pop_action){
+    RET_IF_NZ(fus_arr_assert_len(state->stack, 1));
+
+    /* Get key */
+    struct fus_value_t value_key;
+    RET_IF_NZ(fus_state_get_action(state, true, NULL, &value_key));
+    ASSERT_TYPE(state->fus, value_key, fus_value_is_name)
+
+    /* Get obj */
+    struct fus_value_t value_obj = fus_arr_get_last(state->stack);
+    if(!fus_value_is_obj(state->fus, value_obj)){
+        fus_arr_set_last(state->stack, fus_value_name(state->fus->name_wrong_type));
+        if(is_pop_action){
+            RET_IF_NZ(fus_arr_push(state->stack, fus_value_name(state->fus->name_wrong_type)));
+        }
+        return 0;
+    }
+
+    /* Get value from obj at key */
+    struct fus_value_t value;
+    int e = is_pop_action
+        ? fus_obj_get(value_obj.u.a, value_key.u.name, &value)
+        : fus_obj_pop(value_obj.u.a, state->fus, value_key.u.name, &value);
+    if(e != 0){
+        value = fus_value_name(state->fus->name_does_not_have);
+    }
+
+    /* Push/set value onto stack */
+    if(is_pop_action){
+        RET_IF_NZ(fus_arr_push(state->stack, value));
+    }else{
+        fus_arr_set_last(state->stack, value);
+    }
+
+    return 0;
+}
 int fus_name_obj_get_action(struct fus_state_t *state){
-    NOT_YET_IMPLEMENTED()
+    return fus_name_obj_get_or_pop_action(state, false);
+}
+int fus_name_obj_pop_action(struct fus_state_t *state){
+    return fus_name_obj_get_or_pop_action(state, true);
 }
 int fus_name_obj_set_action(struct fus_state_t *state){
-    NOT_YET_IMPLEMENTED()
+    RET_IF_NZ(fus_arr_assert_len(state->stack, 2));
+
+    /* Get key */
+    struct fus_value_t value_key;
+    RET_IF_NZ(fus_state_get_action(state, true, NULL, &value_key));
+    ASSERT_TYPE(state->fus, value_key, fus_value_is_name)
+
+    /* Pop value from stack */
+    struct fus_value_t value;
+    RET_IF_NZ(fus_arr_pop(state->stack, &value));
+
+    /* Get obj */
+    struct fus_value_t value_obj = fus_arr_get_last(state->stack);
+    if(!fus_value_is_obj(state->fus, value_obj)){
+        fus_arr_set_last(state->stack, fus_value_name(state->fus->name_wrong_type));
+        return 0;
+    }
+    RET_IF_NZ(fus_arr_mkunique(&value_obj.u.a));
+
+    /* Set obj value at key */
+    int e = fus_obj_set(value_obj.u.a, value_key.u.name, value);
+    if(e != 0){
+        value_obj = fus_value_name(state->fus->name_does_not_have);
+    }
+
+    /* Set value onto stack */
+    fus_arr_set_last(state->stack, value_obj);
+
+    return 0;
 }
 int fus_name_arr_get_action(struct fus_state_t *state){
     NOT_YET_IMPLEMENTED()
@@ -335,11 +419,7 @@ int fus_name_or_action(struct fus_state_t *state){
 int fus_name_do_action(struct fus_state_t *state){
     struct fus_value_t value_code;
     RET_IF_NZ(fus_state_get_action(state, true, NULL, &value_code));
-    if(!fus_value_is_arr(state->fus, value_code)){
-        ERR_INFO();
-        fprintf(stderr, "Wrong type: %i\n", value_code.type);
-        return 2;
-    }
+    ASSERT_TYPE(state->fus, value_code, fus_value_is_arr)
     RET_IF_NZ(fus_state_push_code(state, value_code.u.a));
     return 0;
 }

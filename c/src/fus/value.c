@@ -73,9 +73,18 @@ struct fus_value_t fus_value_str(struct fus_str_t *s){
 bool fus_value_is_int(struct fus_t *fus, struct fus_value_t value){
     return value.type == FUS_TYPE_INT;
 }
+bool fus_value_is_name(struct fus_t *fus, struct fus_value_t value){
+    return value.type == FUS_TYPE_NAME;
+}
 bool fus_value_is_bool(struct fus_t *fus, struct fus_value_t value){
     return value.type == FUS_TYPE_NAME && (value.u.name == fus->name_true || value.u.name == fus->name_false);
 }
+bool fus_value_is_tagged(struct fus_t *fus, struct fus_value_t value, struct fus_name_t *tag){
+    return value.type == FUS_TYPE_ARR && value.u.a != NULL && value.u.a->tag == tag;
+}
 bool fus_value_is_arr(struct fus_t *fus, struct fus_value_t value){
-    return value.type == FUS_TYPE_ARR;
+    return fus_value_is_tagged(fus, value, fus->name_arr);
+}
+bool fus_value_is_obj(struct fus_t *fus, struct fus_value_t value){
+    return fus_value_is_tagged(fus, value, fus->name_obj);
 }

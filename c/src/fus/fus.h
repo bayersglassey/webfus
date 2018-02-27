@@ -12,6 +12,7 @@ struct fus_state_t;
 #include "includes.h"
 #include "value.h"
 #include "arr.h"
+#include "obj.h"
 #include "actions.h"
 #include "name.h"
 #include "str.h"
