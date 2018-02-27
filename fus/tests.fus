@@ -32,21 +32,6 @@ false true  or  assert
 false false or  not assert
 "ok" p
 
-"Fun" p
-mkfun () (1 +) ='f
-'f 2 @ 3 == assert
-2 'f @@ 3 == assert
-mkfun () (arg +) ='plus
-'plus 1 @ 2 @ 3 == assert
-"ok" p
-
-"Fun-(nested)" p
-mkfun () (mkfun () () swap @) ='f
-'f 10 @ 10 == assert
-mkfun () (drop mkfun () ()) ='f
-'f 10 @ 20 @ 20 == assert
-"ok" p
-
 "Arr" p
 mkarr 1, 2, 3, ='a
 'a 0 .$ 1 == assert
@@ -70,6 +55,14 @@ mkarr "a", "b", "c", "d", "e", 2 split
     len 0 == assert
 "ok" p
 
+"Obj" p
+mkobj (x y) 1 =.x 2 =.y 3 =.x ='o
+'o .x 3 == assert
+'o .y 2 == assert
+'o .z does_not_have == assert
+'o 10 =.z does_not_have == assert
+"ok" p
+
 "Str" p
 "Allo!" "lo" indexof 2 == assert
 "Allo!" "x" indexof null == assert
@@ -77,12 +70,19 @@ mkarr "a", "b", "c", "d", "e", 2 split
 "Al" "lo!" concat "Allo!" == assert
 "ok" p
 
-"Obj" p
-mkobj (x y) 1 =.x 2 =.y 3 =.x ='o
-'o .x 3 == assert
-'o .y 2 == assert
-'o .z does_not_have == assert
-'o 10 =.z does_not_have == assert
+"Fun" p
+mkfun () (1 +) ='f
+'f 2 @ 3 == assert
+2 'f @@ 3 == assert
+mkfun () (arg +) ='plus
+'plus 1 @ 2 @ 3 == assert
+"ok" p
+
+"Fun-(nested)" p
+mkfun () (mkfun () () swap @) ='f
+'f 10 @ 10 == assert
+mkfun () (drop mkfun () ()) ='f
+'f 10 @ 20 @ 20 == assert
 "ok" p
 
 "Obj-methods" p
