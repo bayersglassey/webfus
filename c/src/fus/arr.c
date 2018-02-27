@@ -160,6 +160,12 @@ int fus_arr_expand(struct fus_arr_t *a, bool left){
 struct fus_value_t fus_arr_get(struct fus_arr_t *a, int i){
     return a->values[a->values_start + i];
 }
+struct fus_value_t fus_arr_rip(struct fus_arr_t *a, struct fus_t *fus, int i){
+    struct fus_value_t value = a->values[a->values_start + i];
+    fus_value_detach(value, false);
+    a->values[a->values_start + i] = fus_value_name(fus->name_null);
+    return value;
+}
 struct fus_value_t fus_arr_get_first(struct fus_arr_t *a){
     return fus_arr_get(a, a->values_start);
 }

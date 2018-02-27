@@ -26,6 +26,7 @@ void fus_arr_attach(struct fus_arr_t *a);
 void fus_arr_detach(struct fus_arr_t *a, bool free_when_refcount_zero);
 int fus_arr_expand(struct fus_arr_t *a, bool left);
 struct fus_value_t fus_arr_get(struct fus_arr_t *a, int i);
+struct fus_value_t fus_arr_rip(struct fus_arr_t *a, struct fus_t *fus, int i);
 struct fus_value_t fus_arr_get_first(struct fus_arr_t *a);
 struct fus_value_t fus_arr_get_last(struct fus_arr_t *a);
 struct fus_value_t *fus_arr_get_ptr(struct fus_arr_t *a, int i);

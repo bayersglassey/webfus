@@ -6,7 +6,7 @@
 
 struct fus_arr_t *fus_obj_create(struct fus_t *fus, struct fus_arr_t *keys);
 int fus_obj_get(struct fus_arr_t *a, struct fus_name_t *name, struct fus_value_t *value_ptr);
-int fus_obj_pop(struct fus_arr_t *a, struct fus_t *fus, struct fus_name_t *name, struct fus_value_t *value_ptr);
+int fus_obj_rip(struct fus_arr_t *a, struct fus_t *fus, struct fus_name_t *name, struct fus_value_t *value_ptr);
 int fus_obj_set(struct fus_arr_t *a, struct fus_name_t *name, struct fus_value_t value);
 
 

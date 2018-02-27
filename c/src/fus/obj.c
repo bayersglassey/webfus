@@ -34,7 +34,7 @@ int fus_obj_get(struct fus_arr_t *a, struct fus_name_t *name, struct fus_value_t
     return 2;
 }
 
-int fus_obj_pop(struct fus_arr_t *a, struct fus_t *fus, struct fus_name_t *name, struct fus_value_t *value_ptr){
+int fus_obj_rip(struct fus_arr_t *a, struct fus_t *fus, struct fus_name_t *name, struct fus_value_t *value_ptr){
     for(int i = a->values_start; i < a->values_end; i += 2){
         if(a->values[i].u.name == name){
             if(value_ptr != NULL)*value_ptr = a->values[i + 1];
