@@ -416,24 +416,28 @@ class State:
         elif action == '.':
             x = self.get_action()
             y = self.stack.pop()
-            assert type(x) is str
-            assert val_type(y) == 'obj'
-            z = obj_get(y, x)
-            self.stack.append(z)
+            if type(x) is not str or val_type(y) != 'obj':
+                self.stack.append('wrong_type')
+            else:
+                z = obj_get(y, x)
+                self.stack.append(z)
         elif action == '..':
             x = self.get_action()
             y = self.stack[-1]
-            assert type(x) is str
-            assert val_type(y) == 'obj'
-            z = obj_get(y, x)
-            self.stack.append(z)
+            if type(x) is not str or val_type(y) != 'obj':
+                self.stack[-1] = 'wrong_type'
+                self.stack.append('wrong_type')
+            else:
+                z = obj_get(y, x)
+                self.stack.append(z)
         elif action == '=.':
             x = self.get_action()
             y = self.stack.pop()
             z = self.stack.pop()
-            assert type(x) is str
-            assert val_type(z) == 'obj'
-            self.stack.append(obj_set(z, x, y))
+            if type(x) is not str or val_type(z) != 'obj':
+                self.stack.append('wrong_type')
+            else:
+                self.stack.append(obj_set(z, x, y))
         elif action == '.@':
             x = self.get_action()
             y = self.stack.pop()
@@ -466,24 +470,28 @@ class State:
         elif action == '.$':
             x = self.stack.pop()
             y = self.stack.pop()
-            assert type(x) is int
-            assert val_type(y) == 'arr'
-            z = arr_get(y, x)
-            self.stack.append(z)
+            if type(x) is not int or val_type(y) != 'arr':
+                self.stack.append('wrong_type')
+            else:
+                z = arr_get(y, x)
+                self.stack.append(z)
         elif action == '..$':
             x = self.stack.pop()
             y = self.stack[-1]
-            assert type(x) is int
-            assert val_type(y) == 'arr'
-            z = arr_get(y, x)
-            self.stack.append(z)
+            if type(x) is not int or val_type(y) != 'arr':
+                self.stack[-1] = 'wrong_type'
+                self.stack.append('wrong_type')
+            else:
+                z = arr_get(y, x)
+                self.stack.append(z)
         elif action == '=.$':
             x = self.stack.pop()
             y = self.stack.pop()
             z = self.stack.pop()
-            assert type(x) is int
-            assert z[0] == 'arr'
-            self.stack.append(arr_set(z, x, y))
+            if type(x) is not int or z[0] != 'arr':
+                self.stack.append('wrong_type')
+            else:
+                self.stack.append(arr_set(z, x, y))
         elif action == '++':
             x = self.stack.pop()
             assert type(x) is int
