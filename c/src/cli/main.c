@@ -63,7 +63,7 @@ int test_run(char *text, bool debug){
     RET_IF_NZ(fus_parser_parse(&parser, text));
     struct fus_arr_t *code = fus_parser_get(&parser);
 
-    struct fus_state_t *state = fus_state_create(fus, fus->name_fun);
+    struct fus_state_t *state = fus_state_create(fus);
     if(state == NULL)return 1;
     state->debug = debug;
     RET_IF_NZ(fus_state_load_code(state, code));

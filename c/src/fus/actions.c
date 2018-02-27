@@ -33,6 +33,7 @@ PUSH_AS_IS(name_type)
 
 
 int fus_name_dup_action(struct fus_state_t *state){
+    RET_IF_NZ(fus_arr_assert_len(state->stack, 1));
     return fus_arr_push(state->stack, fus_arr_get_last(state->stack));
 }
 int fus_name_drop_action(struct fus_state_t *state){
@@ -192,7 +193,7 @@ int fus_name_pall_action(struct fus_state_t *state){
 int fus_name_assert_action(struct fus_state_t *state){
     struct fus_value_t value;
     RET_IF_NZ(fus_arr_pop(state->stack, &value));
-    bool is_bool = fus_value_isbool(state->fus, value);
+    bool is_bool = fus_value_is_bool(state->fus, value);
     if(!is_bool || value.u.name != state->fus->name_true){
         ERR_INFO();
         if(is_bool)fprintf(stderr, "Failed assertion\n");
@@ -231,10 +232,10 @@ int fus_name_import_action(struct fus_state_t *state){
         return 0; \
     }
 
-#define UNARY_INT_ACTION(state, value_x) UNARY_ACTION(fus_value_isint, state, value_x)
-#define BINARY_INT_ACTION(state, value_x, value_y) BINARY_ACTION(fus_value_isint, state, value_x, value_y)
-#define UNARY_BOOL_ACTION(state, value_x) UNARY_ACTION(fus_value_isbool, state, value_x)
-#define BINARY_BOOL_ACTION(state, value_x, value_y) BINARY_ACTION(fus_value_isbool, state, value_x, value_y)
+#define UNARY_INT_ACTION(state, value_x) UNARY_ACTION(fus_value_is_int, state, value_x)
+#define BINARY_INT_ACTION(state, value_x, value_y) BINARY_ACTION(fus_value_is_int, state, value_x, value_y)
+#define UNARY_BOOL_ACTION(state, value_x) UNARY_ACTION(fus_value_is_bool, state, value_x)
+#define BINARY_BOOL_ACTION(state, value_x, value_y) BINARY_ACTION(fus_value_is_bool, state, value_x, value_y)
 
 int fus_name_pos_action(struct fus_state_t *state){
     UNARY_INT_ACTION(state, value_x)
@@ -332,7 +333,15 @@ int fus_name_or_action(struct fus_state_t *state){
 
 
 int fus_name_do_action(struct fus_state_t *state){
-    NOT_YET_IMPLEMENTED()
+    struct fus_value_t value_code;
+    RET_IF_NZ(fus_state_get_action(state, true, NULL, &value_code));
+    if(!fus_value_is_arr(state->fus, value_code)){
+        ERR_INFO();
+        fprintf(stderr, "Wrong type: %i\n", value_code.type);
+        return 2;
+    }
+    RET_IF_NZ(fus_state_push_code(state, value_code.u.a));
+    return 0;
 }
 int fus_name_while_action(struct fus_state_t *state){
     NOT_YET_IMPLEMENTED()

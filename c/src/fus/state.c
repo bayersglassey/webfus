@@ -10,13 +10,12 @@
 */
 
 
-struct fus_state_t *fus_state_create(struct fus_t *fus, struct fus_name_t *tag){
+struct fus_state_t *fus_state_create(struct fus_t *fus){
     struct fus_state_t *state = malloc(sizeof(*state));
     if(state == NULL)return NULL;
 
     state->debug = false;
     state->fus = fus;
-    state->tag = tag;
 
     state->stack = NULL;
     state->vars = NULL;
@@ -32,8 +31,11 @@ struct fus_state_t *fus_state_create(struct fus_t *fus, struct fus_name_t *tag){
     return state;
 }
 
-void fus_state_print_callstack_trace(FILE *f, struct fus_state_t *state, struct fus_arr_t *code, int code_i, int depth){
+void fus_state_print_call_trace(FILE *f, int depth, struct fus_arr_t *code, int code_i){
     int code_len = fus_arr_len(code);
+
+    print_tabs(f, depth);
+    fprintf(f, "# Call:\n");
 
     {
         print_tabs(f, depth);
@@ -43,13 +45,12 @@ void fus_state_print_callstack_trace(FILE *f, struct fus_state_t *state, struct 
             if(i > i0)fprintf(f, " ");
             fus_value_show_simple(f, fus_arr_get(code, i));
         }
+        fprintf(f, "\n");
     }
 
-    fprintf(f, "\n");
     print_tabs(f, depth);
-    fprintf(f, ">>>   ");
     fus_value_show_simple(f, fus_arr_get(code, code_i - 1));
-    fprintf(f, "   <<< HERE\n");
+    fprintf(f, "   ### HERE\n");
 
     {
         print_tabs(f, depth);
@@ -59,26 +60,39 @@ void fus_state_print_callstack_trace(FILE *f, struct fus_state_t *state, struct 
             if(i > i0)fprintf(f, " ");
             fus_value_show_simple(f, fus_arr_get(code, i));
         }
+        fprintf(f, "\n");
     }
 }
 
-void fus_state_print_framestack_trace(FILE *f, struct fus_state_t *state){
-    int n_frames = fus_arr_len(state->framestack);
-    for(int frame_i = 0; frame_i < n_frames; frame_i++){
-        int frame_depth = frame_i;
-        print_tabs(f, frame_depth);
-        fprintf(f, "Frame: ");
-        int n_calls = fus_arr_len(state->callstack);
-        for(int call_i = 0; call_i < n_calls; call_i++){
-            int call_depth = frame_depth + call_i;
-            print_tabs(f, call_depth);
-            fprintf(f, "Call: ");
-            fus_state_print_callstack_trace(f, state, state->code, state->code_i, call_depth);
-        }
+void fus_state_print_frame_trace(FILE *f, int depth, struct fus_arr_t *code, int code_i, struct fus_arr_t *callstack){
+    print_tabs(f, depth);
+    fprintf(f, "# Frame:\n");
+
+    int callstack_len = fus_arr_len(callstack);
+    for(int i = 0; i < callstack_len; i += FUS_CALLSTACK_ENTRY_SIZE){
+        int j = i / FUS_CALLSTACK_ENTRY_SIZE;
+        struct fus_value_t value_code = fus_arr_get(callstack, i + 0);
+        struct fus_value_t value_code_i = fus_arr_get(callstack, i + 1);
+
+        fus_state_print_call_trace(f, depth + 1 + j, value_code.u.a, value_code_i.u.i);
     }
 
-    fprintf(f, "Root: ");
-    fus_state_print_callstack_trace(f, state, state->code, state->code_i, 0);
+    fus_state_print_call_trace(f, depth + 1 + callstack_len / FUS_CALLSTACK_ENTRY_SIZE, code, code_i);
+}
+
+void fus_state_print_framestack_trace(FILE *f, struct fus_state_t *state){
+    fus_state_print_frame_trace(f, 0, state->code, state->code_i, state->callstack);
+
+    int framestack_len = fus_arr_len(state->framestack);
+    for(int i = 0; i < framestack_len; i += FUS_FRAMESTACK_ENTRY_SIZE){
+        struct fus_value_t value_stack = fus_arr_get(state->framestack, i + 0);
+        struct fus_value_t value_vars = fus_arr_get(state->framestack, i + 1);
+        struct fus_value_t value_code = fus_arr_get(state->framestack, i + 2);
+        struct fus_value_t value_code_i = fus_arr_get(state->framestack, i + 3);
+        struct fus_value_t value_callstack = fus_arr_get(state->framestack, i + 4);
+
+        fus_state_print_frame_trace(f, 0, value_code.u.a, value_code_i.u.i, value_callstack.u.a);
+    }
 }
 
 int fus_state_set_stack(struct fus_state_t *state, struct fus_arr_t *stack){

@@ -70,9 +70,12 @@ struct fus_value_t fus_value_str(struct fus_str_t *s){
 }
 
 
-bool fus_value_isint(struct fus_t *fus, struct fus_value_t value){
+bool fus_value_is_int(struct fus_t *fus, struct fus_value_t value){
     return value.type == FUS_TYPE_INT;
 }
-bool fus_value_isbool(struct fus_t *fus, struct fus_value_t value){
+bool fus_value_is_bool(struct fus_t *fus, struct fus_value_t value){
     return value.type == FUS_TYPE_NAME && (value.u.name == fus->name_true || value.u.name == fus->name_false);
+}
+bool fus_value_is_arr(struct fus_t *fus, struct fus_value_t value){
+    return value.type == FUS_TYPE_ARR;
 }

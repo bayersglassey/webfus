@@ -3,10 +3,12 @@
 
 #include "fus.h"
 
+#define FUS_CALLSTACK_ENTRY_SIZE   2
+#define FUS_FRAMESTACK_ENTRY_SIZE  5
+
 struct fus_state_t {
     bool debug;
     struct fus_t *fus;
-    struct fus_name_t *tag;
 
     struct fus_arr_t *stack;
     struct fus_arr_t *vars;
@@ -17,7 +19,7 @@ struct fus_state_t {
     struct fus_arr_t *framestack;
 };
 
-struct fus_state_t *fus_state_create(struct fus_t *fus, struct fus_name_t *tag);
+struct fus_state_t *fus_state_create(struct fus_t *fus);
 
 int fus_state_load_code(struct fus_state_t *state, struct fus_arr_t *code);
 int fus_state_push_code(struct fus_state_t *state, struct fus_arr_t *code);
