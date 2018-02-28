@@ -49,6 +49,8 @@ FUS_NAME(pop)
 FUS_NAME(lpush)
 FUS_NAME(lpop)
 
+FUS_NAME(vars)
+FUS_NAME(rmvars)
 FUS_OP(get, "'")
 FUS_OP(set, "='")
 FUS_OP(obj_get, ".")
