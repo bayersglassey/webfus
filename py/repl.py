@@ -341,36 +341,25 @@ class State:
             self.stack.append(y)
         elif action == 'len':
             x = self.stack.pop()
-            if type(x) is list:
-                assert x[0] == 'arr'
-                self.stack.append(arr_len(x))
-            else:
-                assert x[0] == '"'
-                self.stack.append(len(x) - STR_HEADER)
+            assert type(x) is list
+            assert x[0] == 'arr'
+            self.stack.append(arr_len(x))
         elif action == 'concat':
             s2 = self.stack.pop()
             s1 = self.stack.pop()
-            if type(s1) is list:
-                assert s1[0] == 'arr'
-                assert type(s1) is list
-                assert s2[0] == 'arr'
-                self.stack.append(mkarr(s1[ARR_HEADER:] + s2[ARR_HEADER:]))
-            else:
-                assert s1[0] == '"'
-                assert s2[0] == '"'
-                self.stack.append(mkstr(s1[STR_HEADER:] + s2[STR_HEADER:]))
+            assert type(s1) is list
+            assert s1[0] == 'arr'
+            assert type(s1) is list
+            assert s2[0] == 'arr'
+            self.stack.append(mkarr(s1[ARR_HEADER:] + s2[ARR_HEADER:]))
         elif action == 'split':
             i = self.stack.pop()
             s = self.stack.pop()
             assert type(i) is int
-            if type(s) is list:
-                assert s[0] == 'arr'
-                self.stack.append(mkarr(s[ARR_HEADER:ARR_HEADER+i:]))
-                self.stack.append(mkarr(s[ARR_HEADER+i:]))
-            else:
-                assert s[0] == '"'
-                self.stack.append(mkstr(s[STR_HEADER:STR_HEADER+i]))
-                self.stack.append(mkstr(s[STR_HEADER+i:]))
+            assert type(s) is list
+            assert s[0] == 'arr'
+            self.stack.append(mkarr(s[ARR_HEADER:ARR_HEADER+i:]))
+            self.stack.append(mkarr(s[ARR_HEADER+i:]))
         elif action == 'slice':
             ilen = self.stack.pop()
             i0 = self.stack.pop()
@@ -378,36 +367,61 @@ class State:
             assert type(i0) is int
             assert type(ilen) is int
             i1 = i0 + ilen
-            if type(s) is list:
-                assert s[0] == 'arr'
-                if i0 < 0 or i1 > len(s) - ARR_HEADER:
-                    self.stack.append('out_of_bounds')
-                else:
-                    self.stack.append(mkarr(s[ARR_HEADER+i0:ARR_HEADER+i1]))
+            assert type(s) is list
+            assert s[0] == 'arr'
+            if i0 < 0 or i1 > len(s) - ARR_HEADER:
+                self.stack.append('out_of_bounds')
             else:
-                assert s[0] == '"'
-                if i0 < 0 or i1 > len(s) - STR_HEADER:
-                    self.stack.append('out_of_bounds')
-                else:
-                    self.stack.append(mkstr(s[STR_HEADER+i0:STR_HEADER+i1]))
+                self.stack.append(mkarr(s[ARR_HEADER+i0:ARR_HEADER+i1]))
         elif action == 'indexof':
             s2 = self.stack.pop()
             s1 = self.stack.pop()
-            if type(s1) is list:
-                assert s1[0] == 'arr'
-                try:
-                    i = s1[ARR_HEADER:].index(s2)
-                except ValueError:
-                    i = 'null'
-                self.stack.append(i)
+            assert type(s1) is list
+            assert s1[0] == 'arr'
+            try:
+                i = s1[ARR_HEADER:].index(s2)
+            except ValueError:
+                i = 'null'
+            self.stack.append(i)
+        elif action == 'strlen':
+            x = self.stack.pop()
+            assert x[0] == '"'
+            self.stack.append(len(x) - STR_HEADER)
+        elif action == 'strconcat':
+            s2 = self.stack.pop()
+            s1 = self.stack.pop()
+            assert s1[0] == '"'
+            assert s2[0] == '"'
+            self.stack.append(mkstr(s1[STR_HEADER:] + s2[STR_HEADER:]))
+        elif action == 'strsplit':
+            i = self.stack.pop()
+            s = self.stack.pop()
+            assert type(i) is int
+            assert s[0] == '"'
+            self.stack.append(mkstr(s[STR_HEADER:STR_HEADER+i]))
+            self.stack.append(mkstr(s[STR_HEADER+i:]))
+        elif action == 'strslice':
+            ilen = self.stack.pop()
+            i0 = self.stack.pop()
+            s = self.stack.pop()
+            assert type(i0) is int
+            assert type(ilen) is int
+            i1 = i0 + ilen
+            assert s[0] == '"'
+            if i0 < 0 or i1 > len(s) - STR_HEADER:
+                self.stack.append('out_of_bounds')
             else:
-                assert s1[0] == '"'
-                assert s2[0] == '"'
-                try:
-                    i = s1[STR_HEADER:].index(s2[STR_HEADER:])
-                except ValueError:
-                    i = 'null'
-                self.stack.append(i)
+                self.stack.append(mkstr(s[STR_HEADER+i0:STR_HEADER+i1]))
+        elif action == 'strindexof':
+            s2 = self.stack.pop()
+            s1 = self.stack.pop()
+            assert s1[0] == '"'
+            assert s2[0] == '"'
+            try:
+                i = s1[STR_HEADER:].index(s2[STR_HEADER:])
+            except ValueError:
+                i = 'null'
+            self.stack.append(i)
         elif action == 'push' or action == ',':
             x = self.stack.pop()
             y = self.stack.pop()

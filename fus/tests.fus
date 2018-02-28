@@ -109,14 +109,14 @@ drop
 "ok" p
 
 "Str" p
-"Allo!" "lo" indexof 2 == assert
-"Allo!" "x" indexof null == assert
-"Allo!" -1 3 slice out_of_bounds == assert
-"Allo!" 0 over len slice out_of_bounds != assert
-"Allo!" 1 over len slice out_of_bounds == assert
-"Allo!" 1 3 slice "llo" == assert
-"Allo!" 2 split "lo!" == assert "Al" == assert
-"Al" "lo!" concat "Allo!" == assert
+"Allo!" "lo" strindexof 2 == assert
+"Allo!" "x" strindexof null == assert
+"Allo!" -1 3 strslice out_of_bounds == assert
+"Allo!" 0 over strlen strslice out_of_bounds != assert
+"Allo!" 1 over strlen strslice out_of_bounds == assert
+"Allo!" 1 3 strslice "llo" == assert
+"Allo!" 2 strsplit "lo!" == assert "Al" == assert
+"Al" "lo!" strconcat "Allo!" == assert
 "ok" p
 
 "Fun" p

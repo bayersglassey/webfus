@@ -15,12 +15,12 @@ mkfun():
     vars: s1 s2 i before after
     ='s1
     arg ='s2
-    's1 's2 indexof ='i
+    's1 's2 strindexof ='i
 
     'i null == ? :
         null return
 
-    's1 'i split 's2 len split
+    's1 'i strsplit 's2 strlen strsplit
     ='after drop ='before
 
     mkarr 'before, 'after, return
@@ -80,7 +80,7 @@ mkfun(search):
                 'textstring
                 'startchar
                 'lastwordbreak 'startchar -
-                slice
+                strslice
             @ ='proc
             'lastwordbreak ='startchar
             'wordwidth 'breakwidth + ='curwidth
@@ -88,19 +88,19 @@ mkfun(search):
             'curwidth 'wordwidth + 'breakwidth + ='curwidth
 
         'lastwordbreak
-            'nextword len +
-            'wordbreak len +
+            'nextword strlen +
+            'wordbreak strlen +
         ='lastwordbreak
 
         loop
     drop
 
-    'textstring len ='lastchar
+    'textstring strlen ='lastchar
     'proc .@addline
         'textstring
         'startchar
         'lastchar 'startchar -
-        slice
+        strslice
     @ ='proc
 
     'proc .@finish return
@@ -121,7 +121,7 @@ mkobj (lines stringwidth addline finish)
 
     mkarr =.lines
     mkfun():
-        len return
+        strlen return
     =.stringwidth
     mkfun():
         ='self
@@ -144,8 +144,8 @@ false ='DEBUG
     'simpleProc @
     16 @
     "Here is my large text, "
-    "a large and testy text, " concat
-    "such very laaarge teeeeext." concat @
+    "a large and testy text, " strconcat
+    "such very laaarge teeeeext." strconcat @
 p
 "ok" p
 
