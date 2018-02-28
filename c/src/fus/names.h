@@ -1,6 +1,9 @@
 /* Intended to be #included after macro FUS_NAME and FUS_OP are #defined.
 Can be repeatedly #included with different definitions of those macros. */
 
+/* The "NOCLOBBER" macro expects symbols with "name_" already on the front.
+If we were to use symbols like true, false directly, the preprocessor would
+expand them into 1, 0, etc. */
 FUS_OP_NOCLOBBER(name_null, "null")
 FUS_OP_NOCLOBBER(name_true, "true")
 FUS_OP_NOCLOBBER(name_false, "false")
