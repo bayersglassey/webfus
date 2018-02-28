@@ -373,7 +373,7 @@ class State:
                 self.stack.append('out_of_bounds')
             else:
                 self.stack.append(mkarr(s[ARR_HEADER+i0:ARR_HEADER+i1]))
-        elif action == 'indexof':
+        elif action == 'find':
             s2 = self.stack.pop()
             s1 = self.stack.pop()
             assert type(s1) is list
@@ -412,7 +412,7 @@ class State:
                 self.stack.append('out_of_bounds')
             else:
                 self.stack.append(mkstr(s[STR_HEADER+i0:STR_HEADER+i1]))
-        elif action == 'strindexof':
+        elif action == 'strfind':
             s2 = self.stack.pop()
             s1 = self.stack.pop()
             assert s1[0] == '"'

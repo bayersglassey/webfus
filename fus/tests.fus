@@ -70,8 +70,8 @@ drop
 'a pop 3 == assert len 2 == assert
 mkarr 1, 2, mkarr "a", "b", concat len 4 == assert
 mkarr "a", "b", "c", "d", "e", ='b
-'b "c" indexof 2 == assert
-'b "x" indexof null == assert
+'b "c" find 2 == assert
+'b "x" find null == assert
 'b -1 3 slice out_of_bounds == assert
 'b 0 over len slice out_of_bounds != assert
 'b 1 over len slice out_of_bounds == assert
@@ -109,8 +109,8 @@ drop
 "ok" p
 
 "Str" p
-"Allo!" "lo" strindexof 2 == assert
-"Allo!" "x" strindexof null == assert
+"Allo!" "lo" strfind 2 == assert
+"Allo!" "x" strfind null == assert
 "Allo!" -1 3 strslice out_of_bounds == assert
 "Allo!" 0 over strlen strslice out_of_bounds != assert
 "Allo!" 1 over strlen strslice out_of_bounds == assert

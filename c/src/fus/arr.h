@@ -19,7 +19,7 @@ int fus_arr_mkunique(struct fus_arr_t **a_ptr);
 struct fus_name_t *fus_arr_tag(struct fus_arr_t *a);
 int fus_arr_len(struct fus_arr_t *a);
 int fus_arr_assert_len(struct fus_arr_t *a, int min_len);
-int fus_arr_indexof(struct fus_arr_t *a, struct fus_value_t value);
+int fus_arr_find(struct fus_arr_t *a, struct fus_value_t value);
 void fus_arr_show_simple(FILE *f, struct fus_arr_t *a);
 void fus_arr_show_recurse(FILE *f, struct fus_arr_t *a, int depth);
 void fus_arr_show(FILE *f, struct fus_arr_t *a);

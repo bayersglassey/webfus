@@ -68,7 +68,7 @@ int fus_arr_assert_len(struct fus_arr_t *a, int min_len){
     return 0;
 }
 
-int fus_arr_indexof(struct fus_arr_t *a, struct fus_value_t value){
+int fus_arr_find(struct fus_arr_t *a, struct fus_value_t value){
     int a_len = fus_arr_len(a);
     for(int i = 0; i < a_len; i++){
         bool eq = fus_value_eq(fus_arr_get(a, i), value);

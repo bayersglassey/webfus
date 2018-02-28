@@ -15,7 +15,7 @@ mkfun():
     vars: s1 s2 i before after
     ='s1
     arg ='s2
-    's1 's2 strindexof ='i
+    's1 's2 strfind ='i
 
     'i null == ? :
         null return

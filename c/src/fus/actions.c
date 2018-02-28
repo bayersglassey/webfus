@@ -182,7 +182,7 @@ int fus_name_len_action(struct fus_state_t *state){
     fus_arr_set_last(state->stack, fus_value_int(fus_arr_len(value_arr.u.a)));
     return 0;
 }
-int fus_name_indexof_action(struct fus_state_t *state){
+int fus_name_find_action(struct fus_state_t *state){
     RET_IF_NZ(fus_arr_assert_len(state->stack, 2));
     struct fus_value_t value_x;
     RET_IF_NZ(fus_arr_pop(state->stack, &value_x));
@@ -192,7 +192,7 @@ int fus_name_indexof_action(struct fus_state_t *state){
         return 0;
     }
 
-    int i = fus_arr_indexof(value_arr.u.a, value_x);
+    int i = fus_arr_find(value_arr.u.a, value_x);
     if(i < 0){
         return fus_arr_push(state->stack, fus_value_name(state->fus->name_null));
     }else{
@@ -256,7 +256,7 @@ int fus_name_slice_action(struct fus_state_t *state){
 int fus_name_strlen_action(struct fus_state_t *state){
     NOT_YET_IMPLEMENTED()
 }
-int fus_name_strindexof_action(struct fus_state_t *state){
+int fus_name_strfind_action(struct fus_state_t *state){
     NOT_YET_IMPLEMENTED()
 }
 int fus_name_strconcat_action(struct fus_state_t *state){
