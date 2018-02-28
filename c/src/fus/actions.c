@@ -158,10 +158,25 @@ int fus_name_substr_action(struct fus_state_t *state){
     NOT_YET_IMPLEMENTED()
 }
 int fus_name_split_action(struct fus_state_t *state){
-    NOT_YET_IMPLEMENTED()
+    RET_IF_NZ(fus_arr_assert_len(state->stack, 2));
+    struct fus_value_t value_i;
+    RET_IF_NZ(fus_arr_pop(state->stack, &value_i));
+    struct fus_value_t value_arr = fus_arr_get_last(state->stack);
+    if(!fus_value_is_arr(state->fus, value_arr) || !fus_value_is_int(state->fus, value_i)){
+        fus_arr_set_last(state->stack, fus_value_name(state->fus->name_wrong_type));
+        return fus_arr_push(state->stack, fus_value_name(state->fus->name_wrong_type));
+    }
+
+    int i = value_i.u.i;
+    struct fus_arr_t *slice0 = fus_arr_slice(value_arr.u.a, 0, i);
+    if(slice0 == NULL)return 1;
+    struct fus_arr_t *slice1 = fus_arr_slice(value_arr.u.a, i, fus_arr_len(value_arr.u.a) - i);
+    if(slice1 == NULL)return 1;
+    fus_arr_set_last(state->stack, fus_value_arr(slice0));
+    return fus_arr_push(state->stack, fus_value_arr(slice1));
 }
 int fus_name_slice_action(struct fus_state_t *state){
-    RET_IF_NZ(fus_arr_assert_len(state->stack, 2));
+    RET_IF_NZ(fus_arr_assert_len(state->stack, 3));
     struct fus_value_t value_ilen;
     RET_IF_NZ(fus_arr_pop(state->stack, &value_ilen));
     struct fus_value_t value_i0;
