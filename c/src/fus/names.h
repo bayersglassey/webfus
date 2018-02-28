@@ -46,6 +46,7 @@ FUS_NAME(indexof)
 FUS_NAME(concat)
 FUS_NAME(substr)
 FUS_NAME(split)
+FUS_NAME(slice)
 FUS_NAME(push)
 FUS_OP(comma, ",")  /* alternate name for "push" */
 FUS_NAME(pop)

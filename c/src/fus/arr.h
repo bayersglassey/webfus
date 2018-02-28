@@ -44,6 +44,7 @@ int fus_arr_nip(struct fus_arr_t *a);
 int fus_arr_tuck(struct fus_arr_t *a);
 int fus_arr_over(struct fus_arr_t *a);
 int fus_arr_extend(struct fus_arr_t *a1, struct fus_arr_t *a2);
+struct fus_arr_t *fus_arr_slice(struct fus_arr_t *a, int i0, int ilen);
 
 
 #endif

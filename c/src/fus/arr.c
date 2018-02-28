@@ -308,3 +308,12 @@ int fus_arr_extend(struct fus_arr_t *a1, struct fus_arr_t *a2){
     return 0;
 }
 
+struct fus_arr_t *fus_arr_slice(struct fus_arr_t *a, int i0, int ilen){
+    struct fus_arr_t *slice = fus_arr_create(a->tag, ilen);
+    if(slice == NULL)return NULL;
+    for(int i = 0; i < ilen; i++){
+        fus_arr_set(slice, i, fus_arr_get(a, i0 + i));
+    }
+    return slice;
+}
+
