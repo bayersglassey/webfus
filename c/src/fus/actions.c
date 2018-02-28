@@ -112,7 +112,18 @@ int fus_name_indexof_action(struct fus_state_t *state){
     NOT_YET_IMPLEMENTED()
 }
 int fus_name_concat_action(struct fus_state_t *state){
-    NOT_YET_IMPLEMENTED()
+    RET_IF_NZ(fus_arr_assert_len(state->stack, 2));
+    struct fus_value_t value_arr2;
+    RET_IF_NZ(fus_arr_pop(state->stack, &value_arr2));
+    struct fus_value_t value_arr1 = fus_arr_get_last(state->stack);
+    if(!fus_value_is_arr(state->fus, value_arr1) || !fus_value_is_arr(state->fus, value_arr2)){
+        fus_arr_set_last(state->stack, fus_value_name(state->fus->name_wrong_type));
+        return 0;
+    }
+    RET_IF_NZ(fus_arr_mkunique(&value_arr1.u.a));
+    RET_IF_NZ(fus_arr_extend(value_arr1.u.a, value_arr2.u.a));
+    fus_arr_set_last(state->stack, value_arr1);
+    return 0;
 }
 int fus_name_substr_action(struct fus_state_t *state){
     NOT_YET_IMPLEMENTED()
