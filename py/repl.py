@@ -380,10 +380,16 @@ class State:
             i1 = i0 + ilen
             if type(s) is list:
                 assert s[0] == 'arr'
-                self.stack.append(mkarr(s[ARR_HEADER+i0:ARR_HEADER+i1]))
+                if i0 < 0 or i1 > len(s) - ARR_HEADER:
+                    self.stack.append('out_of_bounds')
+                else:
+                    self.stack.append(mkarr(s[ARR_HEADER+i0:ARR_HEADER+i1]))
             else:
                 assert s[0] == '"'
-                self.stack.append(mkstr(s[STR_HEADER+i0:STR_HEADER+i1]))
+                if i0 < 0 or i1 > len(s) - STR_HEADER:
+                    self.stack.append('out_of_bounds')
+                else:
+                    self.stack.append(mkstr(s[STR_HEADER+i0:STR_HEADER+i1]))
         elif action == 'indexof':
             s2 = self.stack.pop()
             s1 = self.stack.pop()
