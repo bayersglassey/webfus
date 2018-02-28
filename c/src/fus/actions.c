@@ -125,83 +125,6 @@ int fus_name_vals_action(struct fus_state_t *state){
 }
 
 
-int fus_name_len_action(struct fus_state_t *state){
-    UNARY_ARR_ACTION(state, value_arr)
-    fus_arr_set_last(state->stack, fus_value_int(fus_arr_len(value_arr.u.a)));
-    return 0;
-}
-int fus_name_indexof_action(struct fus_state_t *state){
-    RET_IF_NZ(fus_arr_assert_len(state->stack, 2));
-    struct fus_value_t value_x;
-    RET_IF_NZ(fus_arr_pop(state->stack, &value_x));
-    struct fus_value_t value_arr = fus_arr_get_last(state->stack);
-    if(!fus_value_is_arr(state->fus, value_arr)){
-        fus_arr_set_last(state->stack, fus_value_name(state->fus->name_wrong_type));
-        return 0;
-    }
-
-    int i = fus_arr_indexof(value_arr.u.a, value_x);
-    if(i < 0){
-        return fus_arr_push(state->stack, fus_value_name(state->fus->name_null));
-    }else{
-        return fus_arr_push(state->stack, fus_value_int(i));
-    }
-}
-int fus_name_concat_action(struct fus_state_t *state){
-    BINARY_ARR_ACTION(state, value_arr1, value_arr2)
-    RET_IF_NZ(fus_arr_mkunique(&value_arr1.u.a));
-    RET_IF_NZ(fus_arr_extend(value_arr1.u.a, value_arr2.u.a));
-    fus_arr_set_last(state->stack, value_arr1);
-    return 0;
-}
-int fus_name_substr_action(struct fus_state_t *state){
-    NOT_YET_IMPLEMENTED()
-}
-int fus_name_split_action(struct fus_state_t *state){
-    RET_IF_NZ(fus_arr_assert_len(state->stack, 2));
-    struct fus_value_t value_i;
-    RET_IF_NZ(fus_arr_pop(state->stack, &value_i));
-    struct fus_value_t value_arr = fus_arr_get_last(state->stack);
-    if(!fus_value_is_arr(state->fus, value_arr) || !fus_value_is_int(state->fus, value_i)){
-        fus_arr_set_last(state->stack, fus_value_name(state->fus->name_wrong_type));
-        return fus_arr_push(state->stack, fus_value_name(state->fus->name_wrong_type));
-    }
-
-    int i = value_i.u.i;
-    struct fus_arr_t *slice0 = fus_arr_slice(value_arr.u.a, 0, i);
-    if(slice0 == NULL)return 1;
-    struct fus_arr_t *slice1 = fus_arr_slice(value_arr.u.a, i, fus_arr_len(value_arr.u.a) - i);
-    if(slice1 == NULL)return 1;
-    fus_arr_set_last(state->stack, fus_value_arr(slice0));
-    return fus_arr_push(state->stack, fus_value_arr(slice1));
-}
-int fus_name_slice_action(struct fus_state_t *state){
-    RET_IF_NZ(fus_arr_assert_len(state->stack, 3));
-    struct fus_value_t value_ilen;
-    RET_IF_NZ(fus_arr_pop(state->stack, &value_ilen));
-    struct fus_value_t value_i0;
-    RET_IF_NZ(fus_arr_pop(state->stack, &value_i0));
-    struct fus_value_t value_arr = fus_arr_get_last(state->stack);
-    if(!fus_value_is_arr(state->fus, value_arr) || !fus_value_is_int(state->fus, value_i0) || !fus_value_is_int(state->fus, value_ilen)){
-        fus_arr_set_last(state->stack, fus_value_name(state->fus->name_wrong_type));
-        return 0;
-    }
-
-    int i0 = value_i0.u.i;
-    int ilen = value_ilen.u.i;
-    if(i0 < 0 || i0 + ilen > fus_arr_len(value_arr.u.a)){
-        fus_arr_set_last(state->stack, fus_value_name(state->fus->name_out_of_bounds));
-        return 0;
-    }
-
-    /* TODO: decide what it means if ilen<0 ...right now it's equivalent to ilen==0.
-    That's probably the best way to do it, really. */
-
-    struct fus_arr_t *slice = fus_arr_slice(value_arr.u.a, i0, ilen);
-    if(slice == NULL)return 1;
-    fus_arr_set_last(state->stack, fus_value_arr(slice));
-    return 0;
-}
 int fus_name_l_or_r_push_action(struct fus_state_t *state, bool is_l){
     RET_IF_NZ(fus_arr_assert_len(state->stack, 2));
     struct fus_value_t value_x;
@@ -251,6 +174,99 @@ int fus_name_lpush_action(struct fus_state_t *state){
 }
 int fus_name_lpop_action(struct fus_state_t *state){
     return fus_name_l_or_r_pop_action(state, true);
+}
+
+
+int fus_name_len_action(struct fus_state_t *state){
+    UNARY_ARR_ACTION(state, value_arr)
+    fus_arr_set_last(state->stack, fus_value_int(fus_arr_len(value_arr.u.a)));
+    return 0;
+}
+int fus_name_indexof_action(struct fus_state_t *state){
+    RET_IF_NZ(fus_arr_assert_len(state->stack, 2));
+    struct fus_value_t value_x;
+    RET_IF_NZ(fus_arr_pop(state->stack, &value_x));
+    struct fus_value_t value_arr = fus_arr_get_last(state->stack);
+    if(!fus_value_is_arr(state->fus, value_arr)){
+        fus_arr_set_last(state->stack, fus_value_name(state->fus->name_wrong_type));
+        return 0;
+    }
+
+    int i = fus_arr_indexof(value_arr.u.a, value_x);
+    if(i < 0){
+        return fus_arr_push(state->stack, fus_value_name(state->fus->name_null));
+    }else{
+        return fus_arr_push(state->stack, fus_value_int(i));
+    }
+}
+int fus_name_concat_action(struct fus_state_t *state){
+    BINARY_ARR_ACTION(state, value_arr1, value_arr2)
+    RET_IF_NZ(fus_arr_mkunique(&value_arr1.u.a));
+    RET_IF_NZ(fus_arr_extend(value_arr1.u.a, value_arr2.u.a));
+    fus_arr_set_last(state->stack, value_arr1);
+    return 0;
+}
+int fus_name_split_action(struct fus_state_t *state){
+    RET_IF_NZ(fus_arr_assert_len(state->stack, 2));
+    struct fus_value_t value_i;
+    RET_IF_NZ(fus_arr_pop(state->stack, &value_i));
+    struct fus_value_t value_arr = fus_arr_get_last(state->stack);
+    if(!fus_value_is_arr(state->fus, value_arr) || !fus_value_is_int(state->fus, value_i)){
+        fus_arr_set_last(state->stack, fus_value_name(state->fus->name_wrong_type));
+        return fus_arr_push(state->stack, fus_value_name(state->fus->name_wrong_type));
+    }
+
+    int i = value_i.u.i;
+    struct fus_arr_t *slice0 = fus_arr_slice(value_arr.u.a, 0, i);
+    if(slice0 == NULL)return 1;
+    struct fus_arr_t *slice1 = fus_arr_slice(value_arr.u.a, i, fus_arr_len(value_arr.u.a) - i);
+    if(slice1 == NULL)return 1;
+    fus_arr_set_last(state->stack, fus_value_arr(slice0));
+    return fus_arr_push(state->stack, fus_value_arr(slice1));
+}
+int fus_name_slice_action(struct fus_state_t *state){
+    RET_IF_NZ(fus_arr_assert_len(state->stack, 3));
+    struct fus_value_t value_ilen;
+    RET_IF_NZ(fus_arr_pop(state->stack, &value_ilen));
+    struct fus_value_t value_i0;
+    RET_IF_NZ(fus_arr_pop(state->stack, &value_i0));
+    struct fus_value_t value_arr = fus_arr_get_last(state->stack);
+    if(!fus_value_is_arr(state->fus, value_arr) || !fus_value_is_int(state->fus, value_i0) || !fus_value_is_int(state->fus, value_ilen)){
+        fus_arr_set_last(state->stack, fus_value_name(state->fus->name_wrong_type));
+        return 0;
+    }
+
+    int i0 = value_i0.u.i;
+    int ilen = value_ilen.u.i;
+    if(i0 < 0 || i0 + ilen > fus_arr_len(value_arr.u.a)){
+        fus_arr_set_last(state->stack, fus_value_name(state->fus->name_out_of_bounds));
+        return 0;
+    }
+
+    /* TODO: decide what it means if ilen<0 ...right now it's equivalent to ilen==0.
+    That's probably the best way to do it, really. */
+
+    struct fus_arr_t *slice = fus_arr_slice(value_arr.u.a, i0, ilen);
+    if(slice == NULL)return 1;
+    fus_arr_set_last(state->stack, fus_value_arr(slice));
+    return 0;
+}
+
+
+int fus_name_strlen_action(struct fus_state_t *state){
+    NOT_YET_IMPLEMENTED()
+}
+int fus_name_strindexof_action(struct fus_state_t *state){
+    NOT_YET_IMPLEMENTED()
+}
+int fus_name_strconcat_action(struct fus_state_t *state){
+    NOT_YET_IMPLEMENTED()
+}
+int fus_name_strsplit_action(struct fus_state_t *state){
+    NOT_YET_IMPLEMENTED()
+}
+int fus_name_strslice_action(struct fus_state_t *state){
+    NOT_YET_IMPLEMENTED()
 }
 
 
