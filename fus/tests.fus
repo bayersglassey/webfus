@@ -56,6 +56,7 @@ mkarr "a" .$ wrong_type == assert
 mkarr "a" ..$ wrong_type == assert wrong_type == assert
 "a" 1 .$ wrong_type == assert
 "a" 1 ..$ wrong_type == assert wrong_type == assert
+vars: a
 mkarr 1, 2, 3, ='a
 'a 0 .$ 1 == assert
 'a 1 .$ 2 == assert
@@ -104,6 +105,7 @@ drop
 "ok" p
 
 "Fun" p
+vars: f plus
 mkfun () (1 +) ='f
 'f 2 @ 3 == assert
 2 'f @@ 3 == assert
@@ -112,6 +114,7 @@ mkfun () (arg +) ='plus
 "ok" p
 
 "Fun-(nested)" p
+vars: f
 mkfun () (mkfun () () swap @) ='f
 'f 10 @ 10 == assert
 mkfun () (drop mkfun () ()) ='f
@@ -119,6 +122,7 @@ mkfun () (drop mkfun () ()) ='f
 "ok" p
 
 "Obj-methods" p
+vars: counter
 mkobj (count add)
     0 =.count
     mkfun () (..count arg + =.count) =.add
@@ -131,7 +135,8 @@ p
 "ok" p
 
 "Factorial" p
-mkobj (fac) mkfun () (='self arg dup 0 <= ?? (1) (dup 1 - 'self .@fac swap @ *)) =.fac ='math
+vars: math
+mkobj (fac) mkfun () (vars(self) ='self arg dup 0 <= ?? (1) (dup 1 - 'self .@fac swap @ *)) =.fac ='math
 'math .@fac 0 @  1 == assert
 'math .@fac 1 @  1 == assert
 'math .@fac 2 @  2 == assert
@@ -140,6 +145,7 @@ mkobj (fac) mkfun () (='self arg dup 0 <= ?? (1) (dup 1 - 'self .@fac swap @ *))
 "ok" p
 
 "Proc" p
+vars: p f
 mkproc()(1 return) ='p
 'p run 1 == assert
 mkfun()(pause return) ='f
@@ -148,7 +154,9 @@ mkfun()(pause return) ='f
 "ok" p
 
 "Iter" p
+    vars: range
     mkfun () :
+        vars: n
         ='n pause
         0 do :
             dup 'n < while
