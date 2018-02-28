@@ -347,16 +347,6 @@ class State:
             else:
                 assert x[0] == '"'
                 self.stack.append(len(x) - STR_HEADER)
-        elif action == 'indexof':
-            s2 = self.stack.pop()
-            s1 = self.stack.pop()
-            assert s1[0] == '"'
-            assert s2[0] == '"'
-            try:
-                i = s1[STR_HEADER:].index(s2[STR_HEADER:])
-            except ValueError:
-                i = 'null'
-            self.stack.append(i)
         elif action == 'concat':
             s2 = self.stack.pop()
             s1 = self.stack.pop()
@@ -394,6 +384,24 @@ class State:
             else:
                 assert s[0] == '"'
                 self.stack.append(mkstr(s[STR_HEADER+i0:STR_HEADER+i1]))
+        elif action == 'indexof':
+            s2 = self.stack.pop()
+            s1 = self.stack.pop()
+            if type(s1) is list:
+                assert s1[0] == 'arr'
+                try:
+                    i = s1[ARR_HEADER:].index(s2)
+                except ValueError:
+                    i = 'null'
+                self.stack.append(i)
+            else:
+                assert s1[0] == '"'
+                assert s2[0] == '"'
+                try:
+                    i = s1[STR_HEADER:].index(s2[STR_HEADER:])
+                except ValueError:
+                    i = 'null'
+                self.stack.append(i)
         elif action == 'push' or action == ',':
             x = self.stack.pop()
             y = self.stack.pop()

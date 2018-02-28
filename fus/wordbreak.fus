@@ -27,6 +27,7 @@ mkfun():
 ='search
 
 # test 'search:
+'search "Test text!" @ "lalala" @ null == assert
 'search "Test text!" @ "st tex" @
     pop "t!" == assert
     pop "Te" == assert
