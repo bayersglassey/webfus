@@ -403,6 +403,10 @@ class State:
             assert len(x) > ARR_HEADER
             self.stack.append(mkarr(x[ARR_HEADER+1:]))
             self.stack.append(x[ARR_HEADER])
+        elif action == 'vars':
+            vars = self.get_action()
+        elif action == 'rmvars':
+            vars = self.get_action()
         elif action == "'":
             x = self.get_action()
             y = self.vars[x]
