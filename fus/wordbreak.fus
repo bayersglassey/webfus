@@ -3,8 +3,11 @@
 # from the Postscript Language Tutorial and Cookbook.
 
 
+vars: getinterval search BreakIntoLines simpleProc DEBUG
+
 mkfun():
     # returns substring of 's from indices 'start to 'start + 'width
+    vars: s start length
     ='s
     arg ='start
     arg ='length
@@ -30,6 +33,7 @@ mkfun():
     # if found, returns array with 2 elements:
     #   portion of 's1 before start of 's2
     #   portion of 's2 after end of 's2
+    vars: s1 s2 i before after
     ='s1
     arg ='s2
     's1 's2 indexof ='i
@@ -52,6 +56,13 @@ len 0 == assert
 
 # BreakIntoLines:
 mkfun(getinterval search):
+    vars:
+        DEBUG proc linewidth textstring
+        stringwidth wordbreak breakwidth
+        curwidth lastwordbreak startchar
+        restoftext nextword wordwidth
+        lastchar
+
     ='DEBUG
     arg ='proc
     arg ='linewidth
@@ -125,6 +136,8 @@ mkobj (lines stringwidth addline finish)
     # This is the closest we can come to that: define an
     # object which stores some kind of state, and has the
     # ability to "render" the results.
+
+    vars: self line
 
     mkarr =.lines
     mkfun():

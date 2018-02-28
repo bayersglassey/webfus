@@ -1,5 +1,8 @@
 
+vars: range Dict
+
 mkfun () :
+    vars: n
     ='n pause
     0 do :
         dup 'n < while
@@ -17,6 +20,8 @@ mkobj (new get set)
 
     # get:
     mkfun (range) :
+        vars: Dict self items key i
+
         ='Dict
         arg dup ='self .items ='items
         arg ='key
@@ -37,6 +42,8 @@ mkobj (new get set)
 
     # set:
     mkfun (range) :
+        vars: Dict self items key val i
+
         ='Dict
         arg dup ='self .items ='items
         arg ='key

@@ -1,7 +1,10 @@
 
+vars: product resize Array
 
 # product
 mkfun () :
+    vars: arr prod i
+
     ='arr
     # arr -- array of ints
     # returns: product of those ints
@@ -26,6 +29,8 @@ mkfun () :
 
 # resize
 mkfun () :
+    vars: arr new_size
+
     ='arr arg ='new_size
     # resize arr to new_size
 
@@ -67,6 +72,8 @@ mkobj (new redim get_i get set)
 
     # redim
     mkfun (resize product) :
+        vars: Array self new_dims
+
         ='Array
         arg ='self
         arg ='new_dims
@@ -87,6 +94,8 @@ mkobj (new redim get_i get set)
 
     # get_i
     mkfun () :
+        vars: Array self v dims i v_i
+
         ='Array
         arg ='self
         arg ='v
@@ -112,6 +121,8 @@ mkobj (new redim get_i get set)
 
     # get
     mkfun () :
+        vars: Array self v i
+
         ='Array
         arg ='self
         arg ='v
@@ -122,6 +133,8 @@ mkobj (new redim get_i get set)
 
     # set
     mkfun () :
+        vars: Array self v new_val i
+
         ='Array
         arg ='self
         arg ='v
@@ -141,6 +154,7 @@ mkobj (new redim get_i get set)
 # test Array
 
 
+vars: new redim get set
 'Array
     dup .new ='new
     dup .@redim ='redim

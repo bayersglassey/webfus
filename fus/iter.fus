@@ -1,5 +1,8 @@
 
+vars: range
+
 mkfun () :
+    vars: n
     ='n pause
     0 do :
         dup 'n < while

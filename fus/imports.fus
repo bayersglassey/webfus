@@ -1,4 +1,6 @@
 
+vars: Dict Array
+
 import "../fus/dict.fus" ='Dict
 import "../fus/array.fus" ='Array
 
