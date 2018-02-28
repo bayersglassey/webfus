@@ -18,6 +18,10 @@ struct fus_arr_t *fus_arr_create(struct fus_name_t *tag, int n_values){
 }
 
 struct fus_arr_t *fus_arr_unique(struct fus_arr_t *a){
+    /* Returns an array with the same elements as a, and a refcount of 1.
+    That array might be a itself (if its refcount is already 1), or it might
+    a freshly allocated copy. */
+
     if(a == NULL)return NULL;
     if(a->refcount <= 1){
         if(a->refcount == 0){
@@ -148,6 +152,8 @@ void fus_arr_detach(struct fus_arr_t *a, bool free_when_refcount_zero){
 }
 
 int fus_arr_expand(struct fus_arr_t *a, bool left){
+    /* Allocates more memory without modifying the array's elements.
+    For now, just doubles the allocated memory. */
     int values_size = a->values_size;
     int new_values_size = values_size * 2;
     struct fus_value_t *new_values = realloc(a->values, sizeof(*new_values) * new_values_size);
@@ -256,7 +262,7 @@ int fus_arr_lpop(struct fus_arr_t *a, struct fus_value_t *value_ptr){
 }
 
 int fus_arr_swap(struct fus_arr_t *a){
-    // x y --> y x
+    /* x y --> y x */
     RET_IF_NZ(fus_arr_assert_len(a, 2));
     struct fus_value_t x = a->values[a->values_end-2];
     struct fus_value_t y = a->values[a->values_end-1];
@@ -266,7 +272,7 @@ int fus_arr_swap(struct fus_arr_t *a){
 }
 
 int fus_arr_nip(struct fus_arr_t *a){
-    // x y --> y
+    /* x y --> y */
     RET_IF_NZ(fus_arr_assert_len(a, 2));
     struct fus_value_t x = a->values[a->values_end-2];
     struct fus_value_t y = a->values[a->values_end-1];
@@ -277,7 +283,7 @@ int fus_arr_nip(struct fus_arr_t *a){
 }
 
 int fus_arr_tuck(struct fus_arr_t *a){
-    // x y --> y x y
+    /* x y --> y x y */
     RET_IF_NZ(fus_arr_assert_len(a, 2));
     struct fus_value_t x = a->values[a->values_end-2];
     struct fus_value_t y = a->values[a->values_end-1];
@@ -287,13 +293,14 @@ int fus_arr_tuck(struct fus_arr_t *a){
 }
 
 int fus_arr_over(struct fus_arr_t *a){
-    // x y --> x y x
+    /* x y --> x y x */
     RET_IF_NZ(fus_arr_assert_len(a, 2));
     struct fus_value_t x = a->values[a->values_end-2];
     return fus_arr_push(a, x);
 }
 
 int fus_arr_extend(struct fus_arr_t *a1, struct fus_arr_t *a2){
+    /* pushes all of a2's elements onto a1 */
     int a2_len = fus_arr_len(a2);
     int new_values_end = a1->values_end + a2_len;
     while(new_values_end >= a1->values_size){
@@ -309,6 +316,7 @@ int fus_arr_extend(struct fus_arr_t *a1, struct fus_arr_t *a2){
 }
 
 struct fus_arr_t *fus_arr_slice(struct fus_arr_t *a, int i0, int ilen){
+    /* returns a sub-array of a, starting at index i0 and with length ilen */
     struct fus_arr_t *slice = fus_arr_create(a->tag, ilen);
     if(slice == NULL)return NULL;
     for(int i = 0; i < ilen; i++){
