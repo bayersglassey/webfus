@@ -381,6 +381,19 @@ class State:
                 assert s[0] == '"'
                 self.stack.append(mkstr(s[STR_HEADER:STR_HEADER+i]))
                 self.stack.append(mkstr(s[STR_HEADER+i:]))
+        elif action == 'slice':
+            ilen = self.stack.pop()
+            i0 = self.stack.pop()
+            s = self.stack.pop()
+            assert type(i0) is int
+            assert type(ilen) is int
+            i1 = i0 + ilen
+            if type(s) is list:
+                assert s[0] == 'arr'
+                self.stack.append(mkarr(s[ARR_HEADER+i0:ARR_HEADER+i1]))
+            else:
+                assert s[0] == '"'
+                self.stack.append(mkstr(s[STR_HEADER+i0:STR_HEADER+i1]))
         elif action == 'push' or action == ',':
             x = self.stack.pop()
             y = self.stack.pop()

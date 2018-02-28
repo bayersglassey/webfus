@@ -3,28 +3,7 @@
 # from the Postscript Language Tutorial and Cookbook.
 
 
-vars: getinterval search BreakIntoLines simpleProc DEBUG
-
-mkfun():
-    # returns substring of 's from indices 'start to 'start + 'width
-    vars: s start length
-    ='s
-    arg ='start
-    arg ='length
-    's
-        'start split nip
-        'length split drop
-    return
-
-    # Faster version:
-    #   arg split snip
-    #   arg split drop
-    #   return
-
-='getinterval
-
-# test 'getinterval:
-'getinterval "Test text!" @ 2 @ 6 @ "st tex" == assert
+vars: search BreakIntoLines simpleProc DEBUG
 
 
 mkfun():
@@ -55,7 +34,7 @@ len 0 == assert
 
 
 # BreakIntoLines:
-mkfun(getinterval search):
+mkfun(search):
     vars:
         DEBUG proc linewidth textstring
         stringwidth wordbreak breakwidth
@@ -97,10 +76,10 @@ mkfun(getinterval search):
 
         'curwidth 'wordwidth + 'linewidth > ?? :
             'proc .@addline
-                'getinterval
-                'textstring @
-                'startchar @
-                'lastwordbreak 'startchar - @
+                'textstring
+                'startchar
+                'lastwordbreak 'startchar -
+                slice
             @ ='proc
             'lastwordbreak ='startchar
             'wordwidth 'breakwidth + ='curwidth
@@ -117,10 +96,10 @@ mkfun(getinterval search):
 
     'textstring len ='lastchar
     'proc .@addline
-        'getinterval
-        'textstring @
-        'startchar @
-        'lastchar 'startchar - @
+        'textstring
+        'startchar
+        'lastchar 'startchar -
+        slice
     @ ='proc
 
     'proc .@finish return
