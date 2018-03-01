@@ -7,6 +7,18 @@ It's a little programming language.
 Minimalist like C or LISP! Robuster than the former, but flatter than the latter.
 I plan to write a game or two in it, and maybe some web apps.
 
+Hello world etc:
+
+```
+mkproc(getline putline exit):
+    vars: name
+    'putline "Hello world." @ yield
+    'getline "Name please: " @ yield arg ='name pause
+    'putline "Hello, " 'name strconcat @ yield
+    'exit 0 @ return
+='hello
+```
+
 This repo contains simultaneous implementations in Python, C, and Javascript.
 There is a common test suite (fus/tests.fus) to ensure that the implementations are mutually consistent.
 The plan is to have them all be able to pass code and objects back and forth
