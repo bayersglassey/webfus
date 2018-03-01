@@ -9,7 +9,8 @@ I plan to write a game or two in it, and maybe some web apps.
 
 This repo contains simultaneous implementations in Python, C, and Javascript.
 There is a common test suite (fus/tests.fus) to ensure that the implementations are mutually consistent.
-The plan is to have them all be able to pass code and objects back and forth.
+The plan is to have them all be able to pass code and objects back and forth
+(because [code](#code-and-program-state) is [data](doc/format.md)).
 
 ## How do I run it
 
