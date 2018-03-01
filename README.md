@@ -4,16 +4,19 @@
 
 It's a little programming language.
 
-The code is also a data structure, and is very easy to parse.
+Minimalist like C or LISP! Robuster than the former, but flatter than the latter.
+I plan to write a game or two in it, and maybe some web apps.
 
-It's being implemented in Python, C, and Javascript.
-The plan is to have them all be able to pass code and objects back and forth, with the behaviour exactly the same for each implementation.
-There is a common test suite (fus/tests.fus) to ensure that the implementations are consistent with one another.
-
+This repo contains simultaneous implementations in Python, C, and Javascript.
+There is a common test suite (fus/tests.fus) to ensure that the implementations are mutually consistent.
+The plan is to have them all be able to pass code and objects back and forth.
 
 ## How do I run it
 
-The Python implementation can be run.
+### Python
+
+New language features go into the Python implementation first (because it's just soooo easy).
+So it should always pass the full test suite.
 
 ```
 cd py
@@ -24,9 +27,9 @@ python repl.py     # run the REPL
 python repl.py -f ../fus/array.fus
 ```
 
-The C implementation is under construction. The instruction set is only partially implemented.
+### C
 
-It can be compiled and run like so:
+Under construction! Gets about halfway through the test suite.
 
 ```
 cd c
@@ -40,8 +43,9 @@ cd c
 ./main -f ../fus/array.fus -r
 ```
 
-The Javascript implementation hasn't been started yet (other than a skeleton of the parser).
+### Javascript
 
+The Javascript implementation just has a skeleton of the parser for now.
 
 ## What does it look like
 
