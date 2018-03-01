@@ -81,3 +81,20 @@ int fus_obj_set(struct fus_arr_t *a, struct fus_name_t *name, struct fus_value_t
     return 2;
 }
 
+struct fus_value_t fus_obj_get_i(struct fus_arr_t *a, int i){
+    int j = i*2 + 1;
+    return fus_arr_get(a, j);
+}
+
+struct fus_value_t fus_obj_rip_i(struct fus_arr_t *a, struct fus_t *fus, int i){
+    int j = i*2 + 1;
+    struct fus_value_t value = fus_arr_get(a, j);
+    fus_arr_set_weak(a, j, fus_value_name(fus->name_null));
+    return value;
+}
+
+void fus_obj_set_i(struct fus_arr_t *a, int i, struct fus_value_t value){
+    int j = i*2 + 1;
+    fus_arr_set(a, j, value);
+}
+

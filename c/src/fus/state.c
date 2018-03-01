@@ -212,12 +212,37 @@ int fus_state_pop_frame(struct fus_state_t *state, struct fus_value_t ret){
 
 /* FUNLIKES (FUN, PROC, ITER) */
 
-int fus_state_as_funlike(struct fus_state_t *state, struct fus_arr_t **a_ptr, struct fus_name_t *tag){
-    return 0;
+struct fus_arr_t *fus_state_as_funlike(struct fus_state_t *state, struct fus_name_t *tag){
+    /* Creates a funlike based on state's current frame.
+    NOTE: resulting funlike will own its stack, vars, etc.
+    So state's current frame needs to be popped immediately after using this function,
+    since state always assumes its frames' stacks, vars, etc are unique. */
+    struct fus_arr_t *a = fus_fun_create(state->fus, tag, state->stack, state->vars, state->code, state->code_i, state->callstack);
+    return a;
 }
 
-int fus_state_mkfunlike(struct fus_state_t *state, struct fus_arr_t **a_ptr, struct fus_name_t *tag, struct fus_arr_t *code, struct fus_arr_t *upvars){
-    return 0;
+struct fus_arr_t *fus_state_mkfunlike(struct fus_state_t *state, struct fus_name_t *tag, struct fus_arr_t *code, struct fus_arr_t *upvars){
+    /* create the funlike's "vars" obj */
+    struct fus_arr_t *vars = fus_obj_create(state->fus, upvars);
+    if(vars == NULL)return NULL;
+    int n_upvars = fus_arr_len(upvars);
+    for(int i = 0; i < n_upvars; i++){
+        struct fus_value_t value_key = fus_arr_get(upvars, i);
+        struct fus_value_t value_val;
+        int e = fus_obj_get(state->vars, value_key.u.name, &value_val);
+        if(e != 0){
+            ERR_INFO();
+            fprintf(stderr, "Could not find upvar: ");
+            fus_value_show_simple(stderr, value_key);
+            fprintf(stderr, "\n");
+            return NULL;
+        }
+        fus_obj_set_i(vars, i, value_val);
+    }
+
+    /* create the funlike */
+    struct fus_arr_t *a = fus_fun_create(state->fus, tag, NULL, vars, code, 0, NULL);
+    return a;
 }
 
 int fus_state_load_funlike(struct fus_state_t *state, struct fus_arr_t *a){

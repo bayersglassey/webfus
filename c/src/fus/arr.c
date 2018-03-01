@@ -204,6 +204,19 @@ void fus_arr_set_last(struct fus_arr_t *a, struct fus_value_t value){
     fus_arr_set(a, a->values_end - 1, value);
 }
 
+/* "weak" versions of arr_set: don't free the value being overwritten */
+void fus_arr_set_weak(struct fus_arr_t *a, int i, struct fus_value_t value){
+    fus_value_attach(value);
+    fus_value_detach(a->values[a->values_start + i], false);
+    a->values[a->values_start + i] = value;
+}
+void fus_arr_set_first_weak(struct fus_arr_t *a, struct fus_value_t value){
+    fus_arr_set_weak(a, a->values_start, value);
+}
+void fus_arr_set_last_weak(struct fus_arr_t *a, struct fus_value_t value){
+    fus_arr_set_weak(a, a->values_end - 1, value);
+}
+
 void fus_arr_clear(struct fus_arr_t *a){
     for(int i = a->values_start; i < a->values_end; i++){
         fus_value_detach(a->values[i], true);

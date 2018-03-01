@@ -29,8 +29,8 @@ int fus_state_clear_frame(struct fus_state_t *state);
 int fus_state_push_frame(struct fus_state_t *state);
 int fus_state_pop_frame(struct fus_state_t *state, struct fus_value_t ret);
 
-int fus_state_as_funlike(struct fus_state_t *state, struct fus_arr_t **a_ptr, struct fus_name_t *tag);
-int fus_state_mkfunlike(struct fus_state_t *state, struct fus_arr_t **a_ptr, struct fus_name_t *tag, struct fus_arr_t *code, struct fus_arr_t *upvars);
+struct fus_arr_t *fus_state_as_funlike(struct fus_state_t *state, struct fus_name_t *tag);
+struct fus_arr_t *fus_state_mkfunlike(struct fus_state_t *state, struct fus_name_t *tag, struct fus_arr_t *code, struct fus_arr_t *upvars);
 int fus_state_load_funlike(struct fus_state_t *state, struct fus_arr_t *a);
 
 int fus_state_get_action(struct fus_state_t *state, bool local, bool *stop_ptr, struct fus_value_t *action_ptr);
