@@ -688,16 +688,50 @@ int fus_name_do_action(struct fus_state_t *state){
     return 0;
 }
 int fus_name_while_action(struct fus_state_t *state){
-    NOT_YET_IMPLEMENTED()
+    RET_IF_NZ(fus_arr_assert_len(state->stack, 1));
+    struct fus_value_t value_cond;
+    RET_IF_NZ(fus_arr_pop(state->stack, &value_cond));
+    bool cond = true;
+    if(!fus_value_is_name(state->fus, value_cond)){
+        ERR_INFO();
+        fprintf(stderr, "Expected bool, got: ");
+        fus_value_show_simple(stderr, value_cond);
+        fprintf(stderr, "\n");
+        cond = false;
+    }else{
+        cond = value_cond.u.name == state->fus->name_true;
+    }
+    if(!cond){
+        RET_IF_NZ(fus_state_pop_code(state));
+    }
+    return 0;
 }
 int fus_name_break_action(struct fus_state_t *state){
-    NOT_YET_IMPLEMENTED()
+    struct fus_value_t value_n;
+    RET_IF_NZ(fus_state_get_action(state, true, NULL, &value_n));
+    ASSERT_TYPE(state->fus, value_n, fus_value_is_int)
+
+    int n = value_n.u.i;
+    for(int i = 0; i < n; i++){
+        RET_IF_NZ(fus_state_pop_code(state));
+    }
+    return 0;
 }
 int fus_name_continue_action(struct fus_state_t *state){
-    NOT_YET_IMPLEMENTED()
+    struct fus_value_t value_n;
+    RET_IF_NZ(fus_state_get_action(state, true, NULL, &value_n));
+    ASSERT_TYPE(state->fus, value_n, fus_value_is_int)
+
+    int n = value_n.u.i;
+    for(int i = 0; i < n; i++){
+        RET_IF_NZ(fus_state_pop_code(state));
+    }
+    state->code_i = 0;
+    return 0;
 }
 int fus_name_loop_action(struct fus_state_t *state){
-    NOT_YET_IMPLEMENTED()
+    state->code_i = 0;
+    return 0;
 }
 int fus_name_ifthen_action(struct fus_state_t *state){
     NOT_YET_IMPLEMENTED()
