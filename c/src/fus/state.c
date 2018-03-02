@@ -206,6 +206,8 @@ int fus_state_pop_frame(struct fus_state_t *state, struct fus_value_t ret){
     RET_IF_NZ(fus_state_set_code(state, value_code.u.a));
     RET_IF_NZ(fus_state_set_code_i(state, value_code_i.u.i));
     RET_IF_NZ(fus_state_set_callstack(state, value_callstack.u.a));
+
+    RET_IF_NZ(fus_arr_push(state->stack, ret));
     return 0;
 }
 
@@ -221,8 +223,7 @@ struct fus_arr_t *fus_state_as_funlike(struct fus_state_t *state, struct fus_nam
     return a;
 }
 
-struct fus_arr_t *fus_state_mkfunlike(struct fus_state_t *state, struct fus_name_t *tag, struct fus_arr_t *code, struct fus_arr_t *upvars){
-    /* create the funlike's "vars" obj */
+struct fus_arr_t *fus_state_collect_upvars(struct fus_state_t *state, struct fus_arr_t *upvars){
     struct fus_arr_t *vars = fus_obj_create(state->fus, upvars);
     if(vars == NULL)return NULL;
     int n_upvars = fus_arr_len(upvars);
@@ -239,6 +240,13 @@ struct fus_arr_t *fus_state_mkfunlike(struct fus_state_t *state, struct fus_name
         }
         fus_obj_set_i(vars, i, value_val);
     }
+    return vars;
+}
+
+struct fus_arr_t *fus_state_mkfunlike(struct fus_state_t *state, struct fus_name_t *tag, struct fus_arr_t *code, struct fus_arr_t *upvars){
+    /* create the funlike's "vars" obj */
+    struct fus_arr_t *vars = fus_state_collect_upvars(state, upvars);
+    if(vars == NULL)return NULL;
 
     /* create the funlike */
     struct fus_arr_t *a = fus_fun_create(state->fus, tag, NULL, vars, code, 0, NULL);

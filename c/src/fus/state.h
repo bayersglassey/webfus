@@ -21,6 +21,14 @@ struct fus_state_t {
 
 struct fus_state_t *fus_state_create(struct fus_t *fus);
 
+void fus_state_print_framestack_trace(FILE *f, struct fus_state_t *state);
+
+int fus_state_set_stack(struct fus_state_t *state, struct fus_arr_t *stack);
+int fus_state_set_vars(struct fus_state_t *state, struct fus_arr_t *vars);
+int fus_state_set_code(struct fus_state_t *state, struct fus_arr_t *code);
+int fus_state_set_code_i(struct fus_state_t *state, int code_i);
+int fus_state_set_callstack(struct fus_state_t *state, struct fus_arr_t *callstack);
+
 int fus_state_load_code(struct fus_state_t *state, struct fus_arr_t *code);
 int fus_state_push_code(struct fus_state_t *state, struct fus_arr_t *code);
 int fus_state_pop_code(struct fus_state_t *state);
@@ -30,6 +38,7 @@ int fus_state_push_frame(struct fus_state_t *state);
 int fus_state_pop_frame(struct fus_state_t *state, struct fus_value_t ret);
 
 struct fus_arr_t *fus_state_as_funlike(struct fus_state_t *state, struct fus_name_t *tag);
+struct fus_arr_t *fus_state_collect_upvars(struct fus_state_t *state, struct fus_arr_t *upvars);
 struct fus_arr_t *fus_state_mkfunlike(struct fus_state_t *state, struct fus_name_t *tag, struct fus_arr_t *code, struct fus_arr_t *upvars);
 int fus_state_load_funlike(struct fus_state_t *state, struct fus_arr_t *a);
 

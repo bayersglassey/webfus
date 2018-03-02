@@ -107,9 +107,6 @@ int fus_name_mkobj_action(struct fus_state_t *state){
     if(a == NULL)return 1;
     return fus_arr_push(state->stack, fus_value_arr(a));
 }
-int fus_name_scope_action(struct fus_state_t *state){
-    NOT_YET_IMPLEMENTED()
-}
 int fus_name_mkfunlike_action(struct fus_state_t *state, struct fus_name_t *tag){
     struct fus_value_t value_upvars;
     RET_IF_NZ(fus_state_get_action(state, true, NULL, &value_upvars));
@@ -119,9 +116,24 @@ int fus_name_mkfunlike_action(struct fus_state_t *state, struct fus_name_t *tag)
     RET_IF_NZ(fus_state_get_action(state, true, NULL, &value_code));
     ASSERT_TYPE(state->fus, value_code, fus_value_is_arr)
 
-    struct fus_arr_t *a = fus_state_mkfunlike(state, tag, value_code.u.a, value_upvars.u.a);
-    if(a == NULL)return 1;
-    return fus_arr_push(state->stack, fus_value_arr(a));
+    if(tag == NULL){
+        /* Get upvars */
+        struct fus_arr_t *vars = fus_state_collect_upvars(state, value_upvars.u.a);
+        if(vars == NULL)return 1;
+
+        /* Push a new frame (scope), instead of creating a funlike object */
+        RET_IF_NZ(fus_state_push_frame(state));
+        fus_state_set_vars(state, vars);
+        fus_state_set_code(state, value_code.u.a);
+    }else{
+        struct fus_arr_t *a = fus_state_mkfunlike(state, tag, value_code.u.a, value_upvars.u.a);
+        if(a == NULL)return 1;
+        RET_IF_NZ(fus_arr_push(state->stack, fus_value_arr(a)));
+    }
+    return 0;
+}
+int fus_name_scope_action(struct fus_state_t *state){
+    return fus_name_mkfunlike_action(state, NULL);
 }
 int fus_name_mkfun_action(struct fus_state_t *state){
     return fus_name_mkfunlike_action(state, state->fus->name_fun);
@@ -494,13 +506,24 @@ int fus_name_methcall_action(struct fus_state_t *state){
     NOT_YET_IMPLEMENTED()
 }
 int fus_name_arg_action(struct fus_state_t *state){
-    NOT_YET_IMPLEMENTED()
+    struct fus_arr_t *a = fus_state_as_funlike(state, state->fus->name_fun);
+    if(a == NULL)return 1;
+    return fus_state_pop_frame(state, fus_value_arr(a));
 }
 int fus_name_return_action(struct fus_state_t *state){
-    NOT_YET_IMPLEMENTED()
+    struct fus_value_t value;
+    RET_IF_NZ(fus_arr_pop(state->stack, &value));
+    return fus_state_pop_frame(state, value);
 }
 int fus_name_yield_action(struct fus_state_t *state){
-    NOT_YET_IMPLEMENTED()
+    struct fus_arr_t *a = fus_state_as_funlike(state, state->fus->name_iter);
+    if(a == NULL)return 1;
+    return fus_state_pop_frame(state, fus_value_arr(a));
+}
+int fus_name_pause_action(struct fus_state_t *state){
+    struct fus_arr_t *a = fus_state_as_funlike(state, state->fus->name_proc);
+    if(a == NULL)return 1;
+    return fus_state_pop_frame(state, fus_value_arr(a));
 }
 int fus_name_next_action(struct fus_state_t *state){
     NOT_YET_IMPLEMENTED()

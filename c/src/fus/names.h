@@ -77,6 +77,7 @@ FUS_OP(methcall, ".@")
 FUS_NAME(arg)
 FUS_NAME(return)
 FUS_NAME(yield)
+FUS_NAME(pause)
 FUS_NAME(next)
 
 FUS_NAME(p)
