@@ -70,6 +70,7 @@ int fus_state_set_callstack(struct fus_state_t *state, struct fus_arr_t *callsta
 void fus_state_print_call_trace(FILE *f, int depth, struct fus_arr_t *code, int code_i){
     int code_len = fus_arr_len(code);
 
+    fprintf(f, "\n");
     print_tabs(f, depth);
     fprintf(f, "# Call:\n");
 
@@ -121,13 +122,15 @@ void fus_state_print_framestack_trace(FILE *f, struct fus_state_t *state){
 
     int framestack_len = fus_arr_len(state->framestack);
     for(int i = 0; i < framestack_len; i += FUS_FRAMESTACK_ENTRY_SIZE){
+        fprintf(f, "\n");
+
         struct fus_value_t value_stack = fus_arr_get(state->framestack, i + 0);
         struct fus_value_t value_vars = fus_arr_get(state->framestack, i + 1);
         struct fus_value_t value_code = fus_arr_get(state->framestack, i + 2);
         struct fus_value_t value_code_i = fus_arr_get(state->framestack, i + 3);
         struct fus_value_t value_callstack = fus_arr_get(state->framestack, i + 4);
 
-        fus_state_print_frame_trace(f, 0, value_code.u.a, value_code_i.u.i, value_callstack.u.a);
+        fus_state_print_frame_trace(f, i+1, value_code.u.a, value_code_i.u.i, value_callstack.u.a);
     }
 }
 
