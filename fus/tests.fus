@@ -151,10 +151,8 @@ mkobj (count add)
     mkfun () (..count arg + =.count) =.add
 ='counter
 'counter .count 0 == assert
-'counter
-    .@add 1 @ dup .count 1 == assert
-    .@add 1 @ dup .count 2 == assert
-p
+'counter .@add 1 @ .count 1 == assert
+'counter .@add 1 @ .@add 1 @ .count 2 == assert
 "ok" p
 
 "Factorial" p
