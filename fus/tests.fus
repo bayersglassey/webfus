@@ -119,6 +119,14 @@ drop
 "Al" "lo!" strconcat "Allo!" == assert
 "ok" p
 
+"Control" p
+mkarr do(do(break 0  1,) 1,) 1, len 3 == assert
+mkarr do(do(break 1  1,) 1,) 1, len 2 == assert
+mkarr do(do(break 2  1,) 1,) 1, len 1 == assert
+mkarr 3 do(dup 0 > while swap 1, swap 1 - loop) 0 == assert len 3 == assert
+mkarr 3 do(dup 0 > while swap 1, swap 1 - continue 0) 0 == assert len 3 == assert
+"ok" p
+
 "Fun" p
 vars: f plus
 mkfun () (1 +) ='f
