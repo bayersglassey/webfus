@@ -20,14 +20,13 @@ struct fus_state_t {
 };
 
 struct fus_state_t *fus_state_create(struct fus_t *fus);
-
-void fus_state_print_framestack_trace(FILE *f, struct fus_state_t *state);
-
 int fus_state_set_stack(struct fus_state_t *state, struct fus_arr_t *stack);
 int fus_state_set_vars(struct fus_state_t *state, struct fus_arr_t *vars);
 int fus_state_set_code(struct fus_state_t *state, struct fus_arr_t *code);
 int fus_state_set_code_i(struct fus_state_t *state, int code_i);
 int fus_state_set_callstack(struct fus_state_t *state, struct fus_arr_t *callstack);
+
+void fus_state_print_framestack_trace(FILE *f, struct fus_state_t *state);
 
 int fus_state_load_code(struct fus_state_t *state, struct fus_arr_t *code);
 int fus_state_push_code(struct fus_state_t *state, struct fus_arr_t *code);

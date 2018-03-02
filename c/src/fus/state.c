@@ -31,6 +31,42 @@ struct fus_state_t *fus_state_create(struct fus_t *fus){
     return state;
 }
 
+int fus_state_set_stack(struct fus_state_t *state, struct fus_arr_t *stack){
+    fus_arr_detach(state->stack, true);
+    RET_IF_NZ(fus_arr_mkunique(&stack));
+    state->stack = stack;
+    return 0;
+}
+
+int fus_state_set_vars(struct fus_state_t *state, struct fus_arr_t *vars){
+    fus_arr_detach(state->vars, true);
+    RET_IF_NZ(fus_arr_mkunique(&vars));
+    state->vars = vars;
+    return 0;
+}
+
+int fus_state_set_code(struct fus_state_t *state, struct fus_arr_t *code){
+    fus_arr_detach(state->code, true);
+    RET_IF_NZ(fus_arr_mkunique(&code));
+    state->code = code;
+    return 0;
+}
+
+int fus_state_set_code_i(struct fus_state_t *state, int code_i){
+    state->code_i = code_i;
+    return 0;
+}
+
+int fus_state_set_callstack(struct fus_state_t *state, struct fus_arr_t *callstack){
+    fus_arr_detach(state->callstack, true);
+    RET_IF_NZ(fus_arr_mkunique(&callstack));
+    state->callstack = callstack;
+    return 0;
+}
+
+
+/* TRACE PRINTING */
+
 void fus_state_print_call_trace(FILE *f, int depth, struct fus_arr_t *code, int code_i){
     int code_len = fus_arr_len(code);
 
@@ -93,39 +129,6 @@ void fus_state_print_framestack_trace(FILE *f, struct fus_state_t *state){
 
         fus_state_print_frame_trace(f, 0, value_code.u.a, value_code_i.u.i, value_callstack.u.a);
     }
-}
-
-int fus_state_set_stack(struct fus_state_t *state, struct fus_arr_t *stack){
-    fus_arr_detach(state->stack, true);
-    RET_IF_NZ(fus_arr_mkunique(&stack));
-    state->stack = stack;
-    return 0;
-}
-
-int fus_state_set_vars(struct fus_state_t *state, struct fus_arr_t *vars){
-    fus_arr_detach(state->vars, true);
-    RET_IF_NZ(fus_arr_mkunique(&vars));
-    state->vars = vars;
-    return 0;
-}
-
-int fus_state_set_code(struct fus_state_t *state, struct fus_arr_t *code){
-    fus_arr_detach(state->code, true);
-    RET_IF_NZ(fus_arr_mkunique(&code));
-    state->code = code;
-    return 0;
-}
-
-int fus_state_set_code_i(struct fus_state_t *state, int code_i){
-    state->code_i = code_i;
-    return 0;
-}
-
-int fus_state_set_callstack(struct fus_state_t *state, struct fus_arr_t *callstack){
-    fus_arr_detach(state->callstack, true);
-    RET_IF_NZ(fus_arr_mkunique(&callstack));
-    state->callstack = callstack;
-    return 0;
 }
 
 
