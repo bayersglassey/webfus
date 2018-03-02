@@ -500,7 +500,38 @@ int fus_name_arr_set_action(struct fus_state_t *state){
 
 
 int fus_name_apply_action(struct fus_state_t *state){
-    NOT_YET_IMPLEMENTED()
+    RET_IF_NZ(fus_arr_assert_len(state->stack, 2));
+
+    /* Get value to be passed */
+    struct fus_value_t value_x;
+    RET_IF_NZ(fus_arr_pop(state->stack, &value_x));
+
+    /* Get function */
+    struct fus_value_t value_f;
+    RET_IF_NZ(fus_arr_pop(state->stack, &value_f));
+
+    if(!fus_value_is_fun(state->fus, value_f)){
+        RET_IF_NZ(fus_arr_push(state->stack, fus_value_name(state->fus->name_wrong_type)));
+        return 0;
+    }
+    return fus_state_apply(state, value_f.u.a, value_x);
+}
+int fus_name_reverseapply_action(struct fus_state_t *state){
+    RET_IF_NZ(fus_arr_assert_len(state->stack, 2));
+
+    /* Get function */
+    struct fus_value_t value_f;
+    RET_IF_NZ(fus_arr_pop(state->stack, &value_f));
+
+    /* Get value to be passed */
+    struct fus_value_t value_x;
+    RET_IF_NZ(fus_arr_pop(state->stack, &value_x));
+
+    if(!fus_value_is_fun(state->fus, value_f)){
+        RET_IF_NZ(fus_arr_push(state->stack, fus_value_name(state->fus->name_wrong_type)));
+        return 0;
+    }
+    return fus_state_apply(state, value_f.u.a, value_x);
 }
 int fus_name_methcall_action(struct fus_state_t *state){
     NOT_YET_IMPLEMENTED()

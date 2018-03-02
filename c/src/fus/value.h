@@ -33,6 +33,9 @@ bool fus_value_is_name(struct fus_t *fus, struct fus_value_t value);
 bool fus_value_is_bool(struct fus_t *fus, struct fus_value_t value);
 bool fus_value_is_arr(struct fus_t *fus, struct fus_value_t value);
 bool fus_value_is_obj(struct fus_t *fus, struct fus_value_t value);
+bool fus_value_is_fun(struct fus_t *fus, struct fus_value_t value);
+bool fus_value_is_proc(struct fus_t *fus, struct fus_value_t value);
+bool fus_value_is_iter(struct fus_t *fus, struct fus_value_t value);
 bool fus_value_eq(struct fus_value_t value_x, struct fus_value_t value_y);
 
 #endif

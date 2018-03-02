@@ -211,6 +211,12 @@ int fus_state_pop_frame(struct fus_state_t *state, struct fus_value_t ret){
     return 0;
 }
 
+int fus_state_apply(struct fus_state_t *state, struct fus_arr_t *f, struct fus_value_t x){
+    RET_IF_NZ(fus_state_push_frame(state));
+    RET_IF_NZ(fus_state_load_funlike(state, f));
+    return fus_arr_push(state->stack, x);
+}
+
 
 /* FUNLIKES (FUN, PROC, ITER) */
 
@@ -254,6 +260,11 @@ struct fus_arr_t *fus_state_mkfunlike(struct fus_state_t *state, struct fus_name
 }
 
 int fus_state_load_funlike(struct fus_state_t *state, struct fus_arr_t *a){
+    RET_IF_NZ(fus_state_set_stack(state, fus_arr_get(a, FUS_FUN_FIELD_STACK).u.a));
+    RET_IF_NZ(fus_state_set_vars(state, fus_arr_get(a, FUS_FUN_FIELD_VARS).u.a));
+    RET_IF_NZ(fus_state_set_code(state, fus_arr_get(a, FUS_FUN_FIELD_CODE).u.a));
+    RET_IF_NZ(fus_state_set_code_i(state, fus_arr_get(a, FUS_FUN_FIELD_CODE_I).u.i));
+    RET_IF_NZ(fus_state_set_callstack(state, fus_arr_get(a, FUS_FUN_FIELD_CALLSTACK).u.a));
     return 0;
 }
 

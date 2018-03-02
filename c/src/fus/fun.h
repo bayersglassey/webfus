@@ -1,6 +1,13 @@
 #ifndef _FUS_FUN_H_
 #define _FUS_FUN_H_
 
+#define FUS_FUN_FIELD_STACK  0
+#define FUS_FUN_FIELD_VARS   1
+#define FUS_FUN_FIELD_CODE   2
+#define FUS_FUN_FIELD_CODE_I     3
+#define FUS_FUN_FIELD_CALLSTACK  4
+#define FUS_FUN_FIELDS           5
+
 #include "fus.h"
 
 

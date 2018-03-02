@@ -73,6 +73,7 @@ FUS_OP(arr_rip, "..$")
 FUS_OP(arr_set, "=.$")
 
 FUS_OP(apply, "@")
+FUS_OP(reverseapply, "@@")
 FUS_OP(methcall, ".@")
 FUS_NAME(arg)
 FUS_NAME(return)

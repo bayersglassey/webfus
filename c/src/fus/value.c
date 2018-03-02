@@ -88,6 +88,15 @@ bool fus_value_is_arr(struct fus_t *fus, struct fus_value_t value){
 bool fus_value_is_obj(struct fus_t *fus, struct fus_value_t value){
     return fus_value_is_tagged(fus, value, fus->name_obj);
 }
+bool fus_value_is_fun(struct fus_t *fus, struct fus_value_t value){
+    return fus_value_is_tagged(fus, value, fus->name_fun);
+}
+bool fus_value_is_proc(struct fus_t *fus, struct fus_value_t value){
+    return fus_value_is_tagged(fus, value, fus->name_proc);
+}
+bool fus_value_is_iter(struct fus_t *fus, struct fus_value_t value){
+    return fus_value_is_tagged(fus, value, fus->name_iter);
+}
 
 bool fus_value_eq(struct fus_value_t value_x, struct fus_value_t value_y){
     if(value_x.type != value_y.type)return false;

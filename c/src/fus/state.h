@@ -36,6 +36,7 @@ int fus_state_pop_code(struct fus_state_t *state);
 int fus_state_clear_frame(struct fus_state_t *state);
 int fus_state_push_frame(struct fus_state_t *state);
 int fus_state_pop_frame(struct fus_state_t *state, struct fus_value_t ret);
+int fus_state_apply(struct fus_state_t *state, struct fus_arr_t *f, struct fus_value_t x);
 
 struct fus_arr_t *fus_state_as_funlike(struct fus_state_t *state, struct fus_name_t *tag);
 struct fus_arr_t *fus_state_collect_upvars(struct fus_state_t *state, struct fus_arr_t *upvars);
