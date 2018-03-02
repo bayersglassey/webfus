@@ -20,7 +20,7 @@ struct fus_arr_t *fus_arr_create(struct fus_name_t *tag, int n_values){
 struct fus_arr_t *fus_arr_unique(struct fus_arr_t *a){
     /* Returns an array with the same elements as a, and a refcount of 1.
     That array might be a itself (if its refcount is already 1), or it might
-    a freshly allocated copy. */
+    be a freshly allocated copy. */
 
     if(a == NULL)return NULL;
     if(a->refcount <= 1){

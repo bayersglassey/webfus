@@ -3,9 +3,7 @@
 
 #define PUSH_AS_IS(NAME) \
     int fus_##NAME##_action(struct fus_state_t *state){ \
-        RET_IF_NZ(fus_arr_push(state->stack, \
-            fus_value_name(state->fus->NAME))); \
-        return 0; \
+        return fus_arr_push(state->stack, fus_value_name(state->fus->NAME)); \
     }
 
 #define ASSERT_TYPE(fus, value, typecheck) \
@@ -43,6 +41,8 @@
 #define BINARY_BOOL_ACTION(state, value_x, value_y) BINARY_ACTION(fus_value_is_bool, state, value_x, value_y)
 #define UNARY_ARR_ACTION(state, value_x) UNARY_ACTION(fus_value_is_arr, state, value_x)
 #define BINARY_ARR_ACTION(state, value_x, value_y) BINARY_ACTION(fus_value_is_arr, state, value_x, value_y)
+#define UNARY_STR_ACTION(state, value_x) UNARY_ACTION(fus_value_is_str, state, value_x)
+#define BINARY_STR_ACTION(state, value_x, value_y) BINARY_ACTION(fus_value_is_str, state, value_x, value_y)
 
 
 
@@ -181,8 +181,7 @@ int fus_name_l_or_r_pop_action(struct fus_state_t *state, bool is_l){
     struct fus_value_t value_arr = fus_arr_get_last(state->stack);
     if(!fus_value_is_arr(state->fus, value_arr)){
         fus_arr_set_last(state->stack, fus_value_name(state->fus->name_wrong_type));
-        RET_IF_NZ(fus_arr_push(state->stack, fus_value_name(state->fus->name_wrong_type)));
-        return 0;
+        return fus_arr_push(state->stack, fus_value_name(state->fus->name_wrong_type));
     }
     RET_IF_NZ(fus_arr_mkunique(&value_arr.u.a));
     struct fus_value_t value_x;
@@ -283,19 +282,75 @@ int fus_name_slice_action(struct fus_state_t *state){
 
 
 int fus_name_strlen_action(struct fus_state_t *state){
-    NOT_YET_IMPLEMENTED()
+    UNARY_STR_ACTION(state, value_str)
+    fus_arr_set_last(state->stack, fus_value_int(fus_str_len(value_str.u.s)));
+    return 0;
 }
 int fus_name_strfind_action(struct fus_state_t *state){
-    NOT_YET_IMPLEMENTED()
+    BINARY_STR_ACTION(state, value_str1, value_str2)
+    int i = fus_str_find(value_str1.u.s, value_str2.u.s);
+    fus_arr_set_last(state->stack, i < 0? fus_value_name(state->fus->name_null): fus_value_int(i));
+    return 0;
 }
 int fus_name_strconcat_action(struct fus_state_t *state){
-    NOT_YET_IMPLEMENTED()
+    BINARY_STR_ACTION(state, value_str1, value_str2)
+    RET_IF_NZ(fus_str_mkunique(&value_str1.u.s));
+    RET_IF_NZ(fus_str_extend(value_str1.u.s, value_str2.u.s));
+    fus_arr_set_last(state->stack, value_str1);
+    return 0;
 }
 int fus_name_strsplit_action(struct fus_state_t *state){
-    NOT_YET_IMPLEMENTED()
+    RET_IF_NZ(fus_arr_assert_len(state->stack, 2));
+
+    // struct fus_str_t *fus_str_slice(struct fus_str_t *s, int i0, int ilen);
+
+    struct fus_value_t value_i;
+    RET_IF_NZ(fus_arr_pop(state->stack, &value_i));
+    struct fus_value_t value_str = fus_arr_get_last(state->stack);
+
+    if(!fus_value_is_str(state->fus, value_str) || !fus_value_is_int(state->fus, value_i)){
+        fus_arr_set_last(state->stack, fus_value_name(state->fus->name_wrong_type));
+        return fus_arr_push(state->stack, fus_value_name(state->fus->name_wrong_type));
+    }
+
+    int i = value_i.u.i;
+    if(i < 0 || i > value_str.u.s->size){
+        fus_arr_set_last(state->stack, fus_value_name(state->fus->name_out_of_bounds));
+        return fus_arr_push(state->stack, fus_value_name(state->fus->name_out_of_bounds));
+    }
+
+    struct fus_str_t *s_left = fus_str_slice(value_str.u.s, 0, i);
+    if(s_left == NULL)return 1;
+    struct fus_str_t *s_right = fus_str_slice(value_str.u.s, i, value_str.u.s->size - i);
+    if(s_right == NULL)return 1;
+
+    fus_arr_set_last(state->stack, fus_value_str(s_left));
+    return fus_arr_push(state->stack, fus_value_str(s_right));
 }
 int fus_name_strslice_action(struct fus_state_t *state){
-    NOT_YET_IMPLEMENTED()
+    RET_IF_NZ(fus_arr_assert_len(state->stack, 3));
+
+    struct fus_value_t value_i0, value_ilen;
+    RET_IF_NZ(fus_arr_pop(state->stack, &value_ilen));
+    RET_IF_NZ(fus_arr_pop(state->stack, &value_i0));
+    struct fus_value_t value_str = fus_arr_get_last(state->stack);
+
+    if(!fus_value_is_str(state->fus, value_str) || !fus_value_is_int(state->fus, value_i0) || !fus_value_is_int(state->fus, value_ilen)){
+        fus_arr_set_last(state->stack, fus_value_name(state->fus->name_wrong_type));
+        return 0;
+    }
+
+    int i0 = value_i0.u.i;
+    int ilen = value_ilen.u.i;
+    if(i0 < 0 || i0 + ilen > value_str.u.s->size){
+        fus_arr_set_last(state->stack, fus_value_name(state->fus->name_out_of_bounds));
+        return 0;
+    }
+
+    struct fus_str_t *s = fus_str_slice(value_str.u.s, i0, ilen);
+    if(s == NULL)return 1;
+    fus_arr_set_last(state->stack, fus_value_str(s));
+    return 0;
 }
 
 
@@ -511,8 +566,7 @@ int fus_name_apply_action(struct fus_state_t *state){
     RET_IF_NZ(fus_arr_pop(state->stack, &value_f));
 
     if(!fus_value_is_fun(state->fus, value_f)){
-        RET_IF_NZ(fus_arr_push(state->stack, fus_value_name(state->fus->name_wrong_type)));
-        return 0;
+        return fus_arr_push(state->stack, fus_value_name(state->fus->name_wrong_type));
     }
     return fus_state_apply(state, value_f.u.a, value_x);
 }
@@ -528,8 +582,7 @@ int fus_name_reverseapply_action(struct fus_state_t *state){
     RET_IF_NZ(fus_arr_pop(state->stack, &value_x));
 
     if(!fus_value_is_fun(state->fus, value_f)){
-        RET_IF_NZ(fus_arr_push(state->stack, fus_value_name(state->fus->name_wrong_type)));
-        return 0;
+        return fus_arr_push(state->stack, fus_value_name(state->fus->name_wrong_type));
     }
     return fus_state_apply(state, value_f.u.a, value_x);
 }

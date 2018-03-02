@@ -79,6 +79,9 @@ bool fus_value_is_name(struct fus_t *fus, struct fus_value_t value){
 bool fus_value_is_bool(struct fus_t *fus, struct fus_value_t value){
     return value.type == FUS_TYPE_NAME && (value.u.name == fus->name_true || value.u.name == fus->name_false);
 }
+bool fus_value_is_str(struct fus_t *fus, struct fus_value_t value){
+    return value.type == FUS_TYPE_STR;
+}
 bool fus_value_is_tagged(struct fus_t *fus, struct fus_value_t value, struct fus_name_t *tag){
     return value.type == FUS_TYPE_ARR && value.u.a != NULL && value.u.a->tag == tag;
 }
