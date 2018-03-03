@@ -157,7 +157,15 @@ mkobj (count add)
 
 "Factorial" p
 vars: math
-mkobj (fac) mkfun () (vars(self) ='self arg dup 0 <= ?? (1) (dup 1 - 'self .@fac swap @ *)) =.fac ='math
+mkobj(fac)
+    mkfun():
+        vars: self
+        ='self
+        arg
+        dup 0 <= ?? : 1
+        : dup 1 - 'self .@fac @@ *
+    =.fac
+='math
 'math .@fac 0 @  1 == assert
 'math .@fac 1 @  1 == assert
 'math .@fac 2 @  2 == assert
