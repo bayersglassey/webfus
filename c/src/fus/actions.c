@@ -554,6 +554,18 @@ int fus_name_arr_set_action(struct fus_state_t *state){
 }
 
 
+int fus_name_run_action(struct fus_state_t *state){
+    RET_IF_NZ(fus_arr_assert_len(state->stack, 1));
+
+    /* Get procedure */
+    struct fus_value_t value_p;
+    RET_IF_NZ(fus_arr_pop(state->stack, &value_p));
+
+    if(!fus_value_is_proc(state->fus, value_p)){
+        return fus_arr_push(state->stack, fus_value_name(state->fus->name_wrong_type));
+    }
+    return fus_state_run_proc(state, value_p.u.a);
+}
 int fus_name_apply_action(struct fus_state_t *state){
     RET_IF_NZ(fus_arr_assert_len(state->stack, 2));
 
@@ -568,7 +580,7 @@ int fus_name_apply_action(struct fus_state_t *state){
     if(!fus_value_is_fun(state->fus, value_f)){
         return fus_arr_push(state->stack, fus_value_name(state->fus->name_wrong_type));
     }
-    return fus_state_apply(state, value_f.u.a, value_x);
+    return fus_state_apply_fun(state, value_f.u.a, value_x);
 }
 int fus_name_reverseapply_action(struct fus_state_t *state){
     RET_IF_NZ(fus_arr_assert_len(state->stack, 2));
@@ -584,7 +596,7 @@ int fus_name_reverseapply_action(struct fus_state_t *state){
     if(!fus_value_is_fun(state->fus, value_f)){
         return fus_arr_push(state->stack, fus_value_name(state->fus->name_wrong_type));
     }
-    return fus_state_apply(state, value_f.u.a, value_x);
+    return fus_state_apply_fun(state, value_f.u.a, value_x);
 }
 int fus_name_methcall_action(struct fus_state_t *state){
     RET_IF_NZ(fus_arr_assert_len(state->stack, 1));
@@ -615,8 +627,11 @@ int fus_name_methcall_action(struct fus_state_t *state){
         return 0;
     }
 
+    /* Remove object from stack */
+    RET_IF_NZ(fus_arr_pop(state->stack, NULL));
+
     /* Apply method to object */
-    return fus_state_apply(state, value_meth.u.a, value_obj);
+    return fus_state_apply_fun(state, value_meth.u.a, value_obj);
 }
 int fus_name_arg_action(struct fus_state_t *state){
     struct fus_arr_t *a = fus_state_as_funlike(state, state->fus->name_fun);
@@ -667,6 +682,10 @@ int fus_name_pv_action(struct fus_state_t *state){
 }
 int fus_name_pall_action(struct fus_state_t *state){
     NOT_YET_IMPLEMENTED()
+}
+int fus_name_ptrace_action(struct fus_state_t *state){
+    fus_state_print_framestack_trace(stdout, state);
+    return 0;
 }
 int fus_name_assert_action(struct fus_state_t *state){
     struct fus_value_t value;
@@ -847,9 +866,32 @@ int fus_name_loop_action(struct fus_state_t *state){
     return 0;
 }
 int fus_name_ifthen_action(struct fus_state_t *state){
-    NOT_YET_IMPLEMENTED()
+    struct fus_value_t value_then;
+    RET_IF_NZ(fus_state_get_action(state, true, NULL, &value_then));
+    ASSERT_TYPE(state->fus, value_then, fus_value_is_arr)
+
+    RET_IF_NZ(fus_arr_assert_len(state->stack, 1));
+    struct fus_value_t value_cond;
+    RET_IF_NZ(fus_arr_pop(state->stack, &value_cond));
+    if(fus_value_is_true(state->fus, value_cond)){
+        return fus_state_push_code(state, value_then.u.a);
+    }
+    return 0;
 }
 int fus_name_ifthenelse_action(struct fus_state_t *state){
-    NOT_YET_IMPLEMENTED()
+    struct fus_value_t value_then, value_else;
+    RET_IF_NZ(fus_state_get_action(state, true, NULL, &value_then));
+    RET_IF_NZ(fus_state_get_action(state, true, NULL, &value_else));
+    ASSERT_TYPE(state->fus, value_then, fus_value_is_arr)
+    ASSERT_TYPE(state->fus, value_else, fus_value_is_arr)
+
+    RET_IF_NZ(fus_arr_assert_len(state->stack, 1));
+    struct fus_value_t value_cond;
+    RET_IF_NZ(fus_arr_pop(state->stack, &value_cond));
+    if(fus_value_is_true(state->fus, value_cond)){
+        return fus_state_push_code(state, value_then.u.a);
+    }else{
+        return fus_state_push_code(state, value_else.u.a);
+    }
 }
 
