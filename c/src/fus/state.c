@@ -28,6 +28,13 @@ struct fus_state_t *fus_state_create(struct fus_t *fus){
     if(state->framestack == NULL)return NULL;
     fus_arr_attach(state->framestack);
 
+    /* Push a new frame; the original one is the "root" frame.
+    We never expect to run any code in it; it's just there to receive returned
+    values from the frame we're about to push.
+    That's how "syscalls" will be done, and file imports returning a single
+    value, etc. */
+    RET_NULL_IF_NZ(fus_state_push_frame(state));
+
     return state;
 }
 
