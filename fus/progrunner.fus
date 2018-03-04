@@ -1,0 +1,79 @@
+
+vars: progrunner hello
+
+mkobj(type)
+    "getline" =.type
+='getline
+
+mkfun():
+    vars: line
+    ='line
+    mkobj(type line)
+        "putline" =.type
+        'line =.line
+    return
+='putline
+
+mkfun():
+    vars: code
+    ='code
+    mkobj(type code)
+        "exit" =.type
+        'code =.code
+    return
+='exit
+
+
+mkproc(getline putline exit):
+    vars: name
+    'putline "Name please: " @ yield
+    'getline yield arg ='name pause
+    'putline "Hello, " 'name strconcat @ yield
+    'exit 0 @ yield
+='hello
+
+
+mkfun():
+    vars: stdout stdin proc syscall
+
+    # stdout: an array of strings, representing lines of output text
+    mkarr ='stdout
+
+    # proc: an iterable procedure
+    ='proc
+
+    # stdin: an array of strings, representing lines of input text
+    arg ='stdin
+
+    do:
+        'proc run next ='syscall ='proc
+
+        'syscall .type
+        dup "putline" == ?? :
+            'stdout 'syscall .line push ='stdout
+        :
+            dup "getline" == ?? :
+                'proc run
+                    'stdin pop swap ='stdin
+                @ ='proc
+            :
+                dup "exit" == ?? :
+                    mkobj(stdout exit_code)
+                        'stdout =.stdout
+                        'syscall .code =.exit_code
+                    return
+                :
+                    "Error: Unknown syscall type: " over strconcat
+                    'stdout swap push ='stdout
+        drop
+        loop
+='progrunner
+
+
+'progrunner
+    'hello
+@
+    mkarr "Jorge",
+@ p
+
+null
