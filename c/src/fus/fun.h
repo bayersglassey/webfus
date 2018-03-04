@@ -16,5 +16,9 @@ struct fus_arr_t *fus_fun_create(
     struct fus_arr_t *stack, struct fus_arr_t *vars, struct fus_arr_t *code, int code_i, struct fus_arr_t *callstack
 );
 
+struct fus_arr_t *fus_fun_get_stack(struct fus_arr_t *a);
+void fus_fun_set_stack(struct fus_arr_t *a, struct fus_arr_t *stack);
+int fus_fun_get_next(struct fus_arr_t *a, struct fus_t *fus, struct fus_value_t *value_ptr);
+
 
 #endif

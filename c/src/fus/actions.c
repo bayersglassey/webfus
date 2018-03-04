@@ -222,10 +222,11 @@ int fus_name_find_action(struct fus_state_t *state){
 
     int i = fus_arr_find(value_arr.u.a, value_x);
     if(i < 0){
-        return fus_arr_push(state->stack, fus_value_name(state->fus->name_null));
+        fus_arr_set_last(state->stack, fus_value_name(state->fus->name_null));
     }else{
-        return fus_arr_push(state->stack, fus_value_int(i));
+        fus_arr_set_last(state->stack, fus_value_int(i));
     }
+    return 0;
 }
 int fus_name_concat_action(struct fus_state_t *state){
     BINARY_ARR_ACTION(state, value_arr1, value_arr2)
@@ -644,6 +645,7 @@ int fus_name_return_action(struct fus_state_t *state){
     return fus_state_pop_frame(state, value);
 }
 int fus_name_yield_action(struct fus_state_t *state){
+    RET_IF_NZ(fus_arr_assert_len(state->stack, 1));
     struct fus_arr_t *a = fus_state_as_funlike(state, state->fus->name_iter);
     if(a == NULL)return 1;
     return fus_state_pop_frame(state, fus_value_arr(a));
@@ -654,7 +656,17 @@ int fus_name_pause_action(struct fus_state_t *state){
     return fus_state_pop_frame(state, fus_value_arr(a));
 }
 int fus_name_next_action(struct fus_state_t *state){
-    NOT_YET_IMPLEMENTED()
+    RET_IF_NZ(fus_arr_assert_len(state->stack, 1));
+    struct fus_value_t value_iter = fus_arr_get_last(state->stack);
+    if(!fus_value_is_iter(state->fus, value_iter)){
+        fus_arr_set_last(state->stack, fus_value_name(state->fus->name_wrong_type));
+        return 0;
+    }
+    RET_IF_NZ(fus_arr_mkunique(&value_iter.u.a));
+    struct fus_value_t value;
+    RET_IF_NZ(fus_fun_get_next(value_iter.u.a, state->fus, &value));
+    fus_arr_set_last(state->stack, value_iter);
+    return fus_arr_push(state->stack, value);
 }
 
 
@@ -704,7 +716,13 @@ int fus_name_assert_action(struct fus_state_t *state){
     return 0;
 }
 int fus_name_raise_action(struct fus_state_t *state){
-    NOT_YET_IMPLEMENTED()
+    struct fus_value_t value;
+    RET_IF_NZ(fus_arr_pop(state->stack, &value));
+    ERR_INFO();
+    fprintf(stderr, "Raising: ");
+    fus_value_show_recurse(stderr, value, 0);
+    fprintf(stderr, "\n");
+    return 2;
 }
 int fus_name_import_action(struct fus_state_t *state){
     NOT_YET_IMPLEMENTED()

@@ -33,3 +33,23 @@ struct fus_arr_t *fus_fun_create(
     return a;
 }
 
+struct fus_arr_t *fus_fun_get_stack(struct fus_arr_t *a){
+    return fus_arr_get(a, FUS_FUN_FIELD_STACK).u.a;
+}
+
+void fus_fun_set_stack(struct fus_arr_t *a, struct fus_arr_t *stack){
+    fus_arr_set(a, FUS_FUN_FIELD_STACK, fus_value_arr(stack));
+}
+
+int fus_fun_get_next(struct fus_arr_t *a, struct fus_t *fus, struct fus_value_t *value_ptr){
+    a->tag = fus->name_proc;
+    struct fus_arr_t *stack = fus_fun_get_stack(a);
+    struct fus_arr_t *new_stack = fus_arr_unique(stack);
+
+    struct fus_value_t value;
+    RET_IF_NZ(fus_arr_pop(new_stack, &value));
+    fus_fun_set_stack(a, new_stack);
+    if(value_ptr != NULL)*value_ptr = value;
+    return 0;
+}
+
