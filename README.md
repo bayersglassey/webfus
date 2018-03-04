@@ -42,8 +42,6 @@ python repl.py -f ../fus/array.fus
 
 ### C
 
-Under construction! Gets about halfway through the test suite.
-
 ```
 cd c
 ./compile cli
