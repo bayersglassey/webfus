@@ -117,18 +117,18 @@ mkobj (lines stringwidth addline finish)
     # object which stores some kind of state, and has the
     # ability to "render" the results.
 
-    vars: self line
-
     mkarr =.lines
     mkfun():
         strlen return
     =.stringwidth
     mkfun():
+        vars: self line
         ='self
         arg ='line
         'self ..lines 'line push =.lines return
     =.addline
     mkfun():
+        vars: self
         ='self
         'self .lines return
     =.finish
