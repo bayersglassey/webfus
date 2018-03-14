@@ -724,9 +724,6 @@ int fus_name_raise_action(struct fus_state_t *state){
     fprintf(stderr, "\n");
     return 2;
 }
-int fus_name_import_action(struct fus_state_t *state){
-    NOT_YET_IMPLEMENTED()
-}
 
 
 int fus_name_pos_action(struct fus_state_t *state){
@@ -913,3 +910,20 @@ int fus_name_ifthenelse_action(struct fus_state_t *state){
     }
 }
 
+
+
+int fus_name_module_action(struct fus_state_t *state){
+    NOT_YET_IMPLEMENTED()
+}
+int fus_name_contains_action(struct fus_state_t *state){
+    NOT_YET_IMPLEMENTED()
+}
+int fus_name_import_action(struct fus_state_t *state){
+    NOT_YET_IMPLEMENTED()
+}
+int fus_name_def_action(struct fus_state_t *state){
+    NOT_YET_IMPLEMENTED()
+}
+int fus_name_ref_action(struct fus_state_t *state){
+    NOT_YET_IMPLEMENTED()
+}
