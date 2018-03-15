@@ -42,5 +42,7 @@ int fus_expand_names(struct fus_t *fus);
 struct fus_name_t *fus_find_name(struct fus_t *fus, const char *data, int data_len);
 struct fus_name_t *fus_add_name(struct fus_t *fus, const char *data, int data_len, fus_name_action *action);
 int fus_load_modules(struct fus_t *fus, struct fus_arr_t *code);
+int fus_load_module(struct fus_t *fus, struct fus_name_t *name, struct fus_arr_t *code);
+int fus_def(struct fus_t *fus, struct fus_name_t *name, struct fus_arr_t *code);
 
 #endif

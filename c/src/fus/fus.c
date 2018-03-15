@@ -112,7 +112,10 @@ int fus_load_modules(struct fus_t *fus, struct fus_arr_t *code){
                 fus_value_show_simple(stderr, value_data);
                 fprintf(stderr, "\n"); return 2;
             }
-            printf("Loaded module: ");
+
+            RET_IF_NZ(fus_def(fus, value_name.u.name, value_data.u.a));
+
+            printf("Defined: ");
             fus_value_show_simple(stdout, value_name);
             printf("\n");
             code_i += 3;
@@ -122,7 +125,32 @@ int fus_load_modules(struct fus_t *fus, struct fus_arr_t *code){
             fprintf(stderr, "\n"); return 2;
         }
     }
-    printf("Loaded modules OK.\n");
+    printf("Loaded modules:\n");
+    fus_arr_show_recurse(stdout, fus->modules, 1);
+    printf("\n");
+    return 0;
+}
+
+int fus_load_module(struct fus_t *fus, struct fus_name_t *name, struct fus_arr_t *code){
+    return 0;
+}
+
+int fus_def(struct fus_t *fus, struct fus_name_t *name, struct fus_arr_t *code){
+    bool found_name = fus_obj_get(fus->modules, name, NULL) == 0;
+    if(found_name){
+        ERR_INFO(); fprintf(stderr, "Attempted to redefine: ");
+        fus_name_show_simple(stderr, name);
+        fprintf(stderr, "\n"); return 2;
+    }
+
+    struct fus_state_t *state = fus_state_create(fus);
+    if(state == NULL)return 1;
+    RET_IF_NZ(fus_state_load_code(state, code));
+    RET_IF_NZ(fus_state_run(state));
+
+    struct fus_value_t value = fus_arr_get_first(state->stack);
+    fus_obj_add(fus->modules, name, value);
+
     return 0;
 }
 

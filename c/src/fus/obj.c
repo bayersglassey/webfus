@@ -1,7 +1,21 @@
 
 #include "fus.h"
 
-int fus_obj_add_keys(struct fus_arr_t *a, struct fus_t *fus, struct fus_arr_t *keys, int offset){
+int fus_obj_add(struct fus_arr_t *a, struct fus_name_t *key, struct fus_value_t value){
+    int old_values_end = a->values_end;
+    int new_values_end = old_values_end + 2;
+    while(new_values_end >= a->values_size){
+        RET_IF_NZ(fus_arr_expand(a, false));
+    }
+    a->values_end = new_values_end;
+
+    int a_len = fus_arr_len(a);
+    fus_arr_set(a, a_len - 2, fus_value_name(key));
+    fus_arr_set(a, a_len - 1, value);
+    return 0;
+}
+
+int _fus_obj_add_keys(struct fus_arr_t *a, struct fus_t *fus, struct fus_arr_t *keys, int offset){
     /* This function is basically "private" to obj.c.
     Caller should guarantee that array's length is correct.
     Also, this function writes to a->values without checking for refcounts:
@@ -29,7 +43,7 @@ struct fus_arr_t *fus_obj_create(struct fus_t *fus, struct fus_arr_t *keys){
     int n_keys = fus_arr_len(keys);
     struct fus_arr_t *a = fus_arr_create(fus->name_obj, n_keys * 2);
     if(a == NULL)return NULL;
-    RET_NULL_IF_NZ(fus_obj_add_keys(a, fus, keys, 0));
+    RET_NULL_IF_NZ(_fus_obj_add_keys(a, fus, keys, 0));
     return a;
 }
 
@@ -41,7 +55,7 @@ int fus_obj_extend(struct fus_arr_t *a, struct fus_t *fus, struct fus_arr_t *key
         RET_IF_NZ(fus_arr_expand(a, false));
     }
     a->values_end = new_values_end;
-    return fus_obj_add_keys(a, fus, keys, old_values_end);
+    return _fus_obj_add_keys(a, fus, keys, old_values_end);
 }
 
 int fus_obj_get(struct fus_arr_t *a, struct fus_name_t *name, struct fus_value_t *value_ptr){
