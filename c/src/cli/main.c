@@ -16,6 +16,7 @@ void print_help(){
         "  -Tl           Run test of struct fus_lexer_t\n"
         "  -Tp           Run test of struct fus_parser_t\n"
         "  -r            Run test of fus_state_run()\n"
+        "  -M            Load as modules\n"
         "  -d            Turn on debugging\n"
     );
 }

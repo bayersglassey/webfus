@@ -15,7 +15,12 @@
         return 2; \
     }
 
-#define NOT_YET_IMPLEMENTED() ERR_INFO(); fprintf(stderr, "Not yet implemented\n"); return 2;
+#define NOT_YET_IMPLEMENTED() \
+    ERR_INFO(); fprintf(stderr, "Not yet implemented\n"); return 2;
+#define NOT_YET_IMPLEMENTED_MODULES() \
+    ERR_INFO(); fprintf(stderr, "This action has no runtime behaviour. " \
+        "If you're using modules, try running webfus with the \"-M\" " \
+        "command-line option.\n"); return 2;
 
 #define UNARY_ACTION(typecheck, state, value_x) \
     RET_IF_NZ(fus_arr_assert_len(state->stack, 1)); \
@@ -913,17 +918,20 @@ int fus_name_ifthenelse_action(struct fus_state_t *state){
 
 
 int fus_name_module_action(struct fus_state_t *state){
-    NOT_YET_IMPLEMENTED()
+    NOT_YET_IMPLEMENTED_MODULES()
 }
 int fus_name_contains_action(struct fus_state_t *state){
-    NOT_YET_IMPLEMENTED()
+    NOT_YET_IMPLEMENTED_MODULES()
 }
 int fus_name_import_action(struct fus_state_t *state){
-    NOT_YET_IMPLEMENTED()
+    NOT_YET_IMPLEMENTED_MODULES()
 }
 int fus_name_def_action(struct fus_state_t *state){
-    NOT_YET_IMPLEMENTED()
+    NOT_YET_IMPLEMENTED_MODULES()
 }
-int fus_name_ref_action(struct fus_state_t *state){
+int fus_name_setref_action(struct fus_state_t *state){
+    NOT_YET_IMPLEMENTED_MODULES()
+}
+int fus_name_getref_action(struct fus_state_t *state){
     NOT_YET_IMPLEMENTED()
 }
