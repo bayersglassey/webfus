@@ -1,0 +1,9 @@
+
+def util:
+    arg ='x
+    arg ='y
+    'x 'y + return
+
+def main:
+    "MAIN" p 1 2 + p
+

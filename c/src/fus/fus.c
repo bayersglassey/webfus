@@ -22,6 +22,8 @@ struct fus_t *fus_create(){
     #undef FUS_OP
     #undef FUS_OP_NOCLOBBER
 
+    fus->modules = fus_obj_create(fus, NULL);
+
     return fus;
 }
 
@@ -38,6 +40,9 @@ void fus_show(FILE *f, struct fus_t *fus){
             fprintf(f, "    %s\n", fus->names[i]->data);
         }
     }
+    fprintf(f, "  modules: ");
+    fus_arr_show_simple(f, fus->modules);
+    fprintf(f, "\n");
 }
 
 int fus_expand_names(struct fus_t *fus){
@@ -78,5 +83,46 @@ struct fus_name_t *fus_add_name(struct fus_t *fus, const char *data, int data_le
     fus->n_names++;
     fus->names[fus->n_names-1] = name;
     return name;
+}
+
+int fus_load_modules(struct fus_t *fus, struct fus_arr_t *code){
+    int code_i = 0;
+    int code_len = fus_arr_len(code);
+    while(code_i < code_len){
+        struct fus_value_t value_action = fus_arr_get(code, code_i);
+        if(value_action.type != FUS_TYPE_NAME){
+            ERR_INFO(); fprintf(stderr, "While loading modules, expected name, but got: ");
+            fus_value_show_simple(stderr, value_action);
+            fprintf(stderr, "\n"); return 2;
+        }else if(value_action.u.name == fus->name_def){
+            if(code_i + 2 >= code_len){
+                ERR_INFO();
+                fprintf(stderr, "While loading modules, while parsing def, hit end of code.\n");
+                return 2;
+            }
+            struct fus_value_t value_name = fus_arr_get(code, code_i + 1);
+            if(value_name.type != FUS_TYPE_NAME){
+                ERR_INFO(); fprintf(stderr, "While loading modules, while parsing def, expected name, but got: ");
+                fus_value_show_simple(stderr, value_name);
+                fprintf(stderr, "\n"); return 2;
+            }
+            struct fus_value_t value_data = fus_arr_get(code, code_i + 2);
+            if(value_data.type != FUS_TYPE_ARR){
+                ERR_INFO(); fprintf(stderr, "While loading modules, while parsing def, expected arr, but got: ");
+                fus_value_show_simple(stderr, value_data);
+                fprintf(stderr, "\n"); return 2;
+            }
+            printf("Loaded module: ");
+            fus_value_show_simple(stdout, value_name);
+            printf("\n");
+            code_i += 3;
+        }else{
+            ERR_INFO(); fprintf(stderr, "While loading modules, encountered unexpected name: ");
+            fus_value_show_simple(stderr, value_action);
+            fprintf(stderr, "\n"); return 2;
+        }
+    }
+    printf("Loaded modules OK.\n");
+    return 0;
 }
 

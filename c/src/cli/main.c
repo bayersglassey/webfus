@@ -73,6 +73,23 @@ int test_run(char *text, bool debug){
     return 0;
 }
 
+int test_modules(char *text, bool debug){
+    printf("Parsing text + loading as modules: %s\n", text);
+
+    struct fus_t *fus = fus_create();
+    if(fus == NULL)return 1;
+
+    struct fus_parser_t parser;
+    RET_IF_NZ(fus_parser_init(&parser, fus));
+    parser.debug = debug;
+    RET_IF_NZ(fus_parser_parse(&parser, text));
+    struct fus_arr_t *code = fus_parser_get(&parser);
+
+    RET_IF_NZ(fus_load_modules(fus, code));
+
+    return 0;
+}
+
 int test_arr(bool debug){
     struct fus_t *fus = fus_create();
     if(fus == NULL)return 1;
@@ -150,6 +167,8 @@ int main(int n_args, char *args[]){
             RET_IF_NZ(test_arr(debug));
         }else if(strcmp(args[i], "-r") == 0){
             RET_IF_NZ(test_run(text, debug));
+        }else if(strcmp(args[i], "-M") == 0){
+            RET_IF_NZ(test_modules(text, debug));
         }else if(strcmp(args[i], "-T") == 0){
             char *buffer = load_file("../fus/tests.fus");
             if(buffer == NULL)return 1;

@@ -31,6 +31,8 @@ struct fus_t {
     #undef FUS_NAME
     #undef FUS_OP
     #undef FUS_OP_NOCLOBBER
+
+    struct fus_arr_t *modules;
 };
 
 
@@ -39,5 +41,6 @@ void fus_show(FILE *f, struct fus_t *fus);
 int fus_expand_names(struct fus_t *fus);
 struct fus_name_t *fus_find_name(struct fus_t *fus, const char *data, int data_len);
 struct fus_name_t *fus_add_name(struct fus_t *fus, const char *data, int data_len, fus_name_action *action);
+int fus_load_modules(struct fus_t *fus, struct fus_arr_t *code);
 
 #endif
