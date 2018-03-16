@@ -1,0 +1,77 @@
+
+module Stream:
+    def new:
+        arg ='text
+
+        mkobj: text start end
+        'text
+            =.text
+        0
+            =.start
+        'text len
+            =.end
+
+        return
+    def len:
+        arg ='stream
+        'stream .end 'stream .start - return
+    def head:
+        arg ='stream
+        'stream .text 'stream .start .$ return
+    def tail:
+        arg ='stream
+        ''stream ..start 1 + =.start return
+
+
+module Regex:
+
+    import: Stream:
+        len =&stream_len
+        head =&stream_head
+        tail =&stream_tail
+
+    def mkresult:
+        mkobj: regex stream
+        arg =.regex
+        arg =.stream
+        return
+
+    def exact:
+        arg ='c
+        arg ='next_regex
+        arg ='stream
+
+        &stream_len 'stream @ 0 > ? :
+            &stream_head 'stream @ 'c == ? :
+                mkarr
+                    &mkresult
+                        'next_regex @
+                        &stream_tail 'stream @
+                    @ ,
+                return
+
+        mkarr return
+
+#:
+    # Comparing the syntax of the old "functious" repo against the syntax
+    # of this "webfus" repo (trying to implement the same function in exactly
+    # the same style):
+
+    # functious:
+    [%str2arr 0 .' =c [=next [=stream
+        Stream .len stream @ 0 <= ? (') :
+            Stream .head stream @ c != ? (') :
+                Stream .tail stream @ =stream
+                (' ($ next =.regex stream =.stream) =>>)
+            ;
+        ;
+    ]]] =exact
+
+    # webfus:
+    def exact: arg ='c arg ='next arg ='stream
+        &stream_len 'stream @ 0 <= ?? (mkarr return) :
+            &stream_head 'stream @ 'c != ?? (mkarr return) :
+                &stream_tail 'stream @ ='stream
+                mkarr mkobj(regex stream) 'next =.regex 'stream =.stream , return
+
+
