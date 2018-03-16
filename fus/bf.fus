@@ -1,0 +1,168 @@
+
+module Arr:
+    # Array utility functions
+    def get:
+        arg ='arr
+        arg ='index
+        arg ='default
+        'index 'arr len >= ??
+            : 'default
+            : 'arr 'index .$
+        return
+    def lpop:
+        arg ='arr
+        arg ='default
+        'arr len 0 == ?
+            : 'default yield 'arr return
+        'arr lpop yield return
+
+module BF:
+    # Implementation of the Brainfuck language in webfus
+
+    module Ops:
+        def NUL:     "\0" return
+        def NOOP:    " "  return
+        def GETC:    ","  return
+        def PUTC:    "."  return
+        def PLUS:    "+"  return
+        def MINUS:   "-"  return
+        def LEFT:    "<"  return
+        def RIGHT:   ">"  return
+        def LBRACK:  "["  return
+        def RBRACK:  "]"  return
+
+    module State:
+        # Brainfuck interpreter's state
+        # Example usage:
+        #
+        #     # Multiply 2 by 3 and output the result:
+        #     &new "++[->+++[->+<]<]>>." @ ='state
+        #     &run 'state @ .output 0 .$ p  #  6
+
+        import: Arr:
+            get =&arr_get
+            lpop =&arr_lpop
+
+        import: Ops:
+            NUL NOOP GETC PUTC PLUS MINUS LEFT RIGHT LBRACK RBRACK
+
+        def new:
+            arg ='input_text
+            arg ='code_text
+
+            mkobj: type cells cell_ptr code code_ptr input output
+            #
+                "State"
+                    =.type
+                mkarr 0,
+                    =.cells
+                0
+                    =.cell_ptr
+                'code_text
+                    =.code
+                0
+                    =.code_ptr
+                'input_text
+                    =.input
+                mkarr
+                    =.output
+            return
+
+        def step:
+            arg ='state
+
+            # Get current action
+            &arr_get
+                'state .code @ 'state .code_ptr @ &NOOP @
+            ='action
+
+            # Move code pointer to point at next action
+            ''state ..code_ptr 1 + =.code_ptr ='state
+
+            'action &NOOP == ?? :
+                # It's a noop, do nothing!
+            :
+                'action &GETC == ?? :
+                    ''state
+                        # Pop character from input
+                        ..input &arr_lpop swap @ &NUL @ next ='c run =.input
+
+                        # Set current cell value to character
+                        ..cells 'c 'state .cell_ptr =.$ =.cells
+                    ='state
+                :
+                    'action &PUTC == ?? :
+                        # Get current cell value
+                        'state .cells 'state .cell_ptr .$ ='cell
+
+                        # Push cell value onto output
+                        ''state ..output 'cell rpush =.output ='state
+                    :
+                        'action &LEFT == ?? :
+
+                            # Expand on the left if necessary
+                            'state .cell_ptr 0 == ? :
+                                ''state
+                                    ..cells 0 lpush =.cells
+                                    1 =.cell_ptr
+                                ='state
+
+                            # Shrink on the right if possible
+                            'state .cells len 0 > ? :
+                                'state .cell_ptr 'state .cells len 1 - == ? :
+                                    'state .cells 'state .cell_ptr .$ 0 == ?:
+                                        ''state ..cells rpop drop =.cells ='state
+
+                            # Move cell pointer left
+                            ''state ..cell_ptr 1 - =.cell_ptr ='state
+
+                        :
+                            'action &RIGHT == ?? :
+
+                                # Shrink on the left if possible
+                                'state .cells len 0 > ? :
+                                    'state .cell_ptr 0 == ? :
+                                        'state .cells 0 .$ 0 == ? :
+                                            ''state
+                                                ..cells 0 lpop drop =.cells
+                                                -1 =.cell_ptr
+                                            ='state
+
+                                # Shrink on the right if necessary
+                                'state .cell_ptr 'state .cells len 1 - == ? :
+                                    ''state ..cells 0 rpush =.cells ='state
+
+                                # Move cell pointer right
+                                ''state ..cell_ptr 1 + =.cell_ptr ='state
+
+                            :
+                                "Unrecognized action: " 'action strconcat raise
+
+            'state return
+
+        def run:
+            arg ='state
+            'state do:
+                dup .code len 0 != while
+                &step swap @
+                loop
+            return
+
+        def test:
+            "+++..>>---.." ='test_code
+            &new 'test_code @ ='state
+            ''state &run swap @ ='state
+
+            'state .cells
+                mkarr 3, 0, -3,
+            == assert
+
+            'state .output
+                mkarr 3, 3, -3, -3,
+            == assert
+
+            done
+
+
+
+
