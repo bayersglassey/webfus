@@ -2,6 +2,21 @@
 #include "fus.h"
 
 
+#define ASSERT_CODE_LEN(i, n) \
+    if((i) >= (n)){ \
+        ERR_INFO(); \
+        fprintf(stderr, "Hit end of code.\n"); \
+        return 2; \
+    }
+
+#define ASSERT_TYPE(value, EXPECTED_TYPE, expected_type) \
+    if((value).type != EXPECTED_TYPE){ \
+        ERR_INFO(); fprintf(stderr, "Expected %s, but got: ", expected_type); \
+        fus_value_show_simple(stderr, (value)); \
+        fprintf(stderr, "\n"); return 2; \
+    }
+
+
 struct fus_t *fus_create(){
     struct fus_t *fus = calloc(1, sizeof(*fus));
     if(fus == NULL)return NULL;
@@ -90,32 +105,35 @@ int fus_load_modules(struct fus_t *fus, struct fus_arr_t *code){
     int code_len = fus_arr_len(code);
     while(code_i < code_len){
         struct fus_value_t value_action = fus_arr_get(code, code_i);
-        if(value_action.type != FUS_TYPE_NAME){
-            ERR_INFO(); fprintf(stderr, "While loading modules, expected name, but got: ");
-            fus_value_show_simple(stderr, value_action);
-            fprintf(stderr, "\n"); return 2;
-        }else if(value_action.u.name == fus->name_def){
-            if(code_i + 2 >= code_len){
-                ERR_INFO();
-                fprintf(stderr, "While loading modules, while parsing def, hit end of code.\n");
-                return 2;
-            }
+        ASSERT_TYPE(value_action, FUS_TYPE_NAME, "name")
+
+        if(value_action.u.name == fus->name_def){
+            ASSERT_CODE_LEN(code_i + 2, code_len)
+
             struct fus_value_t value_name = fus_arr_get(code, code_i + 1);
-            if(value_name.type != FUS_TYPE_NAME){
-                ERR_INFO(); fprintf(stderr, "While loading modules, while parsing def, expected name, but got: ");
-                fus_value_show_simple(stderr, value_name);
-                fprintf(stderr, "\n"); return 2;
-            }
+            ASSERT_TYPE(value_name, FUS_TYPE_NAME, "name")
+
             struct fus_value_t value_data = fus_arr_get(code, code_i + 2);
-            if(value_data.type != FUS_TYPE_ARR){
-                ERR_INFO(); fprintf(stderr, "While loading modules, while parsing def, expected arr, but got: ");
-                fus_value_show_simple(stderr, value_data);
-                fprintf(stderr, "\n"); return 2;
-            }
+            ASSERT_TYPE(value_data, FUS_TYPE_ARR, "arr")
 
             RET_IF_NZ(fus_def(fus, value_name.u.name, value_data.u.a));
 
             printf("Defined: ");
+            fus_value_show_simple(stdout, value_name);
+            printf("\n");
+            code_i += 3;
+        }else if(value_action.u.name == fus->name_module){
+            ASSERT_CODE_LEN(code_i + 2, code_len)
+
+            struct fus_value_t value_name = fus_arr_get(code, code_i + 1);
+            ASSERT_TYPE(value_name, FUS_TYPE_NAME, "name")
+
+            struct fus_value_t value_data = fus_arr_get(code, code_i + 2);
+            ASSERT_TYPE(value_data, FUS_TYPE_ARR, "arr")
+
+            RET_IF_NZ(fus_load_module(fus, value_name.u.name, value_data.u.a));
+
+            printf("Loaded module: ");
             fus_value_show_simple(stdout, value_name);
             printf("\n");
             code_i += 3;
