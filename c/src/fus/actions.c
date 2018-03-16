@@ -369,7 +369,7 @@ int fus_name_vars_action(struct fus_state_t *state){
 int fus_name_rmvars_action(struct fus_state_t *state){
     NOT_YET_IMPLEMENTED()
 }
-int fus_name_get_action(struct fus_state_t *state){
+int fus_name_get_or_rip_action(struct fus_state_t *state, bool is_rip){
     /* Get key */
     struct fus_value_t value_key;
     RET_IF_NZ(fus_state_get_action(state, true, NULL, &value_key));
@@ -377,10 +377,20 @@ int fus_name_get_action(struct fus_state_t *state){
 
     /* Get value from var */
     struct fus_value_t value;
-    RET_IF_NZ(fus_obj_get(state->vars, value_key.u.name, &value));
+    if(is_rip){
+        RET_IF_NZ(fus_obj_rip(state->vars, state->fus, value_key.u.name, &value));
+    }else{
+        RET_IF_NZ(fus_obj_get(state->vars, value_key.u.name, &value));
+    }
 
     /* Push value onto stack */
     return fus_arr_push(state->stack, value);
+}
+int fus_name_get_action(struct fus_state_t *state){
+    return fus_name_get_or_rip_action(state, false);
+}
+int fus_name_rip_action(struct fus_state_t *state){
+    return fus_name_get_or_rip_action(state, true);
 }
 int fus_name_set_action(struct fus_state_t *state){
     RET_IF_NZ(fus_arr_assert_len(state->stack, 1));
