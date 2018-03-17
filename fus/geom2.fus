@@ -106,19 +106,21 @@ module Geom:
             &vec_add
                 &vec_add
                     &vec_add
-                        'v
-                        &vec_nmul @@ 'w 0 .$ @
+                        &vec_nmul 'v @ 'w 0 .$ @
                     @
-                        &vec_rot 'v @ 1 @
-                        &vec_nmul @@ 'w 1 .$ @
+                        &vec_nmul
+                            &vec_rot 'v @ 1 @
+                        @ 'w 1 .$ @
                     @
                 @
-                    &vec_rot 'v @ 2 @
-                    &vec_nmul @@ 'w 2 .$ @
+                    &vec_nmul
+                        &vec_rot 'v @ 2 @
+                    @ 'w 2 .$ @
                 @
             @
-                &vec_rot 'v @ 3 @
-                &vec_nmul @@ 'w 3 .$ @
+                &vec_nmul
+                    &vec_rot 'v @ 3 @
+                @ 'w 3 .$ @
             @
             return
 
