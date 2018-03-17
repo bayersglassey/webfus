@@ -307,8 +307,10 @@ module Geom:
 
                 'quarter 't @ yield
 
-                &trf_add 't @ 'A @
-                &trf_rot 't @ 3 @ ='t
+                &trf_rot
+                    &trf_add 't @ 'A @
+                @ 3 @ ='t
+
                 &vec_rot 'A @ 3 @ ='A
 
                 swap 1 + swap loop
