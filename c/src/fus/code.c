@@ -10,7 +10,7 @@ int fus_code_compile(struct fus_arr_t *code, struct fus_t *fus, struct fus_arr_t
 
     for(int i = 0; i < code_len; i++){
         struct fus_value_t value_action = fus_arr_get(code, i);
-        if(value_action.type == FUS_TYPE_NAME){
+        if(value_action.type == FUS_TYPE_SYM){
             if(value_action.u.name == fus->name_get){
             }
         }

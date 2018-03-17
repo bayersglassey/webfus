@@ -1,7 +1,7 @@
 
 #include "fus.h"
 
-#define PUSH_AS_IS(NAME) \
+#define PUSH_AS_NAME(NAME) \
     int fus_##NAME##_action(struct fus_state_t *state){ \
         return fus_arr_push(state->stack, fus_value_name(state->fus->NAME)); \
     }
@@ -52,26 +52,26 @@
 
 
 
-PUSH_AS_IS(name_null)
-PUSH_AS_IS(name_true)
-PUSH_AS_IS(name_false)
-PUSH_AS_IS(name_done)
-PUSH_AS_IS(name_wrong_type)
-PUSH_AS_IS(name_div_by_zero)
-PUSH_AS_IS(name_does_not_have)
-PUSH_AS_IS(name_out_of_bounds)
+PUSH_AS_NAME(name_null)
+PUSH_AS_NAME(name_true)
+PUSH_AS_NAME(name_false)
+PUSH_AS_NAME(name_done)
+PUSH_AS_NAME(name_wrong_type)
+PUSH_AS_NAME(name_div_by_zero)
+PUSH_AS_NAME(name_does_not_have)
+PUSH_AS_NAME(name_out_of_bounds)
 
-PUSH_AS_IS(name_nulltype)
-PUSH_AS_IS(name_bool)
-PUSH_AS_IS(name_int)
-PUSH_AS_IS(name_arr)
-PUSH_AS_IS(name_obj)
-PUSH_AS_IS(name_str)
-PUSH_AS_IS(name_fun)
-PUSH_AS_IS(name_proc)
-PUSH_AS_IS(name_iter)
-PUSH_AS_IS(name_err)
-PUSH_AS_IS(name_type)
+PUSH_AS_NAME(name_nulltype)
+PUSH_AS_NAME(name_bool)
+PUSH_AS_NAME(name_int)
+PUSH_AS_NAME(name_arr)
+PUSH_AS_NAME(name_obj)
+PUSH_AS_NAME(name_str)
+PUSH_AS_NAME(name_fun)
+PUSH_AS_NAME(name_proc)
+PUSH_AS_NAME(name_iter)
+PUSH_AS_NAME(name_err)
+PUSH_AS_NAME(name_type)
 
 
 int fus_name_dup_action(struct fus_state_t *state){
@@ -373,7 +373,7 @@ int fus_name_get_or_rip_action(struct fus_state_t *state, bool is_rip){
     /* Get key */
     struct fus_value_t value_key;
     RET_IF_NZ(fus_state_get_action(state, true, NULL, &value_key));
-    ASSERT_TYPE(state->fus, value_key, fus_value_is_name)
+    ASSERT_TYPE(state->fus, value_key, fus_value_is_sym)
 
     /* Get value from var */
     struct fus_value_t value;
@@ -398,7 +398,7 @@ int fus_name_set_action(struct fus_state_t *state){
     /* Get key */
     struct fus_value_t value_key;
     RET_IF_NZ(fus_state_get_action(state, true, NULL, &value_key));
-    ASSERT_TYPE(state->fus, value_key, fus_value_is_name)
+    ASSERT_TYPE(state->fus, value_key, fus_value_is_sym)
 
     /* Pop value from stack */
     struct fus_value_t value;
@@ -457,7 +457,7 @@ int fus_name_obj_get_or_rip_X_action(struct fus_state_t *state, bool is_rip_acti
     struct fus_value_t value_key;
     RET_IF_NZ(fus_state_get_action(state, true, NULL, &value_key));
     if(is_i){ASSERT_TYPE(state->fus, value_key, fus_value_is_int)}
-    else{ASSERT_TYPE(state->fus, value_key, fus_value_is_name)}
+    else{ASSERT_TYPE(state->fus, value_key, fus_value_is_sym)}
 
     /* Get obj */
     struct fus_value_t value_obj = fus_arr_get_last(state->stack);
@@ -515,7 +515,7 @@ int fus_name_obj_set_X_action(struct fus_state_t *state, bool is_i){
     struct fus_value_t value_key;
     RET_IF_NZ(fus_state_get_action(state, true, NULL, &value_key));
     if(is_i){ASSERT_TYPE(state->fus, value_key, fus_value_is_int)}
-    else{ASSERT_TYPE(state->fus, value_key, fus_value_is_name)}
+    else{ASSERT_TYPE(state->fus, value_key, fus_value_is_sym)}
 
     /* Pop value from stack */
     struct fus_value_t value;
@@ -690,7 +690,7 @@ int fus_name_methcall_action(struct fus_state_t *state){
     /* Get key */
     struct fus_value_t value_key;
     RET_IF_NZ(fus_state_get_action(state, true, NULL, &value_key));
-    ASSERT_TYPE(state->fus, value_key, fus_value_is_name)
+    ASSERT_TYPE(state->fus, value_key, fus_value_is_sym)
 
     /* Get obj */
     struct fus_value_t value_obj = fus_arr_get_last(state->stack);
@@ -924,7 +924,7 @@ int fus_name_while_action(struct fus_state_t *state){
     struct fus_value_t value_cond;
     RET_IF_NZ(fus_arr_pop(state->stack, &value_cond));
     bool cond = true;
-    if(!fus_value_is_name(state->fus, value_cond)){
+    if(!fus_value_is_bool(state->fus, value_cond)){
         ERR_INFO();
         fprintf(stderr, "Expected bool, got: ");
         fus_value_show_simple(stderr, value_cond);

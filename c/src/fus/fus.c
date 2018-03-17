@@ -105,13 +105,13 @@ int fus_load_modules(struct fus_t *fus, struct fus_arr_t *code){
     int code_len = fus_arr_len(code);
     while(code_i < code_len){
         struct fus_value_t value_action = fus_arr_get(code, code_i);
-        ASSERT_TYPE(value_action, FUS_TYPE_NAME, "name")
+        ASSERT_TYPE(value_action, FUS_TYPE_SYM, "sym")
 
         if(value_action.u.name == fus->name_def){
             ASSERT_CODE_LEN(code_i + 2, code_len)
 
             struct fus_value_t value_name = fus_arr_get(code, code_i + 1);
-            ASSERT_TYPE(value_name, FUS_TYPE_NAME, "name")
+            ASSERT_TYPE(value_name, FUS_TYPE_SYM, "sym")
 
             struct fus_value_t value_data = fus_arr_get(code, code_i + 2);
             ASSERT_TYPE(value_data, FUS_TYPE_ARR, "arr")
@@ -126,7 +126,7 @@ int fus_load_modules(struct fus_t *fus, struct fus_arr_t *code){
             ASSERT_CODE_LEN(code_i + 2, code_len)
 
             struct fus_value_t value_name = fus_arr_get(code, code_i + 1);
-            ASSERT_TYPE(value_name, FUS_TYPE_NAME, "name")
+            ASSERT_TYPE(value_name, FUS_TYPE_SYM, "sym")
 
             struct fus_value_t value_data = fus_arr_get(code, code_i + 2);
             ASSERT_TYPE(value_data, FUS_TYPE_ARR, "arr")
@@ -138,7 +138,7 @@ int fus_load_modules(struct fus_t *fus, struct fus_arr_t *code){
             printf("\n");
             code_i += 3;
         }else{
-            ERR_INFO(); fprintf(stderr, "While loading modules, encountered unexpected name: ");
+            ERR_INFO(); fprintf(stderr, "While loading modules, encountered unexpected sym: ");
             fus_value_show_simple(stderr, value_action);
             fprintf(stderr, "\n"); return 2;
         }

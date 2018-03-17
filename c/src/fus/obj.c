@@ -10,7 +10,7 @@ int fus_obj_add(struct fus_arr_t *a, struct fus_name_t *key, struct fus_value_t 
     a->values_end = new_values_end;
 
     int a_len = fus_arr_len(a);
-    fus_arr_set(a, a_len - 2, fus_value_name(key));
+    fus_arr_set(a, a_len - 2, fus_value_sym(key));
     fus_arr_set(a, a_len - 1, value);
     return 0;
 }
@@ -25,15 +25,15 @@ int _fus_obj_add_keys(struct fus_arr_t *a, struct fus_t *fus, struct fus_arr_t *
     int n_keys = fus_arr_len(keys);
     for(int i = 0; i < n_keys; i++){
         struct fus_value_t value = fus_arr_get(keys, i);
-        if(value.type != FUS_TYPE_NAME){
+        if(value.type != FUS_TYPE_SYM){
             ERR_INFO();
-            fprintf(stderr, "One of the keys isn't a name: ");
+            fprintf(stderr, "One of the keys isn't a sym: ");
             fus_value_show_simple(stderr, value);
             fprintf(stderr, "\n");
             return 2;
         }
         value_ptr[0] = value;
-        value_ptr[1] = fus_value_name(fus->name_null);
+        value_ptr[1] = fus_value_sym(fus->name_null);
         value_ptr += 2;
     }
     return 0;

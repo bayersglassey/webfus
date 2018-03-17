@@ -354,17 +354,22 @@ int fus_state_step(struct fus_state_t *state, bool *stop_ptr){
 
     int type = value_action.type;
     switch(type){
-        case FUS_TYPE_NAME: {
+        case FUS_TYPE_SYM: {
             fus_name_action *action = value_action.u.name->action;
             if(action == NULL){
                 ERR_INFO();
-                fprintf(stderr, "Tried to execute a name without an action\n");
+                fprintf(stderr, "Tried to execute a sym without an action\n");
                 fus_value_show_simple(stderr, value_action);
                 return 2;
             }
             RET_IF_NZ((*action)(state));
             break;
         }
+        case FUS_TYPE_NAME:
+            ERR_INFO();
+            fprintf(stderr, "Tried to execute a name literal, which isn't allowed (for now).\n");
+            fus_value_show_simple(stderr, value_action);
+            return 2;
         case FUS_TYPE_INT:
         case FUS_TYPE_STR:
             RET_IF_NZ(fus_arr_push(state->stack, value_action));

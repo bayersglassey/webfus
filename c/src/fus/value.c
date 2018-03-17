@@ -4,6 +4,7 @@
 void fus_value_show_simple(FILE *f, struct fus_value_t value){
     switch(value.type){
         case FUS_TYPE_INT: fprintf(f, "%i", value.u.i); break;
+        case FUS_TYPE_SYM: fprintf(f, "`"); fus_name_show_simple(f, value.u.name); break;
         case FUS_TYPE_NAME: fus_name_show_simple(f, value.u.name); break;
         case FUS_TYPE_STR: fus_str_show_simple(f, value.u.s); break;
         case FUS_TYPE_ARR: fus_arr_show_simple(f, value.u.a); break;
@@ -42,6 +43,13 @@ struct fus_value_t fus_value_int(int i){
     return value;
 }
 
+struct fus_value_t fus_value_sym(struct fus_name_t *name){
+    struct fus_value_t value;
+    value.type = FUS_TYPE_SYM;
+    value.u.name = name;
+    return value;
+}
+
 struct fus_value_t fus_value_name(struct fus_name_t *name){
     struct fus_value_t value;
     value.type = FUS_TYPE_NAME;
@@ -73,8 +81,8 @@ struct fus_value_t fus_value_str(struct fus_str_t *s){
 bool fus_value_is_int(struct fus_t *fus, struct fus_value_t value){
     return value.type == FUS_TYPE_INT;
 }
-bool fus_value_is_name(struct fus_t *fus, struct fus_value_t value){
-    return value.type == FUS_TYPE_NAME;
+bool fus_value_is_sym(struct fus_t *fus, struct fus_value_t value){
+    return value.type == FUS_TYPE_SYM;
 }
 bool fus_value_is_bool(struct fus_t *fus, struct fus_value_t value){
     return value.type == FUS_TYPE_NAME && (value.u.name == fus->name_true || value.u.name == fus->name_false);
@@ -106,7 +114,7 @@ bool fus_value_is_iter(struct fus_t *fus, struct fus_value_t value){
 
 bool fus_value_eq(struct fus_value_t value_x, struct fus_value_t value_y){
     if(value_x.type != value_y.type)return false;
-    else if(value_x.type == FUS_TYPE_NAME){
+    else if(value_x.type == FUS_TYPE_SYM || value_x.type == FUS_TYPE_NAME){
         return value_x.u.name == value_y.u.name;
     }else if(value_x.type == FUS_TYPE_INT){
         return value_x.u.i == value_y.u.i;
