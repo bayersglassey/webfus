@@ -407,13 +407,57 @@ int fus_name_set_action(struct fus_state_t *state){
     /* Set var value */
     return fus_obj_set(state->vars, value_key.u.name, value);
 }
-int fus_name_obj_get_or_rip_action(struct fus_state_t *state, bool is_rip_action){
+int fus_name_get_or_rip_i_action(struct fus_state_t *state, bool is_rip){
+    /* Get index */
+    struct fus_value_t value_i;
+    RET_IF_NZ(fus_state_get_action(state, true, NULL, &value_i));
+    ASSERT_TYPE(state->fus, value_i, fus_value_is_int)
+
+    /* Get value from var */
+    struct fus_value_t value;
+    if(is_rip){
+        value = fus_obj_rip_i(state->vars, state->fus, value_i.u.i);
+    }else{
+        value = fus_obj_get_i(state->vars, value_i.u.i);
+    }
+
+    /* Push value onto stack */
+    return fus_arr_push(state->stack, value);
+}
+int fus_name_get_i_action(struct fus_state_t *state){
+    return fus_name_get_or_rip_i_action(state, false);
+}
+int fus_name_rip_i_action(struct fus_state_t *state){
+    return fus_name_get_or_rip_i_action(state, true);
+}
+int fus_name_set_i_action(struct fus_state_t *state){
+    RET_IF_NZ(fus_arr_assert_len(state->stack, 1));
+
+    /* Get index */
+    struct fus_value_t value_i;
+    RET_IF_NZ(fus_state_get_action(state, true, NULL, &value_i));
+    ASSERT_TYPE(state->fus, value_i, fus_value_is_int)
+
+    /* Pop value from stack */
+    struct fus_value_t value;
+    RET_IF_NZ(fus_arr_pop(state->stack, &value));
+
+    /* Set var value */
+    fus_obj_set_i(state->vars, value_i.u.i, value);
+    return 0;
+}
+
+
+int fus_name_obj_get_or_rip_X_action(struct fus_state_t *state, bool is_rip_action, bool is_i){
+    /* The "_X" means... could be "" or "_i" */
+
     RET_IF_NZ(fus_arr_assert_len(state->stack, 1));
 
     /* Get key */
     struct fus_value_t value_key;
     RET_IF_NZ(fus_state_get_action(state, true, NULL, &value_key));
-    ASSERT_TYPE(state->fus, value_key, fus_value_is_name)
+    if(is_i){ASSERT_TYPE(state->fus, value_key, fus_value_is_int)}
+    else{ASSERT_TYPE(state->fus, value_key, fus_value_is_name)}
 
     /* Get obj */
     struct fus_value_t value_obj = fus_arr_get_last(state->stack);
@@ -428,11 +472,16 @@ int fus_name_obj_get_or_rip_action(struct fus_state_t *state, bool is_rip_action
 
     /* Get/rip value from obj at key */
     struct fus_value_t value;
-    int e = is_rip_action
-        ? fus_obj_rip(value_obj.u.a, state->fus, value_key.u.name, &value)
-        : fus_obj_get(value_obj.u.a, value_key.u.name, &value);
-    if(e != 0){
-        value = fus_value_name(state->fus->name_does_not_have);
+    if(is_i){
+        if(is_rip_action)value = fus_obj_rip_i(value_obj.u.a, state->fus, value_key.u.i);
+        else value = fus_obj_get_i(value_obj.u.a, value_key.u.i);
+    }else{
+        int e = is_rip_action
+            ? fus_obj_rip(value_obj.u.a, state->fus, value_key.u.name, &value)
+            : fus_obj_get(value_obj.u.a, value_key.u.name, &value);
+        if(e != 0){
+            value = fus_value_name(state->fus->name_does_not_have);
+        }
     }
 
     /* Push/set value onto stack */
@@ -446,18 +495,27 @@ int fus_name_obj_get_or_rip_action(struct fus_state_t *state, bool is_rip_action
     return 0;
 }
 int fus_name_obj_get_action(struct fus_state_t *state){
-    return fus_name_obj_get_or_rip_action(state, false);
+    return fus_name_obj_get_or_rip_X_action(state, false, false);
 }
 int fus_name_obj_rip_action(struct fus_state_t *state){
-    return fus_name_obj_get_or_rip_action(state, true);
+    return fus_name_obj_get_or_rip_X_action(state, true, false);
 }
-int fus_name_obj_set_action(struct fus_state_t *state){
+int fus_name_obj_get_i_action(struct fus_state_t *state){
+    return fus_name_obj_get_or_rip_X_action(state, false, true);
+}
+int fus_name_obj_rip_i_action(struct fus_state_t *state){
+    return fus_name_obj_get_or_rip_X_action(state, true, true);
+}
+int fus_name_obj_set_X_action(struct fus_state_t *state, bool is_i){
+    /* The "_X" means... could be "" or "_i" */
+
     RET_IF_NZ(fus_arr_assert_len(state->stack, 2));
 
     /* Get key */
     struct fus_value_t value_key;
     RET_IF_NZ(fus_state_get_action(state, true, NULL, &value_key));
-    ASSERT_TYPE(state->fus, value_key, fus_value_is_name)
+    if(is_i){ASSERT_TYPE(state->fus, value_key, fus_value_is_int)}
+    else{ASSERT_TYPE(state->fus, value_key, fus_value_is_name)}
 
     /* Pop value from stack */
     struct fus_value_t value;
@@ -472,9 +530,13 @@ int fus_name_obj_set_action(struct fus_state_t *state){
     RET_IF_NZ(fus_arr_mkunique(&value_obj.u.a));
 
     /* Set obj value at key */
-    int e = fus_obj_set(value_obj.u.a, value_key.u.name, value);
-    if(e != 0){
-        value_obj = fus_value_name(state->fus->name_does_not_have);
+    if(is_i){
+        fus_obj_set_i(value_obj.u.a, value_key.u.i, value);
+    }else{
+        int e = fus_obj_set(value_obj.u.a, value_key.u.name, value);
+        if(e != 0){
+            value_obj = fus_value_name(state->fus->name_does_not_have);
+        }
     }
 
     /* Set value onto stack */
@@ -482,6 +544,14 @@ int fus_name_obj_set_action(struct fus_state_t *state){
 
     return 0;
 }
+int fus_name_obj_set_action(struct fus_state_t *state){
+    return fus_name_obj_set_X_action(state, false);
+}
+int fus_name_obj_set_i_action(struct fus_state_t *state){
+    return fus_name_obj_set_X_action(state, true);
+}
+
+
 int fus_name_arr_get_or_rip_action(struct fus_state_t *state, bool is_rip_action){
     RET_IF_NZ(fus_arr_assert_len(state->stack, 2));
 
