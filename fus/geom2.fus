@@ -5,29 +5,27 @@ module Geom:
 
     module Color:
 
-        consts:
-            color: mkarr 0, 0, 0,
+        def color: mkarr 0, 0, 0, return
 
-            blk: mkarr   0,   0,   0,
-            red: mkarr 255,   0,   0,
-            grn: mkarr   0, 255,   0,
-            blu: mkarr   0,   0, 255,
-            wht: mkarr 255, 255, 255,
+        def blk: mkarr   0,   0,   0, return
+        def red: mkarr 255,   0,   0, return
+        def grn: mkarr   0, 255,   0, return
+        def blu: mkarr   0,   0, 255, return
+        def wht: mkarr 255, 255, 255, return
 
     module Vec:
 
-        consts:
-            vec: mkarr  0, 0, 0, 0,
+        def vec: mkarr 0, 0, 0, 0, return
 
-            O:    mkarr  0,  0,  0,  0,
-            A:    mkarr  1,  0,  0,  0,
-            B:    mkarr  0,  1,  0,  0,
-            C:    mkarr  0,  0,  1,  0,
-            D:    mkarr  0,  0,  0,  1,
-            NA:   mkarr -1,  0,  0,  0,
-            NB:   mkarr  0, -1,  0,  0,
-            AB:   mkarr  1,  1,  0,  0,
-            AACC: mkarr  2,  0,  2,  0,
+        def    O: mkarr  0,  0,  0,  0, return
+        def    A: mkarr  1,  0,  0,  0, return
+        def    B: mkarr  0,  1,  0,  0, return
+        def    C: mkarr  0,  0,  1,  0, return
+        def    D: mkarr  0,  0,  0,  1, return
+        def   NA: mkarr -1,  0,  0,  0, return
+        def   NB: mkarr  0, -1,  0,  0, return
+        def   AB: mkarr  1,  1,  0,  0, return
+        def AACC: mkarr  2,  0,  2,  0, return
 
         def vec_nmul:
             arg ='v
@@ -226,10 +224,9 @@ module Geom:
             arg ='t
             'prismel 't =.trf yield done return
 
-        consts:
-            sq:   &shape_prismel &prismel_sq @ arg @
-            tri:  &shape_prismel &prismel_tri @ arg @
-            diam: &shape_prismel &prismel_diam @ arg @
+        def sq: &shape_prismel &prismel_sq @ arg @ return
+        def tri: &shape_prismel &prismel_tri @ arg @ return
+        def diam: &shape_prismel &prismel_diam @ arg @ return
 
         def curvy_sq_eighth:
 
