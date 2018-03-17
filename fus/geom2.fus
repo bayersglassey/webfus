@@ -103,57 +103,47 @@ module Geom:
         def vec_mul:
             arg ='v arg ='w
 
-            &vec_add
-                &vec_add
-                    &vec_add
-                        &vec_nmul 'v @ 'w 0 .$ @
-                    @
-                        &vec_nmul
-                            &vec_rot 'v @ 1 @
-                        @ 'w 1 .$ @
-                    @
-                @
-                    &vec_nmul
-                        &vec_rot 'v @ 2 @
-                    @ 'w 2 .$ @
-                @
-            @
-                &vec_nmul
-                    &vec_rot 'v @ 3 @
-                @ 'w 3 .$ @
-            @
+            &&vec_add:
+                &&vec_add:
+                    &&vec_add:
+                        &&vec_nmul: 'v 'w 0 .$
+                        &&vec_nmul: &&vec_rot('v 1) 'w 1 .$
+                    &&vec_nmul: &&vec_rot('v 2) 'w 2 .$
+                &&vec_nmul: &&vec_rot('v 3) 'w 3 .$
             return
 
         def test:
 
-            &vec_eq
-                &vec_add &A @ &B @
-            @ &AB @ assert
+            &&vec_eq:
+                &&vec_add: &A &B
+                &AB
+            assert
 
-            &vec_eq
-                &vec_rot &A @ 1 @
-            @ &B @ assert
+            &&vec_eq:
+                &&vec_rot: &A 1
+                &B
+            assert
 
-            &vec_eq
-                &vec_rot &A @ 0 @
-            &A @ assert
+            &&vec_eq:
+                &&vec_rot: &A 0
+                &A
+            assert
 
-            &vec_eq
-                &vec_sub
-                    &vec_rot &D @ 1 @
-                @ &C @
-            @ &A @ assert
+            &&vec_eq:
+                &&vec_sub:
+                    &&vec_rot: &D 1
+                    &C
+                &A
+            assert
 
-            &vec_eq
-                &vec_mul
+            &&vec_eq:
+                &&vec_mul:
                     mkarr 1, 2, 3, 4,
-                @
+
                     # rotate by -1, stretch by 10:
                     mkarr 0, 10, 0, -10,
-                @
-            @
                 mkarr 20, 30 10 + , 40, -10,
-            @ assert
+            assert
 
     module Trf:
 
@@ -227,9 +217,9 @@ module Geom:
             'prismel 't =.trf yield done return
 
         consts:
-            sq:   &shape_prismel &prismel_sq @ arg @
-            tri:  &shape_prismel &prismel_tri @ arg @
-            diam: &shape_prismel &prismel_diam @ arg @
+            sq:   &&shape_prismel: &prismel_sq arg
+            tri:  &&shape_prismel: &prismel_tri arg
+            diam: &&shape_prismel: &prismel_diam arg
 
         def curvy_sq_eighth:
 
@@ -248,33 +238,20 @@ module Geom:
             arg ='A
             arg ='t
 
-            &vec_rot 'A @ 3 @ ='D
+            &&vec_rot('A 3) ='D
 
             'sq 't @ yield
-            &trf_add
-                &trf_add 't @ 'A @
-            @ 'D @ ='t
-            'tri &trf_rot 't @ -3 @ @ yield
-            'sq &trf_rot 't @ -1 @ @ yield
-            'tri &trf_rot 't @ 2 @ @ yield
-            'tri &trf_rot 't @ 4 @ @ yield
-            &trf_sub 't @ 'A @ ='t
-            'tri &trf_rot 't @ 2 @ @ yield
+            &&trf_add:
+                &&trf_add: 't 'A
+                'D
+            ='t
+            'tri &&trf_rot('t -3) @ yield
+            'sq &&trf_rot('t -1) @ yield
+            'tri &&trf_rot('t 2) @ yield
+            'tri &&trf_rot('t 4) @ yield
+            &&trf_sub('t 'A) ='t
+            'tri &&trf_rot('t 2) @ yield
             done return
-
-            :#
-                set: D: apply: &vec_rot 'A 3
-                yield: apply: 'sq 't
-                set: t: apply: &trf_add
-                    apply: &trf_add 't 'A
-                    'D
-                yield: apply: 'tri apply: &trf_rot 't -3
-                yield: apply: 'sq apply: &trf_rot 't -1
-                yield: apply: 'tri apply: &trf_rot 't 2
-                yield: apply: 'tri apply: &trf_rot 't 4
-                set: t: apply: &trf_sub 't 'A
-                yield: apply: 'tri apply: &trf_rot 't 2
-                return: done
 
         def curvy_sq_quarter:
 
@@ -283,14 +260,15 @@ module Geom:
             arg ='A
             arg ='t
 
-            &curvy_sq_eighth 'sq @ 'tri @ 'A @ ='eighth
+            &&curvy_sq_eighth('sq 'tri 'A) ='eighth
 
             'eighth 't @ yield
-            &trf_rot
-                &trf_add 't @
-                    &vec_mul 'A @ mkvec 0, 0, 2, 2, @
-                @
-            @ 6 @ ='t
+            &&trf_rot:
+                &&trf_add:
+                    't
+                    &&vec_mul: 'A mkvec 0, 0, 2, 2,
+                6
+            ='t
             'eighth 't @ yield
 
         def curvy_sq:
@@ -300,16 +278,15 @@ module Geom:
             arg ='A
             arg ='t
 
-            &curvy_sq_quarter 'sq @ 'tri @ 'A @ ='quarter
+            &&curvy_sq_quarter('sq 'tri 'A) ='quarter
 
             0 4 do:
                 over over < while
 
                 'quarter 't @ yield
 
-                &trf_add 't @ 'A @
-                &trf_rot 't @ 3 @ ='t
-                &vec_rot 'A @ 3 @ ='A
+                &&trf_rot(&&trf_add('t 'A) 3) ='t
+                &&vec_rot('A 3) ='A
 
                 swap 1 + swap loop
             done return
