@@ -196,7 +196,7 @@ void fus_lexer_get_op(struct fus_lexer_t *lexer){
     fus_lexer_start_token(lexer);
     while(lexer->pos < lexer->text_len){
         char c = lexer->text[lexer->pos];
-        if(c == '(' || c == ')' || c == ':' || !isgraph(c) || isalnum(c))break;
+        if(c == '(' || c == ')' || c == ':' || c == '`' || !isgraph(c) || isalnum(c))break;
         lexer->pos++;
     }
     fus_lexer_end_token(lexer);
@@ -269,7 +269,7 @@ int fus_lexer_get_word(struct fus_lexer_t *lexer){
             lexer->returning_indents++;
             fus_lexer_push_indent(lexer, lexer->indent);
             break;
-        }else if(c == '(' || c == ')'){
+        }else if(c == '(' || c == ')' || c == '`'){
             fus_lexer_start_token(lexer);
             fus_lexer_eat(lexer);
             fus_lexer_end_token(lexer);

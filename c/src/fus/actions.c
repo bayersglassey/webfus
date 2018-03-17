@@ -64,6 +64,7 @@ PUSH_AS_NAME(name_out_of_bounds)
 PUSH_AS_NAME(name_nulltype)
 PUSH_AS_NAME(name_bool)
 PUSH_AS_NAME(name_int)
+PUSH_AS_NAME(name_sym)
 PUSH_AS_NAME(name_arr)
 PUSH_AS_NAME(name_obj)
 PUSH_AS_NAME(name_str)
@@ -72,6 +73,13 @@ PUSH_AS_NAME(name_proc)
 PUSH_AS_NAME(name_iter)
 PUSH_AS_NAME(name_err)
 PUSH_AS_NAME(name_type)
+
+
+int fus_name_quote_action(struct fus_state_t *state){
+    struct fus_value_t value;
+    RET_IF_NZ(fus_state_get_action(state, true, NULL, &value));
+    return fus_arr_push(state->stack, value);
+}
 
 
 int fus_name_dup_action(struct fus_state_t *state){
