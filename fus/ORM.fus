@@ -1,0 +1,36 @@
+
+import: ORM:
+    Model
+    fields: CharField DecimalField
+
+def main:
+
+    &Model
+        "tax" =.name
+        "Tax" =.desc
+        "Taxes" =.desc_plural
+        mkarr
+            &CharField "name" =.name "Tax Name" =.desc 100 =.max_len,
+            &CharField "description" =.name "Optional Description" =.desc
+                400 =.max_len true =.null true =.blank,
+            &DecimalField "rate" =.name "Tax Rate" =.desc
+                2 =.decimal_places 3 =.max_digits,
+        =.fields
+    ='Tax
+
+    &Model update:
+        name: "tax"
+        desc: "Tax"
+        desc_plural: "Taxes"
+        fields: mkarr:
+            : &CharField "name" =.name "Tax Name" =.desc 100 =.max_len
+            : &CharField "description" =.name "Optional Description" =.desc
+                400 =.max_len true =.null true =.blank
+            : &DecimalField "rate" =.name "Tax Rate" =.desc
+                2 =.decimal_places 3 =.max_digits
+    ='Tax
+
+    # Models are just data structures.
+    # If we want to generate migrations, transactions, etc,
+    # we pass models to various library functions.
+
