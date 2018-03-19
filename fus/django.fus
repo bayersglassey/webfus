@@ -1,0 +1,51 @@
+
+# REQUIRE VS IMPORT:
+#
+# "require" imports modules from outside current file.
+# It allows version to be specified, so different files
+# can use different versions of same library.
+#
+# "import" creates references in current namespace.
+# In general, name resolution is the usual "start search in
+# current namespace, if not found, continue search in parent".
+# So, two defs referencing each other does require forward
+# declaration:
+#
+#     declare: f g
+#     def f: &g arg @
+#     def g: &f arg @
+#
+
+require logging: import: getLogger
+require jsonfield: import: JSONField
+require django:
+    version: 1 10 *
+    import:
+        core:
+            exceptions: ObjectDoesNotExist
+            validators: EMPTY_VALUES
+        db: models:
+            CharField Q Min
+            fields: BooleanField
+        utils:
+            translation: ugettext_lazy =&_
+            html: strip_tags
+        forms: ValidationError
+        apps: apps
+        contrib: auth: get_user_model
+require mezzanine:
+    version: 4 2 *
+    import:
+        conf: settings
+        utils:
+            sites: current_site_id
+            models: AdminThumbMixin upload_to base_concrete_model
+        core:
+            request: current_request
+            fields: FileField
+            models:
+                Displayable RichText Orderable, Slugged
+                CONTENT_STATUS_DRAFT CONTENT_STATUS_PUBLISHED
+        generic: fields: RatingField
+        pages: models: Page
+
