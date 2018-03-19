@@ -85,7 +85,7 @@ int test_modules(char *text, bool debug){
     RET_IF_NZ(fus_parser_parse(&parser, text));
     struct fus_arr_t *code = fus_parser_get(&parser);
 
-    RET_IF_NZ(fus_load_modules(fus, code));
+    RET_IF_NZ(fus_load_modules(fus, code, "[filename]"));
 
     return 0;
 }
