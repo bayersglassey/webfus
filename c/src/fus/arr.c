@@ -217,12 +217,26 @@ void fus_arr_set_last_weak(struct fus_arr_t *a, struct fus_value_t value){
     fus_arr_set_weak(a, a->values_end - 1, value);
 }
 
-void fus_arr_clear(struct fus_arr_t *a){
-    for(int i = a->values_start; i < a->values_end; i++){
+void fus_arr_drop_n(struct fus_arr_t *a, int n){
+    int new_end = a->values_end - n;
+    for(int i = a->values_start; i < new_end; i++){
         fus_value_detach(a->values[i], true);
     }
-    memset(a->values + a->values_start, 0, (a->values_end - a->values_start) * sizeof(*a->values));
-    a->values_end = a->values_start;
+    memset(a->values + new_end, 0, n * sizeof(*a->values));
+    a->values_end = new_end;
+}
+
+void fus_arr_ldrop_n(struct fus_arr_t *a, int n){
+    int new_start = a->values_start + n;
+    for(int i = new_start; i < a->values_end; i++){
+        fus_value_detach(a->values[i], true);
+    }
+    memset(a->values + a->values_start, 0, n * sizeof(*a->values));
+    a->values_start = new_start;
+}
+
+void fus_arr_clear(struct fus_arr_t *a){
+    fus_arr_drop_n(a, fus_arr_len(a));
 }
 
 int fus_arr_push(struct fus_arr_t *a, struct fus_value_t value){

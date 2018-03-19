@@ -31,6 +31,8 @@ struct fus_value_t fus_arr_rip(struct fus_arr_t *a, struct fus_t *fus, int i);
 struct fus_value_t fus_arr_get_first(struct fus_arr_t *a);
 struct fus_value_t fus_arr_get_last(struct fus_arr_t *a);
 struct fus_value_t *fus_arr_get_ptr(struct fus_arr_t *a, int i);
+void fus_arr_drop_n(struct fus_arr_t *a, int n);
+void fus_arr_ldrop_n(struct fus_arr_t *a, int n);
 void fus_arr_clear(struct fus_arr_t *a);
 void fus_arr_set(struct fus_arr_t *a, int i, struct fus_value_t value);
 void fus_arr_set_first(struct fus_arr_t *a, struct fus_value_t value);
