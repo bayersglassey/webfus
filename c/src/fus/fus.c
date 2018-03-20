@@ -141,7 +141,11 @@ int fus_module_find_entry(struct fus_t *fus, struct fus_arr_t *module_entries, s
     return -1;
 }
 
-int fus_parse_def(struct fus_t *fus, struct fus_arr_t *cur_module_entries, struct fus_value_t value_name, struct fus_value_t value_code){
+int fus_parse_def(struct fus_t *fus, int cur_module_i, struct fus_value_t value_name, struct fus_value_t value_code){
+    /* turn cur_module_i index into pointers to module data */
+    struct fus_arr_t *cur_module = fus_arr_get(fus->modules, cur_module_i).u.a;
+    struct fus_arr_t *cur_module_entries = fus_arr_get(cur_module, 2).u.a;
+
     /* Check that name is unique in current module */
     int entry_i = fus_module_find_entry(fus, cur_module_entries, value_name);
     if(entry_i != -1){
@@ -246,10 +250,6 @@ int fus_load_modules(struct fus_t *fus, struct fus_arr_t *code, const char *file
     RET_IF_NZ(fus_add_module_entry(fus, fus->name_module, fus_value_str(str_filename), NULL));
     int cur_module_i = fus_arr_len(fus->modules) - 1;
 
-    /* turn cur_module_i index into pointers to module data */
-    struct fus_arr_t *cur_module = fus_arr_get(fus->modules, cur_module_i).u.a;
-    struct fus_arr_t *cur_module_entries = fus_arr_get(cur_module, 2).u.a;
-
     /* Set up variables for recursively traversing the file's code etc */
     int code_i = 0;
     struct fus_arr_t *module_stack = fus_arr_create(fus->name_arr, 0);
@@ -264,10 +264,6 @@ int fus_load_modules(struct fus_t *fus, struct fus_arr_t *code, const char *file
             code = fus_arr_get(module_stack, stack_last - 1).u.a;
             code_i = fus_arr_get(module_stack, stack_last - 0).u.i;
             fus_arr_drop_n(module_stack, 3);
-
-            /* turn cur_module_i index into pointers to module data */
-            cur_module = fus_arr_get(fus->modules, cur_module_i).u.a;
-            cur_module_entries = fus_arr_get(cur_module, 2).u.a;
         }
         if(code_i >= fus_arr_len(code)){
             /* empty stack -- done loading modules! */
@@ -285,8 +281,12 @@ int fus_load_modules(struct fus_t *fus, struct fus_arr_t *code, const char *file
         code_i += 3;
 
         if(value_action.u.name == fus->name_def){
-            RET_IF_NZ(fus_parse_def(fus, cur_module_entries, value_name, value_code));
+            RET_IF_NZ(fus_parse_def(fus, cur_module_i, value_name, value_code));
         }else if(value_action.u.name == fus->name_module){
+            /* turn cur_module_i index into pointers to module data */
+            struct fus_arr_t *cur_module = fus_arr_get(fus->modules, cur_module_i).u.a;
+            struct fus_arr_t *cur_module_entries = fus_arr_get(cur_module, 2).u.a;
+
             /* Push old module and its code onto stack */
             RET_IF_NZ(fus_arr_push(module_stack, fus_value_int(cur_module_i)));
             RET_IF_NZ(fus_arr_push(module_stack, fus_value_arr(code)));
@@ -303,10 +303,6 @@ int fus_load_modules(struct fus_t *fus, struct fus_arr_t *code, const char *file
             cur_module_i = fus_arr_len(fus->modules) - 1;
             code = value_code.u.a;
             code_i = 0;
-
-            /* turn cur_module_i index into pointers to module data */
-            cur_module = fus_arr_get(fus->modules, cur_module_i).u.a;
-            cur_module_entries = fus_arr_get(cur_module, 2).u.a;
 
             /* Alert the media! */
             printf("Loading module: ");
