@@ -170,6 +170,43 @@ int fus_parse_def(struct fus_t *fus, int cur_module_i, struct fus_value_t value_
     return 0;
 }
 
+int fus_parse_module(
+    struct fus_t *fus,
+    int *cur_module_i_ptr, struct fus_arr_t **code_ptr, int *code_i_ptr,
+    struct fus_arr_t *module_stack, struct fus_value_t value_name, struct fus_value_t value_code
+){
+    int cur_module_i = *cur_module_i_ptr;
+    struct fus_arr_t *code = *code_ptr;
+    int code_i = *code_i_ptr;
+
+    /* turn cur_module_i index into pointers to module data */
+    struct fus_arr_t *cur_module = fus_arr_get(fus->modules, cur_module_i).u.a;
+    struct fus_arr_t *cur_module_entries = fus_arr_get(cur_module, 2).u.a;
+
+    /* Push old module and its code onto stack */
+    RET_IF_NZ(fus_arr_push(module_stack, fus_value_int(cur_module_i)));
+    RET_IF_NZ(fus_arr_push(module_stack, fus_value_arr(code)));
+    RET_IF_NZ(fus_arr_push(module_stack, fus_value_int(code_i)));
+
+    /* Add an entry for the new module */
+    RET_IF_NZ(fus_add_module_entry(fus, fus->name_module, value_name, NULL));
+
+    /* Add entry's index to current module */
+    int def_i = fus_arr_len(fus->modules) - 1;
+    RET_IF_NZ(fus_arr_push(cur_module_entries, fus_value_int(def_i)));
+
+    /* Set new module as the current one */
+    *cur_module_i_ptr = fus_arr_len(fus->modules) - 1;
+    *code_ptr = value_code.u.a;
+    *code_i_ptr = 0;
+
+    /* Alert the media! */
+    printf("Loading module: ");
+    fus_value_show_simple(stdout, value_name);
+    printf("\n");
+    return 0;
+}
+
 int fus_load_modules(struct fus_t *fus, struct fus_arr_t *code, const char *filename){
     /*
         Parses webfus code like this:
@@ -283,31 +320,7 @@ int fus_load_modules(struct fus_t *fus, struct fus_arr_t *code, const char *file
         if(value_action.u.name == fus->name_def){
             RET_IF_NZ(fus_parse_def(fus, cur_module_i, value_name, value_code));
         }else if(value_action.u.name == fus->name_module){
-            /* turn cur_module_i index into pointers to module data */
-            struct fus_arr_t *cur_module = fus_arr_get(fus->modules, cur_module_i).u.a;
-            struct fus_arr_t *cur_module_entries = fus_arr_get(cur_module, 2).u.a;
-
-            /* Push old module and its code onto stack */
-            RET_IF_NZ(fus_arr_push(module_stack, fus_value_int(cur_module_i)));
-            RET_IF_NZ(fus_arr_push(module_stack, fus_value_arr(code)));
-            RET_IF_NZ(fus_arr_push(module_stack, fus_value_int(code_i)));
-
-            /* Add an entry for the new module */
-            RET_IF_NZ(fus_add_module_entry(fus, fus->name_module, value_name, NULL));
-
-            /* Add entry's index to current module */
-            int def_i = fus_arr_len(fus->modules) - 1;
-            RET_IF_NZ(fus_arr_push(cur_module_entries, fus_value_int(def_i)));
-
-            /* Set new module as the current one */
-            cur_module_i = fus_arr_len(fus->modules) - 1;
-            code = value_code.u.a;
-            code_i = 0;
-
-            /* Alert the media! */
-            printf("Loading module: ");
-            fus_value_show_simple(stdout, value_name);
-            printf("\n");
+            RET_IF_NZ(fus_parse_module(fus, &cur_module_i, &code, &code_i, module_stack, value_name, value_code));
         }else if(value_action.u.name == fus->name_import){
             /* Alert the media! */
             printf("Importing from module: ");
