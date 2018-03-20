@@ -141,6 +141,31 @@ int fus_module_find_entry(struct fus_t *fus, struct fus_arr_t *module_entries, s
     return -1;
 }
 
+int fus_parse_def(struct fus_t *fus, struct fus_arr_t *cur_module_entries, struct fus_value_t value_name, struct fus_value_t value_code){
+    /* Check that name is unique in current module */
+    int entry_i = fus_module_find_entry(fus, cur_module_entries, value_name);
+    if(entry_i != -1){
+        ERR_INFO();
+        fprintf(stderr, "Attempted to redefine: ");
+        fus_value_show_simple(stderr, value_name);
+        fprintf(stderr, "\n");
+        return 2;
+    }
+
+    /* Add an entry for the def */
+    RET_IF_NZ(fus_add_module_entry(fus, fus->name_def, value_name, value_code.u.a));
+
+    /* Add entry's index to current module */
+    int def_i = fus_arr_len(fus->modules) - 1;
+    RET_IF_NZ(fus_arr_push(cur_module_entries, fus_value_int(def_i)));
+
+    /* Report success */
+    printf("Defined: ");
+    fus_value_show_simple(stdout, value_name);
+    printf("\n");
+    return 0;
+}
+
 int fus_load_modules(struct fus_t *fus, struct fus_arr_t *code, const char *filename){
     /*
         Parses webfus code like this:
@@ -260,27 +285,7 @@ int fus_load_modules(struct fus_t *fus, struct fus_arr_t *code, const char *file
         code_i += 3;
 
         if(value_action.u.name == fus->name_def){
-            /* Check that name is unique in current module */
-            int entry_i = fus_module_find_entry(fus, cur_module_entries, value_name);
-            if(entry_i != -1){
-                ERR_INFO();
-                fprintf(stderr, "Attempted to redefine: ");
-                fus_value_show_simple(stderr, value_name);
-                fprintf(stderr, "\n");
-                return 2;
-            }
-
-            /* Add an entry for the def */
-            RET_IF_NZ(fus_add_module_entry(fus, fus->name_def, value_name, value_code.u.a));
-
-            /* Add entry's index to current module */
-            int def_i = fus_arr_len(fus->modules) - 1;
-            RET_IF_NZ(fus_arr_push(cur_module_entries, fus_value_int(def_i)));
-
-            /* Report success */
-            printf("Defined: ");
-            fus_value_show_simple(stdout, value_name);
-            printf("\n");
+            RET_IF_NZ(fus_parse_def(fus, cur_module_entries, value_name, value_code));
         }else if(value_action.u.name == fus->name_module){
             /* Push old module and its code onto stack */
             RET_IF_NZ(fus_arr_push(module_stack, fus_value_int(cur_module_i)));
