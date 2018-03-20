@@ -216,7 +216,7 @@ int fus_load_modules(struct fus_t *fus, struct fus_arr_t *code, const char *file
                     def vec: mkarr 0, 0, 0, 0, return
                 import Vec: vec
 
-        ...generating a table like this:
+        ...generating an arr in fus->modules like this:
 
             :
                 : module "<filename>": 1
@@ -224,61 +224,6 @@ int fus_load_modules(struct fus_t *fus, struct fus_arr_t *code, const char *file
                 : module Vec: 3
                 : def vec: mkarr 0, 0, 0, 0, return
                 : ref vec 3
-
-        The table can be called "modules". E.g. fus->modules.
-        We need functions parse_module, parse_import, parse_def.
-        They take a "code" arr and the "modules" table, and add
-        more stuff to the table.
-
-        Current module: index, maybe pointer to its list of refs.
-            When a new thing is added to table, new thing's index
-            is also added to current module's list of refs.
-            Current module starts out at THIS_FILE.
-        Stack: triplets (module_index, code, code_i)
-
-        parse_module: adds new module, pushes old cur_module
-            to stack, sets cur_module to the new one.
-        parse_def: just adds the def entry, with code as-is.
-            Once we have the full module structure, we can compile
-            + evaluate all defs.
-        parse_import:
-            Initial search module is found by resolving name in the usual way.
-            Subsequent names are resolved by only searching current search
-            module.
-            There is a stack of (search_module_index, code, code_i).
-            We traverse the code. For each name:
-                - We look up the name in current search module.
-                    Whatever we find is called the "target".
-
-                - If an arr follows, we push to stack, replace code with the
-                arr, replace search module with the target (which should be
-                a module).
-                - Otherwise, we add to current module a ref to target.
-                    If "=&x" follows, we change the ref's name to x.
-
-
-        REQUIRE VS IMPORT:
-        Imports within the file are clear enough: their code is right there.
-        It's stuff coming from outside the file which are difficult: where
-        do they come from, how do we specify them, etc.
-        Yet, once they're found, it seems like they should behave the same
-        as a module defined in the same file.
-        So, let's add a "require" action.
-        Simplest use is "require: math" or whatever.
-        More complicated use would be "require: math==1.0", etc.
-        So different files can require different versions of same library.
-
-            require: math
-            import: math: floor ceil
-            module Geom:
-                module Vec:
-                    def vec: mkarr 0, 0, 0, 0, return
-                module Trf:
-                    import: Vec: vec
-
-        ...so we don't need to worry about inter-file stuff right away.
-        Just get modules working.
-
     */
 
     /* Create a new module entry for the file whose modules we're about to load */
@@ -322,6 +267,23 @@ int fus_load_modules(struct fus_t *fus, struct fus_arr_t *code, const char *file
         }else if(value_action.u.name == fus->name_module){
             RET_IF_NZ(fus_parse_module(fus, &cur_module_i, &code, &code_i, module_stack, value_name, value_code));
         }else if(value_action.u.name == fus->name_import){
+            /*
+            parse_import:
+                Initial search module is found by resolving name in the usual way.
+                Subsequent names are resolved by only searching current search
+                module.
+                There is a stack of (search_module_index, code, code_i).
+                We traverse the code. For each name:
+                    - We look up the name in current search module.
+                        Whatever we find is called the "target".
+
+                    - If an arr follows, we push to stack, replace code with the
+                    arr, replace search module with the target (which should be
+                    a module).
+                    - Otherwise, we add to current module a ref to target.
+                        If "=&x" follows, we change the ref's name to x.
+            */
+
             /* Alert the media! */
             printf("Importing from module: ");
             fus_value_show_simple(stdout, value_name);
