@@ -2,12 +2,18 @@
 #include "fus.h"
 
 
-#define ASSERT_CODE_LEN(i, n) \
-    if((i) >= (n)){ \
+#define ASSERT_CODE_LEN(_i, _len, _n) { \
+    int i = (_i); \
+    int len = (_len); \
+    int n = (_n); \
+    if(i + n > len){ \
         ERR_INFO(); \
-        fprintf(stderr, "Hit end of code.\n"); \
+        fprintf(stderr, "Expected %i values, only got %i: ", n, len - i); \
+        fus_arr_show_recurse(stderr, code, 0); \
+        fprintf(stderr, "\n"); \
         return 2; \
-    }
+    } \
+}
 
 #define ASSERT_TYPE(value, EXPECTED_TYPE, expected_type) \
     if((value).type != EXPECTED_TYPE){ \
@@ -175,6 +181,7 @@ int fus_parse_module(
     int *cur_module_i_ptr, struct fus_arr_t **code_ptr, int *code_i_ptr,
     struct fus_arr_t *module_stack, struct fus_value_t value_name, struct fus_value_t value_code
 ){
+    /* Dereference "by reference" argument pointers */
     int cur_module_i = *cur_module_i_ptr;
     struct fus_arr_t *code = *code_ptr;
     int code_i = *code_i_ptr;
@@ -182,6 +189,16 @@ int fus_parse_module(
     /* turn cur_module_i index into pointers to module data */
     struct fus_arr_t *cur_module = fus_arr_get(fus->modules, cur_module_i).u.a;
     struct fus_arr_t *cur_module_entries = fus_arr_get(cur_module, 2).u.a;
+
+    /* Check that name is unique in current module */
+    int entry_i = fus_module_find_entry(fus, cur_module_entries, value_name);
+    if(entry_i != -1){
+        ERR_INFO();
+        fprintf(stderr, "Attempted to redefine: ");
+        fus_value_show_simple(stderr, value_name);
+        fprintf(stderr, "\n");
+        return 2;
+    }
 
     /* Push old module and its code onto stack */
     RET_IF_NZ(fus_arr_push(module_stack, fus_value_int(cur_module_i)));
@@ -253,7 +270,7 @@ int fus_load_modules(struct fus_t *fus, struct fus_arr_t *code, const char *file
         }
 
         /* Parse: def/module/import <sym> <arr> */
-        ASSERT_CODE_LEN(code_i + 2, fus_arr_len(code))
+        ASSERT_CODE_LEN(code_i, fus_arr_len(code), 3)
         struct fus_value_t value_action = fus_arr_get(code, code_i);
         ASSERT_TYPE(value_action, FUS_TYPE_SYM, "sym")
         struct fus_value_t value_name = fus_arr_get(code, code_i + 1);
