@@ -96,10 +96,11 @@ int fus_lexer_push_indent(struct fus_lexer_t *lexer, int indent){
     if(lexer->n_indents >= lexer->indents_size){
         int indents_size = lexer->indents_size;
         int new_indents_size = indents_size * 2;
-        int *new_indents = calloc(new_indents_size, sizeof(new_indents));
+        int *new_indents = realloc(lexer->indents, new_indents_size * sizeof(new_indents));
         if(new_indents == NULL)return 1;
         memset(new_indents + indents_size, 0, indents_size);
         lexer->indents = new_indents;
+        lexer->indents_size = new_indents_size;
     }
 
     lexer->n_indents++;
@@ -133,17 +134,18 @@ int fus_lexer_get_indent(struct fus_lexer_t *lexer){
         char c = lexer->text[lexer->pos];
         if(c == ' '){
             indent++;
+            lexer->pos++;
         }else if(c == '\n'){
-            /* don't break, return -- we want to leave lexer->indent at its current value.
-            (blank lines don't count towards indentation) */
-            return 0;
+            /* blank lines don't count towards indentation -- just reset
+            the indentation and restart on next line */
+            indent = 0;
+            lexer->pos++;
         }else if(c != '\0' && isspace(c)){
             ERR_INFO(); fprintf(stderr, "@%i: Indented with whitespace other than ' ' (#32): #%i\n", lexer->pos, (int)c);
             return 2;
         }else{
             break;
         }
-        lexer->pos++;
     }
     lexer->indent = indent;
     return 0;
