@@ -5,7 +5,7 @@
 #define FUS_MODULE_FIELD_PARENT_I  0
 #define FUS_MODULE_FIELD_TAG       1
 #define FUS_MODULE_FIELD_NAME      2
-#define FUS_MODULE_FIELD_ENTRIES   3
+#define FUS_MODULE_FIELD_DATA      3
 #define FUS_MODULE_FIELDS          4
 
 #define ASSERT_CODE_LEN(_i, _len, _n) { \
@@ -142,7 +142,7 @@ int fus_modules_find_entry(struct fus_t *fus, int module_i, struct fus_value_t v
     while(module_i != -1){
         /* turn module_i index into pointers to module data */
         struct fus_arr_t *module = fus_arr_get(fus->modules, module_i).u.a;
-        struct fus_arr_t *module_entries = fus_arr_get(module, FUS_MODULE_FIELD_ENTRIES).u.a;
+        struct fus_arr_t *module_entries = fus_arr_get(module, FUS_MODULE_FIELD_DATA).u.a;
 
         /* look for entry in current module */
         int entry_i = fus_module_find_entry(fus, module_entries, value_name);
@@ -161,7 +161,7 @@ int fus_add_module_entry(struct fus_t *fus, int parent_i, struct fus_name_t *tag
     if(parent_i != -1){
         /* Get parent module & its entries */
         parent = fus_arr_get(fus->modules, parent_i).u.a;
-        parent_entries = fus_arr_get(parent, FUS_MODULE_FIELD_ENTRIES).u.a;
+        parent_entries = fus_arr_get(parent, FUS_MODULE_FIELD_DATA).u.a;
 
         /* Check that name is unique in parent module */
         int entry_i = fus_module_find_entry(fus, parent_entries, value_name);
@@ -265,6 +265,16 @@ int fus_parse_import_assert_module(struct fus_t *fus, int import_module_i, struc
     return 0;
 }
 
+int fus_modules_resolve_refs(struct fus_t *fus, int entry_i){
+    while(1){
+        struct fus_arr_t *entry = fus_arr_get(fus->modules, entry_i).u.a;
+        struct fus_name_t *entry_tag = fus_arr_get(entry, FUS_MODULE_FIELD_TAG).u.name;
+        if(entry_tag != fus->name_ref)break;
+        entry_i = fus_arr_get(entry, FUS_MODULE_FIELD_DATA).u.i;
+    }
+    return entry_i;
+}
+
 int fus_parse_import(struct fus_t *fus, int cur_module_i, struct fus_value_t value_name, struct fus_value_t value_code){
     /*
     parse_import:
@@ -303,6 +313,9 @@ int fus_parse_import(struct fus_t *fus, int cur_module_i, struct fus_value_t val
         return 2;
     }
 
+    /* Follow references until we get (hopefully) a module */
+    import_module_i = fus_modules_resolve_refs(fus, import_module_i);
+
     /* Make sure the entry we found is a module */
     RET_IF_NZ(fus_parse_import_assert_module(fus, import_module_i, value_name));
 
@@ -327,7 +340,7 @@ int fus_parse_import(struct fus_t *fus, int cur_module_i, struct fus_value_t val
 
         /* turn import_module_i index into pointers to module data */
         struct fus_arr_t *import_module = fus_arr_get(fus->modules, import_module_i).u.a;
-        struct fus_arr_t *import_module_entries = fus_arr_get(import_module, FUS_MODULE_FIELD_ENTRIES).u.a;
+        struct fus_arr_t *import_module_entries = fus_arr_get(import_module, FUS_MODULE_FIELD_DATA).u.a;
 
         fprintf(stdout, "+ Current import module: %i: ", import_module_i);
         fus_value_show_simple(stdout, fus_arr_get(import_module, FUS_MODULE_FIELD_NAME));
@@ -361,6 +374,9 @@ int fus_parse_import(struct fus_t *fus, int cur_module_i, struct fus_value_t val
             struct fus_value_t value_next = fus_arr_get(code, code_i);
             if(value_next.type == FUS_TYPE_ARR){
                 code_i++;
+
+                /* Follow references until we get (hopefully) a module */
+                entry_i = fus_modules_resolve_refs(fus, entry_i);
 
                 /* Make sure the entry we found is a module */
                 RET_IF_NZ(fus_parse_import_assert_module(fus, entry_i, value_name));
