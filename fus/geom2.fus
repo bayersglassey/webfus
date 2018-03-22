@@ -1,7 +1,7 @@
 
 module Geom:
 
-    contains: Color Vec Trf Prismel Shape
+    # contains: Color Vec Trf Prismel Shape
 
     module Color:
 
@@ -155,6 +155,19 @@ module Geom:
 
     module Trf:
 
+        import Vec: vec
+
+        def trf:
+            mkobj (add rot flip)
+            &vec =.add
+            0 =.rot
+            false =.flip
+            return
+
+        def trf_add:
+        def trf_sub:
+        def trf_rot:
+
         # TODO
 
     module Prismel:
@@ -162,7 +175,7 @@ module Geom:
         # maybe todo: add a function which takes the 3 images
         # of a prismel and expands them into the full set of 12.
 
-        import: Trf: trf
+        import Trf: trf
 
         def prismel:
             mkobj (images trf)
@@ -214,10 +227,9 @@ module Geom:
 
     module Shape:
 
-        import:
-            Vec: vec_rot vec_add vec_sub vec_mul
-            Trf: trf_add trf_sub trf_rot
-            Prismel: prismel_sq prismel_tri prismel_diam
+        import Vec: vec_rot vec_add vec_sub vec_mul
+        import Trf: trf_add trf_sub trf_rot
+        import Prismel: prismel_sq prismel_tri prismel_diam
 
         def shape_prismel:
             arg ='prismel
