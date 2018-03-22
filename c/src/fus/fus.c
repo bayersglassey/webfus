@@ -2,6 +2,12 @@
 #include "fus.h"
 
 
+#define FUS_MODULE_FIELD_PARENT_I  0
+#define FUS_MODULE_FIELD_TAG       1
+#define FUS_MODULE_FIELD_NAME      2
+#define FUS_MODULE_FIELD_ENTRIES   3
+#define FUS_MODULE_FIELDS          4
+
 #define ASSERT_CODE_LEN(_i, _len, _n) { \
     int i = (_i); \
     int len = (_len); \
@@ -18,7 +24,7 @@
 #define ASSERT_TYPE(value, EXPECTED_TYPE, expected_type) \
     if((value).type != EXPECTED_TYPE){ \
         ERR_INFO(); fprintf(stderr, "Expected %s, but got: ", expected_type); \
-        fus_value_show_simple(stderr, (value)); \
+        fus_value_show_recurse(stderr, (value), 0); \
         fprintf(stderr, "\n"); return 2; \
     }
 
@@ -118,59 +124,96 @@ struct fus_name_t *fus_add_name(struct fus_t *fus, const char *data, int data_le
  * MODULES *
  ***********/
 
-int fus_add_module_entry(struct fus_t *fus, struct fus_name_t *tag, struct fus_value_t name, struct fus_arr_t *data){
-    struct fus_arr_t *entry = fus_arr_create(fus->name_arr, 3);
-    RET_1_IF_NULL(entry);
-
-    if(data == NULL){
-        data = fus_arr_create(fus->name_arr, 0);
-        RET_1_IF_NULL(data);
-    }
-
-    fus_arr_set(entry, 0, fus_value_sym(tag));
-    fus_arr_set(entry, 1, name);
-    fus_arr_set(entry, 2, fus_value_arr(data));
-
-    RET_IF_NZ(fus_arr_push(fus->modules, fus_value_arr(entry)));
-    return 0;
-}
-
 int fus_module_find_entry(struct fus_t *fus, struct fus_arr_t *module_entries, struct fus_value_t value_name){
+    /* Finds entry with given name in given module */
     int n_entries = fus_arr_len(module_entries);
     for(int i = 0; i < n_entries; i++){
         int entry_i = fus_arr_get(module_entries, i).u.i;
         struct fus_arr_t *entry = fus_arr_get(fus->modules, entry_i).u.a;
-        struct fus_value_t value_entry_name = fus_arr_get(entry, 1);
+        struct fus_value_t value_entry_name = fus_arr_get(entry, FUS_MODULE_FIELD_NAME);
         bool names_eq = fus_value_eq(value_name, value_entry_name);
-        if(names_eq)return i;
+        if(names_eq)return entry_i;
     }
     return -1;
 }
 
-int fus_parse_def(struct fus_t *fus, int cur_module_i, struct fus_value_t value_name, struct fus_value_t value_code){
-    /* turn cur_module_i index into pointers to module data */
-    struct fus_arr_t *cur_module = fus_arr_get(fus->modules, cur_module_i).u.a;
-    struct fus_arr_t *cur_module_entries = fus_arr_get(cur_module, 2).u.a;
+int fus_modules_find_entry(struct fus_t *fus, int module_i, struct fus_value_t value_name){
+    /* Finds entry by resolving given name, looking first in current module, then parent, etc */
+    while(module_i != -1){
+        /* turn module_i index into pointers to module data */
+        struct fus_arr_t *module = fus_arr_get(fus->modules, module_i).u.a;
+        struct fus_arr_t *module_entries = fus_arr_get(module, FUS_MODULE_FIELD_ENTRIES).u.a;
 
-    /* Check that name is unique in current module */
-    int entry_i = fus_module_find_entry(fus, cur_module_entries, value_name);
-    if(entry_i != -1){
-        ERR_INFO();
-        fprintf(stderr, "Attempted to redefine: ");
-        fus_value_show_simple(stderr, value_name);
-        fprintf(stderr, "\n");
-        return 2;
+        /* look for entry in current module */
+        int entry_i = fus_module_find_entry(fus, module_entries, value_name);
+        if(entry_i != -1)return entry_i;
+
+        /* if not found, jump up to parent and continue search */
+        module_i = fus_arr_get(module, FUS_MODULE_FIELD_PARENT_I).u.i;
+    }
+    return -1;
+}
+
+int fus_add_module_entry(struct fus_t *fus, int parent_i, struct fus_name_t *tag, struct fus_value_t value_name, struct fus_value_t value_data){
+    struct fus_arr_t *parent = NULL;
+    struct fus_arr_t *parent_entries = NULL;
+
+    if(parent_i != -1){
+        /* Get parent module & its entries */
+        parent = fus_arr_get(fus->modules, parent_i).u.a;
+        parent_entries = fus_arr_get(parent, FUS_MODULE_FIELD_ENTRIES).u.a;
+
+        /* Check that name is unique in parent module */
+        int entry_i = fus_module_find_entry(fus, parent_entries, value_name);
+        if(entry_i != -1){
+            ERR_INFO();
+            fprintf(stderr, "Attempted to redefine: ");
+            fus_value_show_simple(stderr, value_name);
+            fprintf(stderr, "\n");
+            return 2;
+        }
     }
 
-    /* Add an entry for the def */
-    RET_IF_NZ(fus_add_module_entry(fus, fus->name_def, value_name, value_code.u.a));
+    /* create new entry */
+    struct fus_arr_t *entry = fus_arr_create(fus->name_arr, FUS_MODULE_FIELDS);
+    RET_1_IF_NULL(entry);
+    fus_arr_set(entry, 0, fus_value_int(parent_i));
+    fus_arr_set(entry, 1, fus_value_sym(tag));
+    fus_arr_set(entry, 2, value_name);
+    fus_arr_set(entry, 3, value_data);
 
-    /* Add entry's index to current module */
-    int def_i = fus_arr_len(fus->modules) - 1;
-    RET_IF_NZ(fus_arr_push(cur_module_entries, fus_value_int(def_i)));
+    /* Add entry to fus->modules */
+    RET_IF_NZ(fus_arr_push(fus->modules, fus_value_arr(entry)));
+
+    /* Add entry's index to parent's arr of entries */
+    if(parent_i != -1){
+        int entry_i = fus_arr_len(fus->modules) - 1;
+        RET_IF_NZ(fus_arr_push(parent_entries, fus_value_int(entry_i)));
+    }
+
+    return 0;
+}
+
+int fus_add_module_entry_def(struct fus_t *fus, int parent_i, struct fus_value_t value_name, struct fus_arr_t *code){
+    return fus_add_module_entry(fus, parent_i, fus->name_def, value_name, fus_value_arr(code));
+}
+
+int fus_add_module_entry_module(struct fus_t *fus, int parent_i, struct fus_value_t value_name){
+    struct fus_arr_t *entries = fus_arr_create(fus->name_arr, 0);
+    RET_1_IF_NULL(entries);
+    return fus_add_module_entry(fus, parent_i, fus->name_module, value_name, fus_value_arr(entries));
+}
+
+int fus_add_module_entry_ref(struct fus_t *fus, int parent_i, struct fus_value_t value_name, int ref_i){
+    return fus_add_module_entry(fus, parent_i, fus->name_ref, value_name, fus_value_int(ref_i));
+}
+
+int fus_parse_def(struct fus_t *fus, int cur_module_i, struct fus_value_t value_name, struct fus_value_t value_code){
+    /* Add an entry for the def */
+    RET_IF_NZ(fus_add_module_entry_def(fus, cur_module_i, value_name, value_code.u.a));
 
     /* Report success */
-    printf("Defined: ");
+    printf("Defined: %i: ", fus_arr_len(fus->modules) - 1);
     fus_value_show_simple(stdout, value_name);
     printf("\n");
     return 0;
@@ -186,31 +229,13 @@ int fus_parse_module(
     struct fus_arr_t *code = *code_ptr;
     int code_i = *code_i_ptr;
 
-    /* turn cur_module_i index into pointers to module data */
-    struct fus_arr_t *cur_module = fus_arr_get(fus->modules, cur_module_i).u.a;
-    struct fus_arr_t *cur_module_entries = fus_arr_get(cur_module, 2).u.a;
-
-    /* Check that name is unique in current module */
-    int entry_i = fus_module_find_entry(fus, cur_module_entries, value_name);
-    if(entry_i != -1){
-        ERR_INFO();
-        fprintf(stderr, "Attempted to redefine: ");
-        fus_value_show_simple(stderr, value_name);
-        fprintf(stderr, "\n");
-        return 2;
-    }
+    /* Add an entry for the new module */
+    RET_IF_NZ(fus_add_module_entry_module(fus, cur_module_i, value_name));
 
     /* Push old module and its code onto stack */
     RET_IF_NZ(fus_arr_push(module_stack, fus_value_int(cur_module_i)));
     RET_IF_NZ(fus_arr_push(module_stack, fus_value_arr(code)));
     RET_IF_NZ(fus_arr_push(module_stack, fus_value_int(code_i)));
-
-    /* Add an entry for the new module */
-    RET_IF_NZ(fus_add_module_entry(fus, fus->name_module, value_name, NULL));
-
-    /* Add entry's index to current module */
-    int def_i = fus_arr_len(fus->modules) - 1;
-    RET_IF_NZ(fus_arr_push(cur_module_entries, fus_value_int(def_i)));
 
     /* Set new module as the current one */
     *cur_module_i_ptr = fus_arr_len(fus->modules) - 1;
@@ -218,9 +243,170 @@ int fus_parse_module(
     *code_i_ptr = 0;
 
     /* Alert the media! */
-    printf("Loading module: ");
+    printf("Loading module: %i: ", *cur_module_i_ptr);
     fus_value_show_simple(stdout, value_name);
     printf("\n");
+    return 0;
+}
+
+int fus_parse_import_assert_module(struct fus_t *fus, int import_module_i, struct fus_value_t value_name){
+    /* Make sure we're importing from a module */
+    struct fus_arr_t *import_module = fus_arr_get(fus->modules, import_module_i).u.a;
+    struct fus_name_t *import_module_tag = fus_arr_get(import_module, FUS_MODULE_FIELD_TAG).u.name;
+    if(import_module_tag != fus->name_module){
+        ERR_INFO();
+        fprintf(stderr, "Tried to import from something other than a module: %i: ", import_module_i);
+        fus_value_show_simple(stderr, value_name);
+        fprintf(stderr, " ...is a: ");
+        fus_name_show_simple(stderr, import_module_tag);
+        fprintf(stderr, "\n");
+        return 2;
+    }
+    return 0;
+}
+
+int fus_parse_import(struct fus_t *fus, int cur_module_i, struct fus_value_t value_name, struct fus_value_t value_code){
+    /*
+    parse_import:
+        Initial search module is found by resolving name in the usual way.
+        Subsequent names are resolved by only searching current search
+        module.
+        There is a stack of (search_module_index, code, code_i).
+        We traverse the code. For each name:
+            - We look up the name in current search module.
+                Whatever we find is called the "target".
+
+            - If an arr follows, we push to stack, replace code with the
+            arr, replace search module with the target (which should be
+            a module).
+            - Otherwise, we add to current module a ref to target.
+                If "=&x" follows, we change the ref's name to x.
+
+    TODO: fus_name_t should have a boolean stating whether it's a name or
+    an op. E.g. "x" versus "+". And then we need to check for that, e.g.
+    not allow ops as the names of modules, imports, etc.
+    */
+
+    /* Set up variables for recursively traversing the import syntax */
+    struct fus_arr_t *code = value_code.u.a;
+    int code_i = 0;
+    struct fus_arr_t *import_stack = fus_arr_create(fus->name_arr, 0);
+    RET_1_IF_NULL(import_stack);
+
+    /* Find initial module */
+    int import_module_i = fus_modules_find_entry(fus, cur_module_i, value_name);
+    if(import_module_i == -1){
+        ERR_INFO();
+        fprintf(stderr, "Couldn't find initial module: ");
+        fus_value_show_simple(stderr, value_name);
+        fprintf(stderr, "\n");
+        return 2;
+    }
+
+    /* Make sure the entry we found is a module */
+    RET_IF_NZ(fus_parse_import_assert_module(fus, import_module_i, value_name));
+
+    while(1){
+        /* Handle end of code */
+        while(code_i >= fus_arr_len(code) && fus_arr_len(import_stack) > 0){
+            printf("+ Leaving import module: %i\n", import_module_i);
+            /* pop from stack, continue importing */
+            int stack_last = fus_arr_len(import_stack) - 1;
+            import_module_i = fus_arr_get(import_stack, stack_last - 2).u.i;
+            code = fus_arr_get(import_stack, stack_last - 1).u.a;
+            code_i = fus_arr_get(import_stack, stack_last - 0).u.i;
+            fus_arr_drop_n(import_stack, 3);
+        }
+        if(code_i >= fus_arr_len(code)){
+            printf("+ Done import!\n");
+            /* empty stack -- done import! */
+            break;
+        }
+
+        int code_len = fus_arr_len(code);
+
+        /* turn import_module_i index into pointers to module data */
+        struct fus_arr_t *import_module = fus_arr_get(fus->modules, import_module_i).u.a;
+        struct fus_arr_t *import_module_entries = fus_arr_get(import_module, FUS_MODULE_FIELD_ENTRIES).u.a;
+
+        fprintf(stdout, "+ Current import module: %i: ", import_module_i);
+        fus_value_show_simple(stdout, fus_arr_get(import_module, FUS_MODULE_FIELD_NAME));
+        fprintf(stdout, "\n");
+
+        /* get name */
+        ASSERT_CODE_LEN(code_i, code_len, 1)
+        value_name = fus_arr_get(code, code_i);
+        ASSERT_TYPE(value_name, FUS_TYPE_SYM, "sym")
+        code_i++;
+
+        fprintf(stdout, "+ Looking up: ");
+        fus_value_show_simple(stdout, value_name);
+        fprintf(stdout, "\n");
+
+        /* look up name */
+        int entry_i = fus_module_find_entry(fus, import_module_entries, value_name);
+        if(entry_i == -1){
+            ERR_INFO();
+            fprintf(stderr, "Couldn't find: ");
+            fus_value_show_simple(stderr, value_name);
+            fprintf(stderr, " ...in: ");
+            fus_arr_show_recurse(stderr, import_module_entries, 0);
+            fprintf(stderr, "\n");
+            return 2;
+        }
+
+        /* parse extra syntax */
+        bool rename_ref = false;
+        if(code_i < code_len){
+            struct fus_value_t value_next = fus_arr_get(code, code_i);
+            if(value_next.type == FUS_TYPE_ARR){
+                code_i++;
+
+                /* Make sure the entry we found is a module */
+                RET_IF_NZ(fus_parse_import_assert_module(fus, entry_i, value_name));
+
+                /* Push old module and its code onto stack */
+                RET_IF_NZ(fus_arr_push(import_stack, fus_value_int(import_module_i)));
+                RET_IF_NZ(fus_arr_push(import_stack, fus_value_arr(code)));
+                RET_IF_NZ(fus_arr_push(import_stack, fus_value_int(code_i)));
+
+                /* Set new current module */
+                import_module_i = entry_i;
+                code = value_next.u.a;
+                code_i = 0;
+
+                /* Skip creation of a ref, just keep parsing the module we just entered */
+                continue;
+            }else if(value_next.type == FUS_TYPE_SYM){
+                /* This reference uses an alias */
+                const char *name = value_next.u.name->data;
+                if(strcmp(name, "=&") == 0){
+                    code_i++;
+                    rename_ref = true;
+                }
+            }
+        }
+
+        /* figure out ref's name */
+        struct fus_value_t value_refname = value_name;
+        if(rename_ref){
+            /* get alias name */
+            ASSERT_CODE_LEN(code_i, code_len, 1)
+            value_refname = fus_arr_get(code, code_i);
+            ASSERT_TYPE(value_name, FUS_TYPE_SYM, "sym")
+            code_i++;
+        }
+
+        /* Create a new module entry for the ref */
+        RET_IF_NZ(fus_add_module_entry_ref(fus, cur_module_i, value_refname, entry_i));
+
+        /* Report success! */
+        printf("Imported: %i: ", fus_arr_len(fus->modules) - 1);
+        fus_value_show_simple(stdout, value_name);
+        printf(" ...as: ");
+        fus_value_show_simple(stdout, value_refname);
+        printf(" ...pointing to: %i\n", entry_i);
+    }
     return 0;
 }
 
@@ -236,17 +422,21 @@ int fus_load_modules(struct fus_t *fus, struct fus_arr_t *code, const char *file
         ...generating an arr in fus->modules like this:
 
             :
-                : module "<filename>": 1
-                : module Geom: 2 4
-                : module Vec: 3
-                : def vec: mkarr 0, 0, 0, 0, return
-                : ref vec 3
+                : -1 module "<filename>": 1
+                :  0 module Geom: 2 4
+                :  1 module Vec: 3
+                :  2 def vec: mkarr 0, 0, 0, 0, return
+                :  1 ref vec 3
+
+        ...where each entry has the form:
+
+            : parent_index module|def|ref name entries
     */
 
     /* Create a new module entry for the file whose modules we're about to load */
     struct fus_str_t *str_filename = fus_str_create_dup(filename);
     RET_1_IF_NULL(str_filename);
-    RET_IF_NZ(fus_add_module_entry(fus, fus->name_module, fus_value_str(str_filename), NULL));
+    RET_IF_NZ(fus_add_module_entry_module(fus, -1, fus_value_str(str_filename)));
     int cur_module_i = fus_arr_len(fus->modules) - 1;
 
     /* Set up variables for recursively traversing the file's code etc */
@@ -284,27 +474,7 @@ int fus_load_modules(struct fus_t *fus, struct fus_arr_t *code, const char *file
         }else if(value_action.u.name == fus->name_module){
             RET_IF_NZ(fus_parse_module(fus, &cur_module_i, &code, &code_i, module_stack, value_name, value_code));
         }else if(value_action.u.name == fus->name_import){
-            /*
-            parse_import:
-                Initial search module is found by resolving name in the usual way.
-                Subsequent names are resolved by only searching current search
-                module.
-                There is a stack of (search_module_index, code, code_i).
-                We traverse the code. For each name:
-                    - We look up the name in current search module.
-                        Whatever we find is called the "target".
-
-                    - If an arr follows, we push to stack, replace code with the
-                    arr, replace search module with the target (which should be
-                    a module).
-                    - Otherwise, we add to current module a ref to target.
-                        If "=&x" follows, we change the ref's name to x.
-            */
-
-            /* Alert the media! */
-            printf("Importing from module: ");
-            fus_value_show_simple(stdout, value_name);
-            printf("\n");
+            RET_IF_NZ(fus_parse_import(fus, cur_module_i, value_name, value_code));
         }else{
             ERR_INFO(); fprintf(stderr, "While loading modules, encountered unexpected sym: ");
             fus_value_show_simple(stderr, value_action);
