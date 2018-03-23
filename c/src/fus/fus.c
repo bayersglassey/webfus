@@ -447,6 +447,44 @@ int fus_load_modules(struct fus_t *fus, struct fus_arr_t *code, const char *file
         ...where each entry has the form:
 
             : parent_index module|def|ref name entries
+
+        -----------------------------
+
+        This has all been very interesting, but really I would rather not
+        write this kind of thing in C.
+        It's much better than "raw" C (without fus_value_t and friends), but
+        still not great.
+        So what would be more easily implementable in C?
+        Flat nametables.
+        That's really the point, eh -- C sucks for nested things.
+        So, the almost-bytecode would only allow this kind of thing:
+
+            def add: +
+            def p3: p p p
+            def test: 1 2 @add p
+
+        I'm not sure what becomes of our whole "funlike" apparatus.
+        How about variables?.. is a new scope actually created with each
+        "@f"-style call?
+
+        It seems like we're pushing for something more like a pure Forth.
+        We can even leave "scope" etc in this language:
+
+            def f: scope:
+                arg ='x arg ='y
+                'x 'y + return
+
+            def test: @f 1 apply 2 apply 3 == assert
+
+    I think my question is basically: can we e.g. reimplement our "modules"
+    C code in this language?
+    And is it nicer than C?
+    And can we then use it to implement a different language, still using
+    our s-expressions, with the Forthy language as a compilation target?
+
+    So, TODO: write an implementation of this file's modules in Forthy
+    webfus.
+
     */
 
     /* Create a new module entry for the file whose modules we're about to load */
