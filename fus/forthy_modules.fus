@@ -1,0 +1,123 @@
+
+# NOTE: Only compilation we have to do is variables.
+# Specifically, scan each def's body for 'x and ='x, replace
+# the syms with ints.
+
+# NOTE: In the C code we can modify arr arguments, and return
+# nonzero on error.
+# How do we do the same thing in Forthy webfus?
+# With scopes, yo.
+# Not everything has to be Forthy.
+
+# NOTE: It's too easy to accidentally hold onto a reference in
+# a var.
+# We need better scoping for vars.
+# So, let's extend the functionality of callstack.
+# Right now it stores code and code_i, but it should also
+# store n_vars.
+# When we pop from callstack (including continue/loop), we
+# automatically rmvars.
+# So the "rmvars" action can be removed.
+
+# It's now possible to do almost everything in just the Forthy
+# language... but not e.g. continuations.
+
+struct fus: entries
+struct fus_modules_entry: parent_i tag name data
+
+def fus_module_find_entry: scope:
+    # Finds entry with given name in given module
+    vars: fus module name fus_entries entry_is
+    arg ='fus
+    arg ='module
+    arg ='name
+    'fus .entries ='fus_entries
+    'module .data ='entry_is
+    0 'entry_is len do:
+        vars: i entry_i entry
+        over over < while over ='i
+
+        'entry_is 'i .$ ='entry_i
+        'fus_entries 'entry_i .$ ='entry
+        'name 'entry .name eq ? : 'entry_i return
+        loop
+    -1 return
+
+def fus_modules_find_entry: scope:
+    # Finds entry by resolving given name, looking first in
+    # current module, then parent, etc
+    vars: fus module_i name fus_entries
+    arg ='fus
+    arg ='module_i
+    arg ='name
+    'fus .entries ='fus_entries
+    do: 'module_i -1 != while
+        vars: module entry_i
+        'fus_entries 'module_i .$ ='module
+
+        # look for entry in current module
+        @fus_module_find_entry 'fus & 'module & 'name & '=entry_i
+        'entry_i -1 != ? : 'entry_i return
+
+        # if not found, jump up to parent and continue search
+        'module .parent_i ='module_i
+        loop
+    -1 return
+
+def fus_add_module_entry: scope:
+    vars: fus parent_i tag name data
+    arg ='fus
+    arg ='parent_i
+    arg ='tag
+    arg ='name
+    arg ='data
+
+    'parent_i -1 != ? :
+        vars: entry_i parent
+
+        # Get parent module
+        'fus .entries 'parent_i .$ ='parent
+
+        # Check that name is unique in parent module
+        @fus_module_find_entry 'fus & 'parent & 'name & ='entry_i
+        'entry_i -1 != ? :
+            @format "Attempted to redefine: " 'name mkarr 2 & raise
+
+    # create new entry
+    vars: entry
+    mk fus_modules_entry
+    'parent_i =.parent_i
+    'tag =.tag
+    'name =.name
+    'data =.data
+    ='entry
+
+    # Add entry to 'fus .modules
+    ''fus ..entries 'entry , =.entries ='fus
+
+    # Add entry's index to parent's arr of entries
+    'parent_i -1 != ? :
+        vars: entry_i
+        'fus .entries len 1 - ='entry_i
+        ''fus ..entries 'parent_i ..$
+            ..entries 'entry_i , '.entries
+        'parent_i =.$ =.entries ='fus
+
+    ''fus return
+
+def fus_add_module_entry_def: @fus_add_module_entry
+
+def fus_add_module_entry_module:
+    @fus_add_module_entry arg & arg & arg & mkarr 0 &
+
+def fus_add_module_entry_def: @fus_add_module_entry
+
+
+
+
+
+
+
+
+
+
