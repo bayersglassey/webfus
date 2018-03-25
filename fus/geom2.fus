@@ -5,44 +5,47 @@ module Geom:
 
     module Color:
 
-        def color: mkarr 0, 0, 0, return
+        struct color_t: r g b
+        def mkcolor: mk color_t swap =.b swap =.g swap =.r
 
-        def blk: mkarr   0,   0,   0, return
-        def red: mkarr 255,   0,   0, return
-        def grn: mkarr   0, 255,   0, return
-        def blu: mkarr   0,   0, 255, return
-        def wht: mkarr 255, 255, 255, return
+        def blk:   0   0   0 @mkcolor
+        def red: 255   0   0 @mkcolor
+        def grn:   0 255   0 @mkcolor
+        def blu:   0   0 255 @mkcolor
+        def wht: 255 255 255 @mkcolor
 
     module Vec:
 
-        def vec: mkarr 0, 0, 0, 0, return
+        def mkvec: mkarr 4
 
-        def    O: mkarr  0,  0,  0,  0, return
-        def    A: mkarr  1,  0,  0,  0, return
-        def    B: mkarr  0,  1,  0,  0, return
-        def    C: mkarr  0,  0,  1,  0, return
-        def    D: mkarr  0,  0,  0,  1, return
-        def   NA: mkarr -1,  0,  0,  0, return
-        def   NB: mkarr  0, -1,  0,  0, return
-        def   AB: mkarr  1,  1,  0,  0, return
-        def AACC: mkarr  2,  0,  2,  0, return
+        def    O:  0  0  0  0 @mkvec
+        def    A:  1  0  0  0 @mkvec
+        def    B:  0  1  0  0 @mkvec
+        def    C:  0  0  1  0 @mkvec
+        def    D:  0  0  0  1 @mkvec
+        def   NA: -1  0  0  0 @mkvec
+        def   NB:  0 -1  0  0 @mkvec
+        def   AB:  1  1  0  0 @mkvec
+        def AACC:  2  0  2  0 @mkvec
 
         def vec_nmul:
-            arg ='v
-            arg ='n
+            vars: v n i
+            ='n ='v
             0 'v len do:
-                over over < while
-                over ='i
-                'v 'i ..$ 'n * 'i =.$ ='v
+                over over < while over ='i
+                ''v 'i ..$ 'n * 'i =.$ ='v
                 swap 1 + swap loop
-            'v return
+            drop drop
+            'v
 
         def vec_rot:
-            arg ='v
-            arg ='n
+            vars:
+                v n
+                a b c d
+            ='n ='v
             0 'n do:
                 over over < while
-                'v
+                ''v
                     lpop ='a
                     lpop ='b
                     lpop ='c
@@ -53,120 +56,87 @@ module Geom:
                     'c ,
                 ='v
                 swap 1 + swap loop
-            'v return
+            drop drop
+            'v
 
         def vec_add:
-            arg ='v arg ='w
+            vars: v w i
+            ='w ='v
             0 'v len do:
-                over over < while
-                over ='i
-
-                'v 'i ..$ 'w 'i .$ + 'i =.$ ='v
-
+                over over < while over ='i
+                ''v 'i ..$ 'w 'i .$ + 'i =.$ ='v
                 swap 1 + swap loop
-            'v return
+            'v
 
         def vec_sub:
-            arg ='v arg ='w
+            vars: v w i
+            ='w ='v
             0 'v len do:
-                over over < while
-                over ='i
-
-                'v 'i ..$ 'w 'i .$ - 'i =.$ ='v
-
+                over over < while over ='i
+                ''v 'i ..$ 'w 'i .$ - 'i =.$ ='v
                 swap 1 + swap loop
-            'v return
-
-        def vec_eq_fast:
-            # fast version (only works for vectors of length 4)
-            arg arg
-            over 0 .$ over 0 .$ != ?: false return
-            over 1 .$ over 1 .$ != ?: false return
-            over 2 .$ over 2 .$ != ?: false return
-            over 3 .$ over 3 .$ != ?: false return
-            true return
+            'v
 
         def vec_eq:
-            # slow version (works for vectors of any length)
-            arg ='v arg ='w
+            vars: v w i eq
+            ='w ='v
+            true ='eq
             0 'v len do:
-                over over < while
-                over ='i
-
-                'v 'i .$ 'w 'i .$ != ?: false return
-
+                over over < while over ='i
+                'v 'i .$ 'w 'i .$ != ? :
+                    false ='eq break 1
                 swap 1 + swap loop
-            true return
+            drop drop
+            'eq
 
         def vec_mul:
-            arg ='v arg ='w
+            vars: v w
+            ='w ='v
+                        'v 'w 0 .$ @vec_nmul
+                            'v 1 @vec_rot
+                            'w 1 .$
+                        @vec_nmul
+                    @vec_add
+                        'v 2 @vec_rot
+                        'w 2 .$
+                    @vec_nmul
+                @vec_add
+                    'v 3 @vec_rot
+                    'w 3 .$
+                @vec_nmul
+            @vec_add
 
-            &vec_add
-                &vec_add
-                    &vec_add
-                        &vec_nmul 'v @ 'w 0 .$ @
-                    @
-                        &vec_nmul
-                            &vec_rot 'v @ 1 @
-                        @ 'w 1 .$ @
-                    @
-                @
-                    &vec_nmul
-                        &vec_rot 'v @ 2 @
-                    @ 'w 2 .$ @
-                @
-            @
-                &vec_nmul
-                    &vec_rot 'v @ 3 @
-                @ 'w 3 .$ @
-            @
-            return
+        def test: scope:
+            # NOTE: The "scope" is so that failed assertions
+            # will return err to caller, instead of borking
+            # caller's scope too.
 
-        def test:
+            @A @B @vec_add @AB @vec_eq assert
+            @A 1 @vec_rot @B @vec_eq assert
+            @A 0 @vec_rot @A @vec_eq assert
+            @D 1 @vec_rot @C @A @vec_sub @vec_eq assert
 
-            &vec_eq
-                &vec_add &A @ &B @
-            @ &AB @ assert
-
-            &vec_eq
-                &vec_rot &A @ 1 @
-            @ &B @ assert
-
-            &vec_eq
-                &vec_rot &A @ 0 @
-            &A @ assert
-
-            &vec_eq
-                &vec_sub
-                    &vec_rot &D @ 1 @
-                @ &C @
-            @ &A @ assert
-
-            &vec_eq
-                &vec_mul
-                    mkarr 1, 2, 3, 4,
-                @
+                    1 2 3 4 @mkvec
                     # rotate by -1, stretch by 10:
-                    mkarr 0, 10, 0, -10,
-                @
-            @
-                mkarr 20, 30 10 + , 40, -10,
-            @ assert
+                    0 10 0 -10 @mkvec
+                @vec_mul
+                20  30 10 +  40  10 --  @mkvec
+            @vec_eq assert
 
     module Trf:
 
-        import Vec: vec
+        import Vec: A
 
-        def trf:
-            mkobj (add rot flip)
-            &vec =.add
+        struct trf_t: add rot flip
+        def mktrf:
+            mk trf_t
+            @A =.add
             0 =.rot
             false =.flip
-            return
 
-        def trf_add:
-        def trf_sub:
-        def trf_rot:
+        def trf_add: ...
+        def trf_sub: ...
+        def trf_rot: ...
 
         # TODO
 
@@ -175,72 +145,59 @@ module Geom:
         # maybe todo: add a function which takes the 3 images
         # of a prismel and expands them into the full set of 12.
 
-        import Trf: trf
+        import Trf: mktrf
 
-        def prismel:
-            mkobj (images trf)
-                &trf =.trf
-            return
+        struct prismel_t: images trf
 
-        def prismel_sq: &prismel
-            mkarr
-                mkarr
-                    mkarr  0, -2,  2,  2, ,
-                ,
-                mkarr
-                    mkarr -1, -2,  3,  1, ,
-                    mkarr  0, -3,  1,  3, ,
-                ,
-                mkarr
-                    mkarr -2, -2,  3,  1, ,
-                    mkarr -1, -3,  1,  3, ,
-                ,
-            =.images return
+        def mkprismel: mk prismel_t @mktrf =.trf
+        def mkrect: mkarr 4
+        def mkimages: mkarr 3
 
-        def prismel_tri: &prismel
-            mkarr
-                mkarr
-                    mkarr  0, -1,  2,  1, ,
-                ,
-                mkarr
-                    mkarr  0, -2,  1,  2, ,
-                ,
-                mkarr
-                    mkarr -1, -2,  2,  1, ,
-                ,
-            =.images return
+        const prismel_sq:
+            @mkprismel
+                     0 -2  2  2 @mkrect
+                mkarr 1
+                    -1 -2  3  1 @mkrect
+                     0 -3  1  3 @mkrect
+                mkarr 2
+                    -2 -2  3  1 @mkrect
+                    -1 -3  1  3 @mkrect
+                mkarr 2
+            @mkimages =.images
 
-        def prismel_diam: &prismel
-            mkarr
-                mkarr
-                    mkarr  1, -1,  2,  1, ,
-                ,
-                mkarr
-                    mkarr  0, -1,  1,  1, ,
-                    mkarr  1, -2,  1,  1, ,
-                    mkarr  2, -3,  1,  1, ,
-                ,
-                mkarr
-                    mkarr  0, -3,  1,  2, ,
-                ,
-            =.images return
+        def prismel_tri:
+            @mkprismel
+                     0 -1  2  1 @mkrect
+                mkarr 1
+                     0 -2  1  2 @mkrect
+                mkarr 1
+                    -1 -2  2  1 @mkrect
+                mkarr 1
+            @mkimages =.images
+
+        def prismel_diam:
+            @mkprismel
+                     1 -1  2  1 @mkrect
+                mkarr 1
+                     0 -1  1  1 @mkrect
+                     1 -2  1  1 @mkrect
+                     2 -3  1  1 @mkrect
+                mkarr 3
+                     0 -3  1  2 @mkrect
+                mkarr 1
+            @mkimages =.images
 
     module Shape:
 
-        import Vec: vec_rot vec_add vec_sub vec_mul
+        import Vec: A B C D vec_rot vec_add vec_sub vec_mul
         import Trf: trf_add trf_sub trf_rot
         import Prismel: prismel_sq prismel_tri prismel_diam
 
-        def shape_prismel:
-            arg ='prismel
-            arg ='t
-            'prismel 't =.trf yield done return
+        def sq: @prismel_sq swap =.trf
+        def tri: @prismel_tri swap =.trf
+        def diam: @prismel_diam swap =.trf
 
-        def sq: &shape_prismel &prismel_sq @ arg @ return
-        def tri: &shape_prismel &prismel_tri @ arg @ return
-        def diam: &shape_prismel &prismel_diam @ arg @ return
-
-        def curvy_sq_eighth:
+        def curvy_sq_eighth: scope:
 
             #  +---+---+-
             #  |   |   | \
@@ -252,75 +209,63 @@ module Geom:
             #    |   | /
             #    *---+-
 
+            vars: sq tri A B C D t
             arg ='sq
             arg ='tri
             arg ='A
             arg ='t
 
-            &vec_rot 'A @ 3 @ ='D
+            'A 3 @vec_rot ='D
 
-            'sq 't @ yield
-            &trf_add
-                &trf_add 't @ 'A @
-            @ 'D @ ='t
-            'tri &trf_rot 't @ -3 @ @ yield
-            'sq &trf_rot 't @ -1 @ @ yield
-            'tri &trf_rot 't @ 2 @ @ yield
-            'tri &trf_rot 't @ 4 @ @ yield
-            &trf_sub 't @ 'A @ ='t
-            'tri &trf_rot 't @ 2 @ @ yield
+            'sq 't & yield
+            ''t 'A @trf_add 'D @trf_add ='t
+            'tri 't -3 @trf_rot & yield
+            'sq 't -1 @trf_rot & yield
+            'tri 't 2 @trf_rot & yield
+            'tri 't 4 @trf_rot & yield
+            ''t 'A @trf_sub ='t
+            'tri 't 2 @trf_rot & yield
             done return
 
-            :#
-                set: D: apply: &vec_rot 'A 3
-                yield: apply: 'sq 't
-                set: t: apply: &trf_add
-                    apply: &trf_add 't 'A
-                    'D
-                yield: apply: 'tri apply: &trf_rot 't -3
-                yield: apply: 'sq apply: &trf_rot 't -1
-                yield: apply: 'tri apply: &trf_rot 't 2
-                yield: apply: 'tri apply: &trf_rot 't 4
-                set: t: apply: &trf_sub 't 'A
-                yield: apply: 'tri apply: &trf_rot 't 2
-                return: done
+        def curvy_sq_quarter: scope:
 
-        def curvy_sq_quarter:
-
+            vars: sq tri A B C D t eighth
             arg ='sq
             arg ='tri
             arg ='A
             arg ='t
 
-            &curvy_sq_eighth 'sq @ 'tri @ 'A @ ='eighth
+            @curvy_sq_eighth 'sq & 'tri & 'A & ='eighth
 
-            'eighth 't @ yield
-            &trf_rot
-                &trf_add 't @
-                    &vec_mul 'A @ mkvec 0, 0, 2, 2, @
-                @
-            @ 6 @ ='t
-            'eighth 't @ yield
+            'eighth 't & yield
 
-        def curvy_sq:
+                    ''t
+                        'A
+                        0 0 2 2 @mkvec
+                    @vec_mul
+                @trf_add
+            6 @trf_rot ='t
 
+            'eighth 't & yield
+            done return
+
+        def curvy_sq: scope:
+
+            vars: sq tri A B C D t quarter
             arg ='sq
             arg ='tri
             arg ='A
             arg ='t
 
-            &curvy_sq_quarter 'sq @ 'tri @ 'A @ ='quarter
+            @curvy_sq_quarter 'sq & 'tri & 'A & ='quarter
 
             0 4 do:
                 over over < while
 
-                'quarter 't @ yield
+                'quarter 't & yield
 
-                &trf_rot
-                    &trf_add 't @ 'A @
-                @ 3 @ ='t
-
-                &vec_rot 'A @ 3 @ ='A
+                ''t 'A @trf_add 3 @trf_rot ='t
+                ''A 3 @vec_rot ='A
 
                 swap 1 + swap loop
             done return
