@@ -676,57 +676,6 @@ int fus_name_apply_action(struct fus_state_t *state){
     }
     return fus_state_apply_fun(state, value_f.u.a, value_x);
 }
-int fus_name_reverseapply_action(struct fus_state_t *state){
-    RET_IF_NZ(fus_arr_assert_len(state->stack, 2));
-
-    /* Get function */
-    struct fus_value_t value_f;
-    RET_IF_NZ(fus_arr_pop(state->stack, &value_f));
-
-    /* Get value to be passed */
-    struct fus_value_t value_x;
-    RET_IF_NZ(fus_arr_pop(state->stack, &value_x));
-
-    if(!fus_value_is_fun(state->fus, value_f)){
-        return fus_arr_push(state->stack, fus_value_name(state->fus->name_wrong_type));
-    }
-    return fus_state_apply_fun(state, value_f.u.a, value_x);
-}
-int fus_name_methcall_action(struct fus_state_t *state){
-    RET_IF_NZ(fus_arr_assert_len(state->stack, 1));
-
-    /* Get key */
-    struct fus_value_t value_key;
-    RET_IF_NZ(fus_state_get_action(state, true, NULL, &value_key));
-    ASSERT_TYPE(state->fus, value_key, fus_value_is_sym)
-
-    /* Get obj */
-    struct fus_value_t value_obj = fus_arr_get_last(state->stack);
-    if(!fus_value_is_obj(state->fus, value_obj)){
-        fus_arr_set_last(state->stack, fus_value_name(state->fus->name_wrong_type));
-        return 0;
-    }
-
-    /* Get method from obj at key */
-    struct fus_value_t value_meth;
-    int e = fus_obj_get(value_obj.u.a, value_key.u.name, &value_meth);
-    if(e != 0){
-        fus_arr_set_last(state->stack, fus_value_name(state->fus->name_does_not_have));
-        return 0;
-    }
-
-    /* Check that method is a function */
-    if(!fus_value_is_fun(state->fus, value_meth)){
-        fus_arr_set_last(state->stack, fus_value_name(state->fus->name_wrong_type));
-        return 0;
-    }
-
-    /* Remove object from stack */
-    RET_IF_NZ(fus_arr_pop(state->stack, NULL));
-
-    /* Apply method to object */
-    return fus_state_apply_fun(state, value_meth.u.a, value_obj);
-}
 int fus_name_arg_action(struct fus_state_t *state){
     struct fus_arr_t *a = fus_state_as_funlike(state, state->fus->name_fun);
     if(a == NULL)return 1;
