@@ -3,33 +3,36 @@ syntax "Functious" "\.fusb?$"
 # Syntax Errors
 color red "."
 
-# Integers
-color yellow "\<\-?[0-9]+\>"
-
 # Names
-color white "(=|\<)[[:alpha:]_][[:alnum:]_]*\>"
+color white "\<[[:alpha:]_][[:alnum:]_]*\>"
 
 # Ops
-color brightblue "(\$\$?|\?\??|;|@@?|==?|!=?|''?|\+\+?|<(|<|=)|>(|>|=)|--?|//?|\*\*?|%%|\^\^?|\.(@|&|)|(\|\|?)|&&?|,)"
+color brightblue "(`|,|\+\+|--|\+|-|\*|/|%|<|<=|>|>=|==|!=|\?\??|&|=)"
 
-# Symbols
-color magenta "(`|=?\.(|@|\.)|(/\.?|\?)\.)[[:alpha:]_][[:alnum:]_]*\>"
+# Vars
+color brightblue "(=|'|)'"
+#color brightmagenta "(=|'|)'[[:alpha:]_][[:alnum:]_]*\>"
 
-# Tags
+# Obj/Arr Get/Rip/Set
+color brightblue "((=|\.|)\.)\$?"
+color magenta "((=|\.|)\.)(\$|[[:alpha:]_][[:alnum:]_]*\>)"
+
+# Name+Colon
+color blue ":"
 color brightmagenta "\<[[:alpha:]_][[:alnum:]_]*:"
-color brightmagenta "=?:[[:alpha:]_][[:alnum:]_]*\>"
 
-# Builtins
-color brightblue "(`|=?\.(|@|\.)|)%[[:alpha:]_][[:alnum:]_.]*(:|\>)"
+# Def Calls
+color brightblue "@"
+#color brightblue "@[[:alpha:]_][[:alnum:]_]*"
 
-# Imports
-color brightred "~[^[:space:]]*"
+# Integers
+color yellow "(-|\<)[0-9]+\>"
 
 # Strings
 color green "\"(\\\\|\\"|[^"])*\""
 
-# Parens, brackets, braces
-color blue "\[|\]" "\(|\)" "\{|\}"
+# Parens
+color blue "\(|\)"
 
 # Comments
 color brightblack "(^|[[:space:]])#.*$"
