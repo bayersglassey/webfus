@@ -198,6 +198,10 @@ int fus_add_module_entry_def(struct fus_t *fus, int parent_i, struct fus_value_t
     return fus_add_module_entry(fus, parent_i, fus->name_def, value_name, fus_value_arr(code));
 }
 
+int fus_add_module_entry_struct(struct fus_t *fus, int parent_i, struct fus_value_t value_name, struct fus_arr_t *code){
+    return fus_add_module_entry(fus, parent_i, fus->name_struct, value_name, fus_value_arr(code));
+}
+
 int fus_add_module_entry_module(struct fus_t *fus, int parent_i, struct fus_value_t value_name){
     struct fus_arr_t *entries = fus_arr_create(fus->name_arr, 0);
     RET_1_IF_NULL(entries);
@@ -214,6 +218,17 @@ int fus_parse_def(struct fus_t *fus, int cur_module_i, struct fus_value_t value_
 
     /* Report success */
     printf("Defined: %i: ", fus_arr_len(fus->modules) - 1);
+    fus_value_show_simple(stdout, value_name);
+    printf("\n");
+    return 0;
+}
+
+int fus_parse_struct(struct fus_t *fus, int cur_module_i, struct fus_value_t value_name, struct fus_value_t value_code){
+    /* Add an entry for the struct */
+    RET_IF_NZ(fus_add_module_entry_struct(fus, cur_module_i, value_name, value_code.u.a));
+
+    /* Report success */
+    printf("Defined struct: %i: ", fus_arr_len(fus->modules) - 1);
     fus_value_show_simple(stdout, value_name);
     printf("\n");
     return 0;
@@ -525,6 +540,8 @@ int fus_load_modules(struct fus_t *fus, struct fus_arr_t *code, const char *file
 
         if(value_action.u.name == fus->name_def){
             RET_IF_NZ(fus_parse_def(fus, cur_module_i, value_name, value_code));
+        }else if(value_action.u.name == fus->name_struct){
+            RET_IF_NZ(fus_parse_struct(fus, cur_module_i, value_name, value_code));
         }else if(value_action.u.name == fus->name_module){
             RET_IF_NZ(fus_parse_module(fus, &cur_module_i, &code, &code_i, module_stack, value_name, value_code));
         }else if(value_action.u.name == fus->name_import){
