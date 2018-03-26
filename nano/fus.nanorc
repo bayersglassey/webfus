@@ -1,0 +1,38 @@
+syntax "Functious" "\.fusb?$"
+
+# Syntax Errors
+color red "."
+
+# Integers
+color yellow "\<\-?[0-9]+\>"
+
+# Names
+color white "(=|\<)[[:alpha:]_][[:alnum:]_]*\>"
+
+# Ops
+color brightblue "(\$\$?|\?\??|;|@@?|==?|!=?|''?|\+\+?|<(|<|=)|>(|>|=)|--?|//?|\*\*?|%%|\^\^?|\.(@|&|)|(\|\|?)|&&?|,)"
+
+# Symbols
+color magenta "(`|=?\.(|@|\.)|(/\.?|\?)\.)[[:alpha:]_][[:alnum:]_]*\>"
+
+# Tags
+color brightmagenta "\<[[:alpha:]_][[:alnum:]_]*:"
+color brightmagenta "=?:[[:alpha:]_][[:alnum:]_]*\>"
+
+# Builtins
+color brightblue "(`|=?\.(|@|\.)|)%[[:alpha:]_][[:alnum:]_.]*(:|\>)"
+
+# Imports
+color brightred "~[^[:space:]]*"
+
+# Strings
+color green "\"(\\\\|\\"|[^"])*\""
+
+# Parens, brackets, braces
+color blue "\[|\]" "\(|\)" "\{|\}"
+
+# Comments
+color brightblack "(^|[[:space:]])#.*$"
+
+# Trailing whitespace
+color ,red "[[:space:]]+$"
