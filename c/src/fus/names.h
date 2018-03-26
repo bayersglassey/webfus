@@ -128,6 +128,8 @@ FUS_OP(ifthenelse, "??")
 
 FUS_NAME(module)
 FUS_NAME(import)
+FUS_NAME(contains)
+FUS_OP_NOCLOBBER(name_struct, "struct")
 FUS_NAME(def)
 FUS_NAME(ref)
 FUS_OP(setref, "=")

@@ -960,6 +960,12 @@ int fus_name_module_action(struct fus_state_t *state){
 int fus_name_import_action(struct fus_state_t *state){
     NOT_YET_IMPLEMENTED_MODULES()
 }
+int fus_name_contains_action(struct fus_state_t *state){
+    NOT_YET_IMPLEMENTED_MODULES()
+}
+int fus_name_struct_action(struct fus_state_t *state){
+    NOT_YET_IMPLEMENTED_MODULES()
+}
 int fus_name_def_action(struct fus_state_t *state){
     NOT_YET_IMPLEMENTED_MODULES()
 }
