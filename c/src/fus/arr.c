@@ -249,28 +249,28 @@ void fus_arr_set_last_weak(struct fus_arr_t *a, struct fus_value_t value){
     fus_arr_set_weak(a, a->values_end - 1, value);
 }
 
-void fus_arr_drop_n(struct fus_arr_t *a, int n){
+void fus_arr_drop_n(struct fus_arr_t *a, int n, bool free_when_refcount_zero){
     if(FUS_ARR_DEBUG_CALLS)printf("%s: %p\n", __func__, a);
     int new_end = a->values_end - n;
     for(int i = a->values_start; i < new_end; i++){
-        fus_value_detach(a->values[i], true);
+        fus_value_detach(a->values[i], free_when_refcount_zero);
     }
     memset(a->values + new_end, 0, n * sizeof(*a->values));
     a->values_end = new_end;
 }
 
-void fus_arr_ldrop_n(struct fus_arr_t *a, int n){
+void fus_arr_ldrop_n(struct fus_arr_t *a, int n, bool free_when_refcount_zero){
     if(FUS_ARR_DEBUG_CALLS)printf("%s: %p\n", __func__, a);
     int new_start = a->values_start + n;
     for(int i = new_start; i < a->values_end; i++){
-        fus_value_detach(a->values[i], true);
+        fus_value_detach(a->values[i], free_when_refcount_zero);
     }
     memset(a->values + a->values_start, 0, n * sizeof(*a->values));
     a->values_start = new_start;
 }
 
-void fus_arr_clear(struct fus_arr_t *a){
-    fus_arr_drop_n(a, fus_arr_len(a));
+void fus_arr_clear(struct fus_arr_t *a, bool free_when_refcount_zero){
+    fus_arr_drop_n(a, fus_arr_len(a), free_when_refcount_zero);
 }
 
 int fus_arr_push(struct fus_arr_t *a, struct fus_value_t value){
