@@ -65,7 +65,6 @@ struct fus_value_t fus_value_arr(struct fus_arr_t *a){
     struct fus_value_t value;
     value.type = FUS_TYPE_ARR;
     value.u.a = a;
-    fus_arr_attach(a);
     return value;
 }
 
@@ -73,7 +72,6 @@ struct fus_value_t fus_value_str(struct fus_str_t *s){
     struct fus_value_t value;
     value.type = FUS_TYPE_STR;
     value.u.s = s;
-    fus_str_attach(s);
     return value;
 }
 
