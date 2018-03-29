@@ -1,6 +1,15 @@
 
 #include "fus.h"
 
+bool FUS_ARR_DEBUG_ATTACH = true;
+bool FUS_ARR_DEBUG_DETACH = true;
+
+bool FUS_ARR_DEBUG_CALLS = true;
+bool FUS_ARR_SHOW_REFCOUNTS = true;
+
+bool FUS_ARR_WARN_FREES = true;
+bool FUS_ARR_SHOW_FREES = true;
+
 
 struct fus_arr_t *fus_arr_create(struct fus_name_t *tag, int n_values){
     int values_size = INT_MAX(n_values, 4);
@@ -8,6 +17,7 @@ struct fus_arr_t *fus_arr_create(struct fus_name_t *tag, int n_values){
     if(a == NULL)return NULL;
     struct fus_value_t *values = calloc(values_size, sizeof(*values));
     if(values == NULL)return NULL;
+    if(FUS_ARR_DEBUG_CALLS)printf("%s: %p\n", __func__, a);
     a->refcount = 0;
     a->tag = tag;
     a->values_size = values_size;
@@ -21,6 +31,8 @@ struct fus_arr_t *fus_arr_unique(struct fus_arr_t *a){
     /* Returns an array with the same elements as a, and a refcount of 1.
     That array might be a itself (if its refcount is already 1), or it might
     be a freshly allocated copy. */
+
+    if(FUS_ARR_DEBUG_CALLS)printf("%s: %p\n", __func__, a);
 
     if(a == NULL)return NULL;
     if(a->refcount <= 1){
@@ -47,6 +59,7 @@ struct fus_arr_t *fus_arr_unique(struct fus_arr_t *a){
 }
 
 int fus_arr_mkunique(struct fus_arr_t **a_ptr){
+    if(FUS_ARR_DEBUG_CALLS)printf("%s: %p\n", __func__, *a_ptr);
     struct fus_arr_t *new_a = fus_arr_unique(*a_ptr);
     if(new_a == NULL)return 1;
     *a_ptr = new_a;
@@ -86,6 +99,7 @@ void fus_arr_show_recurse(FILE *f, struct fus_arr_t *a, int depth){
     else{
         fprintf(f, "(");
         fus_name_show_simple(f, a->tag);
+        if(FUS_ARR_SHOW_REFCOUNTS)fprintf(f, " %p:%i", a, a->refcount);
         if(fus_arr_len(a) != 0){
             if(depth < 0)fprintf(f, " ...");
             else{
@@ -124,11 +138,21 @@ void fus_arr_show(FILE *f, struct fus_arr_t *a){
 }
 
 void fus_arr_attach(struct fus_arr_t *a){
+    if(FUS_ARR_DEBUG_ATTACH){
+        printf("ATTACH: ");
+        fus_arr_show_recurse(stdout, a, 0);
+        printf("\n");
+    }
     if(a == NULL)return;
     a->refcount++;
 }
 
 void fus_arr_detach(struct fus_arr_t *a, bool free_when_refcount_zero){
+    if(FUS_ARR_DEBUG_DETACH){
+        printf("DETACH (%c): ", free_when_refcount_zero? 'T': 'F');
+        fus_arr_show_recurse(stdout, a, 0);
+        printf("\n");
+    }
     if(a == NULL)return;
     a->refcount--;
     if(a->refcount <= 0){
@@ -136,7 +160,12 @@ void fus_arr_detach(struct fus_arr_t *a, bool free_when_refcount_zero){
             ERR_INFO(); fprintf(stderr, "Negative refcount: %i\n", a->refcount);
         }
         if(free_when_refcount_zero){
-            fprintf(stderr, "%s: %i: WARNING: free(%p);\n", __func__, __LINE__, a);
+            if(FUS_ARR_WARN_FREES)fprintf(stdout, "%s: %i: WARNING: free(%p);\n", __func__, __LINE__, a);
+            if(FUS_ARR_SHOW_FREES){
+                fprintf(stdout, "Freed: ");
+                fus_arr_show_recurse(stdout, a, 0);
+                fprintf(stdout, "\n");
+            }
 
             int values_start = a->values_start;
             int values_end = a->values_end;
@@ -154,6 +183,7 @@ void fus_arr_detach(struct fus_arr_t *a, bool free_when_refcount_zero){
 int fus_arr_expand(struct fus_arr_t *a, bool left){
     /* Allocates more memory without modifying the array's elements.
     For now, just doubles the allocated memory. */
+    if(FUS_ARR_DEBUG_CALLS)printf("%s: %p\n", __func__, a);
     int values_size = a->values_size;
     int new_values_size = values_size * 2;
     struct fus_value_t *new_values = realloc(a->values, sizeof(*new_values) * new_values_size);
@@ -193,6 +223,7 @@ struct fus_value_t *fus_arr_get_ptr(struct fus_arr_t *a, int i){
 }
 
 void fus_arr_set(struct fus_arr_t *a, int i, struct fus_value_t value){
+    if(FUS_ARR_DEBUG_CALLS)printf("%s: %p\n", __func__, a);
     fus_value_attach(value);
     fus_value_detach(a->values[a->values_start + i], true);
     a->values[a->values_start + i] = value;
@@ -206,6 +237,7 @@ void fus_arr_set_last(struct fus_arr_t *a, struct fus_value_t value){
 
 /* "weak" versions of arr_set: don't free the value being overwritten */
 void fus_arr_set_weak(struct fus_arr_t *a, int i, struct fus_value_t value){
+    if(FUS_ARR_DEBUG_CALLS)printf("%s: %p\n", __func__, a);
     fus_value_attach(value);
     fus_value_detach(a->values[a->values_start + i], false);
     a->values[a->values_start + i] = value;
@@ -218,6 +250,7 @@ void fus_arr_set_last_weak(struct fus_arr_t *a, struct fus_value_t value){
 }
 
 void fus_arr_drop_n(struct fus_arr_t *a, int n){
+    if(FUS_ARR_DEBUG_CALLS)printf("%s: %p\n", __func__, a);
     int new_end = a->values_end - n;
     for(int i = a->values_start; i < new_end; i++){
         fus_value_detach(a->values[i], true);
@@ -227,6 +260,7 @@ void fus_arr_drop_n(struct fus_arr_t *a, int n){
 }
 
 void fus_arr_ldrop_n(struct fus_arr_t *a, int n){
+    if(FUS_ARR_DEBUG_CALLS)printf("%s: %p\n", __func__, a);
     int new_start = a->values_start + n;
     for(int i = new_start; i < a->values_end; i++){
         fus_value_detach(a->values[i], true);
@@ -240,6 +274,7 @@ void fus_arr_clear(struct fus_arr_t *a){
 }
 
 int fus_arr_push(struct fus_arr_t *a, struct fus_value_t value){
+    if(FUS_ARR_DEBUG_CALLS)printf("%s: %p\n", __func__, a);
     int new_values_end = a->values_end + 1;
     if(new_values_end >= a->values_size){
         RET_IF_NZ(fus_arr_expand(a, false));
@@ -251,6 +286,7 @@ int fus_arr_push(struct fus_arr_t *a, struct fus_value_t value){
 }
 
 int fus_arr_pop(struct fus_arr_t *a, struct fus_value_t *value_ptr){
+    if(FUS_ARR_DEBUG_CALLS)printf("%s: %p\n", __func__, a);
     RET_IF_NZ(fus_arr_assert_len(a, 1));
     struct fus_value_t value = a->values[a->values_end-1];
     if(value_ptr != NULL){
@@ -264,6 +300,7 @@ int fus_arr_pop(struct fus_arr_t *a, struct fus_value_t *value_ptr){
 }
 
 int fus_arr_lpush(struct fus_arr_t *a, struct fus_value_t value){
+    if(FUS_ARR_DEBUG_CALLS)printf("%s: %p\n", __func__, a);
     int new_values_start = a->values_start - 1;
     if(new_values_start < 0){
         RET_IF_NZ(fus_arr_expand(a, true));
@@ -276,6 +313,7 @@ int fus_arr_lpush(struct fus_arr_t *a, struct fus_value_t value){
 }
 
 int fus_arr_lpop(struct fus_arr_t *a, struct fus_value_t *value_ptr){
+    if(FUS_ARR_DEBUG_CALLS)printf("%s: %p\n", __func__, a);
     RET_IF_NZ(fus_arr_assert_len(a, 1));
     struct fus_value_t value = a->values[a->values_start];
     if(value_ptr != NULL){

@@ -3,6 +3,13 @@
 
 #include "fus.h"
 
+extern bool FUS_ARR_DEBUG_ATTACH;
+extern bool FUS_ARR_DEBUG_DETACH;
+extern bool FUS_ARR_DEBUG_CALLS;
+extern bool FUS_ARR_SHOW_REFCOUNTS;
+extern bool FUS_ARR_WARN_FREES;
+extern bool FUS_ARR_SHOW_FREES;
+
 
 struct fus_arr_t {
     int refcount;
