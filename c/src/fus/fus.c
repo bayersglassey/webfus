@@ -343,7 +343,7 @@ int fus_parse_import(struct fus_t *fus, int cur_module_i, struct fus_value_t val
             import_module_i = fus_arr_get(import_stack, stack_last - 2).u.i;
             code = fus_arr_get(import_stack, stack_last - 1).u.a;
             code_i = fus_arr_get(import_stack, stack_last - 0).u.i;
-            fus_arr_drop_n(import_stack, 3);
+            fus_arr_drop_n(import_stack, 3, false);
         }
         if(code_i >= fus_arr_len(code)){
             printf("+ Done import!\n");
@@ -502,6 +502,9 @@ int fus_load_modules(struct fus_t *fus, struct fus_arr_t *code, const char *file
 
     */
 
+
+    FUS_ARR_DEBUG_ATTACH = true;
+
     /* Create a new module entry for the file whose modules we're about to load */
     struct fus_str_t *str_filename = fus_str_create_dup(filename);
     RET_1_IF_NULL(str_filename);
@@ -516,14 +519,24 @@ int fus_load_modules(struct fus_t *fus, struct fus_arr_t *code, const char *file
     while(1){
         /* Handle end of code */
         while(code_i >= fus_arr_len(code) && fus_arr_len(module_stack) > 0){
+            printf("Loaded module: %i\n", cur_module_i);
+            printf("POP\n");
             /* pop from stack, continue loading modules from that code */
             int stack_last = fus_arr_len(module_stack) - 1;
+            printf("  stack_last: %i\n", stack_last);
             cur_module_i = fus_arr_get(module_stack, stack_last - 2).u.i;
             code = fus_arr_get(module_stack, stack_last - 1).u.a;
             code_i = fus_arr_get(module_stack, stack_last - 0).u.i;
-            fus_arr_drop_n(module_stack, 3);
+            fus_arr_drop_n(module_stack, 3, false);
+            printf("  cur_module_i: %i\n", cur_module_i);
+            printf("  code_i: %i\n", code_i);
+            printf("  code: ");
+            //fus_arr_show_recurse(stdout, code, 0);
+            fus_arr_show_simple(stdout, code);
+            printf("\n");
         }
         if(code_i >= fus_arr_len(code)){
+            printf("BREAK\n");
             /* empty stack -- done loading modules! */
             break;
         }
@@ -555,6 +568,7 @@ int fus_load_modules(struct fus_t *fus, struct fus_arr_t *code, const char *file
     printf("Loaded modules: ");
     fus_arr_show_recurse(stdout, fus->modules, 0);
     printf("\n");
+
     return 0;
 }
 

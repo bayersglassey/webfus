@@ -1,0 +1,64 @@
+
+Specification of the Functious virtual machine
+==============================================
+
+Types
+-----
+
+    int
+    bool
+    str
+    sym
+    arr
+    obj
+    bytecode
+
+State
+-----
+
+The virtual machine's state consists of:
+
+    stack
+        A stack of values
+    vars
+        A stack of values
+        Each position also has an associated name (a sym),
+        although this does not affect the behaviour of the VM
+    code
+        An array of bytecode values
+    code_i
+        An index into the code
+    callstack
+        A stack whose entries consist of:
+            code
+                As above
+            code_i
+                As above
+            n_vars
+                An integer representing a number of vars
+    
+Bytecode
+--------
+
+Bytecode can be thought of as an array whose entries are either
+instructions or values.
+Each instruction has a set number of "immediate arguments" which
+are values expected to follow that instruction in bytecode.
+
+    mkarr
+        Makes a new arr value on top of the stack.
+
+            mkarr 3
+
+    len push pop lpush lpop
+        Operators of arr
+
+    + - * / %
+        Binary operators from int to int
+
+    < <= > >= == !=
+        Binary operators from int to bool
+
+    and or not
+        Binary operators from bool to bool
+

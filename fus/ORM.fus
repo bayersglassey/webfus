@@ -30,6 +30,17 @@ def main:
                 2 =.decimal_places 3 =.max_digits
     ='Tax
 
+    `: Model Tax:
+        desc: "Tax"
+        desc_plural: "Taxes"
+        fields:
+            CharField name: desc("Tax Name") max_len(100)
+            CharField description: desc("Optional Description")
+                max_len(400) null(true) blank(true)
+            DecimalField rate: desc("Tax Rate")
+                decimal_places(2) max_digits(3)
+    &Model ='Tax
+
     # Models are just data structures.
     # If we want to generate migrations, transactions, etc,
     # we pass models to various library functions.

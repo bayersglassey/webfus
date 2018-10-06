@@ -18,6 +18,18 @@ mkobj (new get set)
         mkarr =.items
     =.new
 
+    def dict_get:
+        does: o s -> *
+        ='d ='k
+        'd .items ='items
+        0 'items len 2 / do:
+            over over < while over ='i
+            'items 'i 2 * .$ 'k == ? :
+                drop drop
+                'items 'i 2 * 1 + .$
+                break 3
+        "Couldn't find key: " 'key strconcat raise
+
     # get:
     mkfun (range) :
         vars: Dict self items key i
@@ -75,6 +87,16 @@ mkobj (new get set)
         over .@get over @ "y" @ 2 == assert
     drop
 drop
+
+
+@dict_new
+    1 "x" @dict_set
+    2 "y" @dict_set
+    3 "x" @dict_set
+    dup "x" @dict_get 3 == assert
+    dup "y" @dict_get 2 == assert
+drop
+
 
 # this file returns the Dict class
 'Dict return

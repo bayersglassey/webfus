@@ -50,10 +50,10 @@ module Geom:
                     lpop ='b
                     lpop ='c
                     lpop ='d
-                    'd -- ,
-                    'a ,
-                    'b 'd + ,
-                    'c ,
+                    'd --   push
+                    'a      push
+                    'b 'd + push
+                    'c      push
                 ='v
                 swap 1 + swap loop
             drop drop
@@ -122,6 +122,7 @@ module Geom:
                 @vec_mul
                 20  30 10 +  40  10 --  @mkvec
             @vec_eq assert
+            null return
 
     module Trf:
 

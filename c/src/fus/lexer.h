@@ -8,10 +8,14 @@
 
         const char *text = "1 2 (3 4) 5";
         struct fus_lexer_t lexer;
-        RET_IF_NZ(fus_lexer_init(&lexer, text));
+
+        int err = fus_lexer_init(&lexer, text);
+        if(err)return err;
 
         while(1){
-            RET_IF_NZ(fus_lexer_get_word(&lexer));
+            int err = fus_lexer_get_word(&lexer);
+            if(err)return err;
+
             if(lexer.token == NULL)break;
             printf("Lexed: %.*s\n", lexer.token_len, lexer.token);
         }
@@ -28,6 +32,8 @@ struct fus_lexer_t {
     const char *token;
 
     int pos;
+    int row;
+    int col;
     int indent;
     int indents_size;
     int n_indents;
@@ -38,12 +44,14 @@ struct fus_lexer_t {
     int returning_indents;
 };
 
+const int INITIAL_INDENTS_SIZE = 32;
+
 int fus_lexer_get_indent(struct fus_lexer_t *lexer);
 
 int fus_lexer_init(struct fus_lexer_t *lexer, const char *text){
     lexer->debug = false;
 
-    int indents_size = 4;
+    int indents_size = INITIAL_INDENTS_SIZE;
     int *indents = calloc(indents_size, sizeof(indents));
     if(indents == NULL)return 1;
 
@@ -52,6 +60,8 @@ int fus_lexer_init(struct fus_lexer_t *lexer, const char *text){
     lexer->token = NULL;
     lexer->token_len = 0;
     lexer->pos = 0;
+    lexer->row = 0;
+    lexer->col = 0;
     lexer->indent = 0;
     lexer->indents_size = indents_size;
     lexer->n_indents = 0;
@@ -67,6 +77,8 @@ void fus_lexer_show(FILE *f, struct fus_lexer_t *lexer){
     if(lexer == NULL)return;
     printf("  text = ...\n");
     printf("  pos = %i\n", lexer->pos);
+    printf("  row = %i\n", lexer->row);
+    printf("  col = %i\n", lexer->col);
     printf("  indent = %i\n", lexer->indent);
     printf("  indents_size = %i\n", lexer->indents_size);
     printf("  n_indents = %i\n", lexer->n_indents);
@@ -83,8 +95,8 @@ void fus_lexer_start_token(struct fus_lexer_t *lexer){
 }
 
 void fus_lexer_end_token(struct fus_lexer_t *lexer){
-    int token_start = lexer->token - lexer->text;
-    lexer->token_len = lexer->pos - token_start;
+    int token_startpos = lexer->token - lexer->text;
+    lexer->token_len = lexer->pos - token_startpos;
 }
 
 void fus_lexer_set_token(struct fus_lexer_t *lexer, const char *token){
@@ -108,9 +120,13 @@ int fus_lexer_push_indent(struct fus_lexer_t *lexer, int indent){
     return 0;
 }
 
+void fus_lexer_err_info(struct fus_lexer_t *lexer){
+    fprintf(stderr, "@(row=%i, col=%i, pos=%i): ", lexer->row, lexer->col, lexer->pos);
+}
+
 int fus_lexer_pop_indent(struct fus_lexer_t *lexer){
     if(lexer->n_indents == 0){
-        ERR_INFO(); fprintf(stderr, "@%i: Tried to pop an indent, but indents stack is empty\n", lexer->pos);
+        ERR_INFO(); fus_lexer_err_info(lexer); fprintf(stderr, "Tried to pop an indent, but indents stack is empty\n");
         return 2;
     }
     lexer->n_indents--;
@@ -141,7 +157,7 @@ int fus_lexer_get_indent(struct fus_lexer_t *lexer){
             indent = 0;
             lexer->pos++;
         }else if(c != '\0' && isspace(c)){
-            ERR_INFO(); fprintf(stderr, "@%i: Indented with whitespace other than ' ' (#32): #%i\n", lexer->pos, (int)c);
+            ERR_INFO(); fus_lexer_err_info(lexer); fprintf(stderr, "Indented with whitespace other than ' ' (#32): #%i\n", (int)c);
             return 2;
         }else{
             break;
@@ -233,10 +249,10 @@ int fus_lexer_get_str(struct fus_lexer_t *lexer){
     fus_lexer_end_token(lexer);
     return 0;
 err_eol:
-    ERR_INFO(); fprintf(stderr, "@%i: Reached newline while parsing str\n", lexer->pos);
+    ERR_INFO(); fus_lexer_err_info(lexer); fprintf(stderr, "Reached newline while parsing str\n");
     return 2;
 err_eof:
-    ERR_INFO(); fprintf(stderr, "@%i: Reached end of text while parsing str\n", lexer->pos);
+    ERR_INFO(); fus_lexer_err_info(lexer); fprintf(stderr, "Reached end of text while parsing str\n");
     return 2;
 }
 

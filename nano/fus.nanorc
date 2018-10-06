@@ -10,20 +10,25 @@ color white "\<[[:alpha:]_][[:alnum:]_]*\>"
 color brightblue "(`|,|\+\+|--|\+|-|\*|/|%|<|<=|>|>=|==|!=|\?\??|&|=)"
 
 # Vars
+#color brightblue "(=|'|)'[[:alpha:]_][[:alnum:]_]*\>"
 color brightblue "(=|'|)'"
-#color brightmagenta "(=|'|)'[[:alpha:]_][[:alnum:]_]*\>"
 
-# Obj/Arr Get/Rip/Set
-color brightblue "((=|\.|)\.)\$?"
-color magenta "((=|\.|)\.)(\$|[[:alpha:]_][[:alnum:]_]*\>)"
+# Obj Get/Rip/Set
+color blue "((=|\.|)\.)[[:alpha:]_][[:alnum:]_]*\>"
+#color brightblue "(=|\.|)\."
 
-# Name+Colon
-color blue ":"
+# Arr Get/Rip/Set
+color brightblue "(=|\.|)\.\$"
+
+# Arrays
+color brightmagenta "\<[[:alpha:]_][[:alnum:]_]*\("
 color brightmagenta "\<[[:alpha:]_][[:alnum:]_]*:"
+color brightmagenta "\(|\)"
+color brightmagenta ":"
 
 # Def Calls
+#color brightred "@[[:alpha:]_][[:alnum:]_]*"
 color brightblue "@"
-#color brightblue "@[[:alpha:]_][[:alnum:]_]*"
 
 # Integers
 color yellow "(-|\<)[0-9]+\>"
@@ -31,11 +36,14 @@ color yellow "(-|\<)[0-9]+\>"
 # Strings
 color green "\"(\\\\|\\"|[^"])*\""
 
-# Parens
-color blue "\(|\)"
-
 # Comments
 color brightblack "(^|[[:space:]])#.*$"
 
+# Block Strings
+color green ";;.*$"
+
 # Trailing whitespace
 color ,red "[[:space:]]+$"
+
+# TAB CHARACTERS
+color ,red "	"

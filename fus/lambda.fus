@@ -1,0 +1,26 @@
+
+# What if we don't have "function objects" as a built-in concept?
+# So, we only have "def" and classic Forth-style calls.
+# I think it would be easy enough to implement "function objects"
+# by hand within this system.
+
+
+def fac:
+    ='n
+    mkobj 'n =.n 0 =.depth ='locals
+    'locals @do_fac
+
+
+def do_fac:
+    ='locals
+    'locals .n ='n
+    'locals .depth ='depth
+
+    mkarr
+        "Factorial (n=", 'n int2str, ", depth=", 'depth int2str, ")",
+    strconcat p
+
+    'n 0 == ??
+        : 1
+        : 'locals ..n 1 - =.n ..depth 1 + =.depth @do_fac 'n *
+
